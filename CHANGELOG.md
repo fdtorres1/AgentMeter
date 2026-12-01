@@ -3,6 +3,16 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [1.13.1] — 2026-12-01
+
+### Fixed
+- **Claude provider Keychain fallback.** When `~/.claude/.credentials.json` is
+  expired, missing, unreadable, invalid, or rejected (`HTTP 400`/`401` on token
+  refresh or `HTTP 401` on usage fetch), AgentMeter now falls back to the
+  macOS Keychain item `"Claude Code-credentials"` while skipping Keychain reads
+  for valid non-expired files, allowing non-expired credentials without a
+  `refreshToken`, and never retrying on `HTTP 429`.
+
 ## [1.13.0] — 2026-12-01
 
 ### Added
