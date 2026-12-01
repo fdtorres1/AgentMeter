@@ -4,6 +4,19 @@ Thanks for your interest! PRs are welcome. For anything beyond a small fix,
 please open an issue first so we can agree on the approach before you invest
 time.
 
+## Workflow
+
+We follow a **one issue, one branch/worktree, one PR** workflow:
+
+1. Open or reference a GitHub issue before starting non-trivial changes.
+2. Develop each issue in its own isolated branch or git worktree off `main` (for
+   example `feat/<issue>-<slug>` or `fix/<issue>-<slug>`). Do not mix
+   unrelated issues in a single branch or PR.
+3. Open one PR per issue referencing `Closes #<n>`.
+4. On macOS, avoid creating git worktrees inside iCloud-synced folders such as
+   `~/Documents`: File Provider metadata interferes with macOS codesigning and
+   can slow down git operations.
+
 ## Building and testing
 
 ```bash

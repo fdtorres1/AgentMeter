@@ -200,6 +200,58 @@ Gotchas:
 - Running the app binary directly from a shell (for `AGENTMETER_DEBUG`) can
   leave the initial refresh incomplete; verify behavior with `open`.
 
+## Development workflow (T3 Code)
+
+- **One issue, one thread, one worktree:**
+  - Every feature, fix, or scoped task starts from a GitHub Issue on
+    `fdtorres1/AgentMeter`.
+  - Each issue runs in its own dedicated top-level T3 Code thread bound to its
+    own fresh git worktree and branch (e.g., `feat/<issue>-<slug>` or
+    `fix/<issue>-<slug>`), starting from `origin/main` (`startFromOrigin: true`)
+    for independent work or a local base for stacked/dependent work. Do not
+    recycle one thread across multiple PRs or mix unrelated issues in one
+    worktree.
+  - Never create worktrees inside iCloud Drive (`~/Documents` corrupts
+    codesigning metadata via File Provider and causes slow file hydration).
+    Keep worktrees on non-iCloud local storage or `/Volumes/Felix-SSD-1`, and
+    stage release signing in `/private/tmp`.
+  - Link every issue filed or worked on (`link_issue`) and every PR created or
+    pushed (`link_pull_request`) in T3 Code. Open one PR per issue
+    (`Closes #<n>`), verify CI and review, and settle/remove the worktree after
+    merge.
+- **T3 Code orchestration and cost-aware delegation:**
+  - The orchestrator thread owns problem framing, design decisions,
+    non-overlapping file ownership, integration, git commits/pushes/PRs, release
+    actions, and final verification (`swift test`, bundle checks, live testing).
+  - **Optimize token spend by delegating to worker models:** Offload bounded
+    exploration, implementation slices, unit tests, localization updates, and
+    review-feedback fixes to lower-cost worker models rather than doing bulk
+    coding or broad search directly on the orchestrator model.
+  - **Verify live routes first:** Call `orchestrator_capabilities` once per
+    thread before the first `delegate_task` to confirm available provider
+    instances, models, and option keys (e.g., `codex` with `gpt-6.2-sol` /
+    `gpt-6-luna`, `claudeAgent` with `claude-sonnet-5-5` / `claude-opus-5-5`, or
+    `antigravity_antigravity_main` with `gemini-4-carbon` / `gemini-4-hydrogen` /
+    `gemini-4-neon`). Never guess model IDs or silently switch providers if a
+    route is unavailable.
+  - **Transport selection:** Use native subagents for same-provider tasks with
+    default settings; use T3 `delegate_task` for cross-provider worker models,
+    explicit `target.options` (reasoning/effort/thought level), background runs,
+    or isolated sub-worktrees (`isolation: "worktree"`). Keep
+    `isolation: "shared"` with exclusive file ownership when running parallel
+    slices inside a single issue PR.
+  - **Worker brief & lifecycle discipline:** Give each worker the exact worktree
+    path, exclusive file ownership (or explicit read-only scope), acceptance
+    criteria, verification commands, and explicit "do not commit or push"
+    instructions. Follow a running delegate's `next` guidance and yield rather
+    than polling `task_status`. Use a fresh `delegate_task` for each review or
+    re-check round (never `t3_thread_send`), and fix trivial review findings
+    directly on the orchestrator instead of spawning a new delegate.
+  - **Integration & verification gate:** Review every worker diff, run
+    `swift test` (outside the tool sandbox), verify localization/skill/schema
+    invariants, and live-test against an installed bundle
+    (`open /Applications/AgentMeter.app`) before shipping.
+
 ## Conventions
 
 - Keep PR titles human-readable — the release workflow uses
@@ -221,7 +273,3 @@ Gotchas:
 - Accessibility: every new meter/row is one accessibility element with a
   label + value; severity is never color-only (`UsageMeterSeverity`); state
   changes post `AccessibilityNotification.Announcement`.
-- Delegation pattern that has worked: spec bounded implementation tasks to a
-  subagent, then review every diff, run the suite, and live-test against the
-  installed app before releasing. Subagents sometimes create a stray branch
-  at HEAD — `git checkout main` carries the working tree back.
