@@ -200,7 +200,12 @@ struct GeminiProvider: UsageProvider {
             .sorted { $0.order < $1.order }
             .compactMap { family -> UsageWindow? in
                 guard let entry = worst[family.label] else { return nil }
-                return UsageWindow(label: family.label, usedPercent: entry.used, resetsAt: entry.reset)
+                return UsageWindow(
+                    label: family.label,
+                    usedPercent: entry.used,
+                    resetsAt: entry.reset,
+                    windowDuration: 86_400
+                )
             }
 
         return ProviderUsage(planName: plan, windows: windows, asOf: now)

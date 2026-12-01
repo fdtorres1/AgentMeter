@@ -161,8 +161,14 @@ struct CodexUsageReader {
         return UsageWindow(
             label: Self.windowLabel(minutes: minutes),
             usedPercent: usedPercent,
-            resetsAt: resetsAt
+            resetsAt: resetsAt,
+            windowDuration: Self.windowDuration(minutes: minutes)
         )
+    }
+
+    nonisolated static func windowDuration(minutes: Int) -> TimeInterval? {
+        guard minutes > 0 else { return nil }
+        return TimeInterval(minutes) * 60
     }
 
     static func windowLabel(minutes: Int) -> String {

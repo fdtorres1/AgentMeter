@@ -48,6 +48,24 @@ final class StatusJSONTests: XCTestCase {
         XCTAssertEqual(decoded, snapshot)
     }
 
+    func testPaceFieldsRoundTripThroughSchemaV1Fixture() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "schema-v1-pace", withExtension: "json"))
+        let data = try Data(contentsOf: url)
+        let snapshot = try StatusJSON.decode(data)
+        let window = try XCTUnwrap(snapshot.providers.first?.windows.first)
+        XCTAssertEqual(snapshot.schemaVersion, 1)
+        XCTAssertEqual(window.windowDurationSeconds, 18_000)
+        XCTAssertEqual(window.pace, "ahead")
+        XCTAssertEqual(window.expectedUsedPercent, 50)
+        XCTAssertEqual(window.projectedEndPercent, 150)
+        XCTAssertEqual(window.projectedLimitAt, snapshot.generatedAt.addingTimeInterval(3_000))
+
+        let expectedJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? NSDictionary)
+        let encoded = try StatusJSON.encode(snapshot)
+        let actualJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? NSDictionary)
+        XCTAssertEqual(actualJSON, expectedJSON)
+    }
+
     func testRoundTripPreservesClaudeAPIUsageReport() throws {
         let periodStart = Date(timeIntervalSince1970: 1_800_000_000)
         let periodEnd = Date(timeIntervalSince1970: 1_800_086_400)

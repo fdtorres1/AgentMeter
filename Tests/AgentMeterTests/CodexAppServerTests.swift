@@ -68,8 +68,28 @@ final class CodexAppServerTests: XCTestCase {
         XCTAssertEqual(usage.windows.count, 2)
         XCTAssertEqual(usage.windows[0].label, "Weekly limit")
         XCTAssertEqual(usage.windows[1].label, "5h limit")
+        XCTAssertEqual(usage.windows.map(\.windowDuration), [604_800, 18_000])
         XCTAssertEqual(usage.asOf, now)
         XCTAssertNil(usage.balance)
+    }
+
+    func testUsageMappingWithMissingOrNonpositiveDuration() throws {
+        for windowJSON in [
+            #"{"usedPercent":7}"#,
+            #"{"usedPercent":7,"windowDurationMins":0}"#,
+            #"{"usedPercent":7,"windowDurationMins":-10}"#,
+        ] {
+            let window = try XCTUnwrap(CodexAppServerClient.windowFromDict(jsonObject(windowJSON)))
+            let reading = CodexAccountReading(
+                email: nil,
+                planType: nil,
+                rateLimits: CodexRateLimits(primary: window, secondary: nil, limitId: "codex", planType: nil, credits: nil)
+            )
+            let usage = CodexAppServerClient.usage(from: reading, now: Date())
+            let mapped = try XCTUnwrap(usage.windows.first)
+            XCTAssertEqual(mapped.usedPercent, 7)
+            XCTAssertNil(mapped.windowDuration)
+        }
     }
 
     func testUsageIncludesCreditsWhenPresent() {

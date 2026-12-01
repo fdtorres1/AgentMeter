@@ -329,7 +329,9 @@ private struct WindowMeter: View {
     }
 
     private func meter(at now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let pace = settings.showPaceIndicator ? window.pace(at: now) : nil
+        let projection = pace.flatMap { projectionText(for: $0, at: now) }
+        return VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(window.label).font(.caption)
                 Spacer()
@@ -343,11 +345,16 @@ private struct WindowMeter: View {
                             .foregroundStyle(color)
                             .accessibilityHidden(true)
                     }
+                    if let pace {
+                        Image(systemName: paceSymbol(for: pace.status))
+                            .font(.caption2)
+                            .foregroundStyle(.primary)
+                            .help(paceHelp(pace, projection: projection))
+                            .accessibilityHidden(true)
+                    }
                 }
             }
-            ProgressView(value: progressValue, total: 100)
-                .tint(color)
-                .accessibilityHidden(true)
+            meterBar(pace: pace)
             if let reset = window.resetDescription(style: settings.resetTimeStyle, now: now) {
                 Text(reset)
                     .font(.caption2)
@@ -357,11 +364,36 @@ private struct WindowMeter: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(meterAccessibilityLabel)
-        .accessibilityValue(meterAccessibilityValue(at: now))
+        .accessibilityValue(meterAccessibilityValue(at: now, pace: pace, projection: projection))
     }
 
-    private var progressValue: Double {
-        settings.countDirection.displayPercent(window.usedPercent)
+    private func meterBar(pace: UsagePace?) -> some View {
+        let direction = settings.countDirection
+        let fillFraction = min(1, max(0, direction.displayPercent(window.usedPercent) / 100))
+        let markerWidth: CGFloat = 4
+        return GeometryReader { proxy in
+            let width = proxy.size.width
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.primary.opacity(0.12))
+                    .frame(height: 6)
+                Capsule()
+                    .fill(color)
+                    .frame(width: width * fillFraction, height: 6)
+                if let pace {
+                    let markerCenter = width * pace.markerFraction(direction: direction)
+                    let markerOffset = max(0, min(width - markerWidth, markerCenter - markerWidth / 2))
+                    Capsule()
+                        .fill(.white)
+                        .overlay { Capsule().strokeBorder(.black, lineWidth: 1) }
+                        .frame(width: markerWidth, height: 12)
+                        .offset(x: markerOffset)
+                }
+            }
+            .frame(height: 12)
+        }
+        .frame(height: 12)
+        .accessibilityHidden(true)
     }
 
     private var severity: UsageMeterSeverity {
@@ -380,7 +412,7 @@ private struct WindowMeter: View {
         String(format: L("%@, %@"), providerName, window.label)
     }
 
-    private func meterAccessibilityValue(at now: Date) -> String {
+    private func meterAccessibilityValue(at now: Date, pace: UsagePace?, projection: String?) -> String {
         var value = settings.countDirection.accessibilityPercentPhrase(window.usedPercent)
         if let reset = window.resetDescription(style: settings.resetTimeStyle, now: now) {
             value = "\(value), \(reset)"
@@ -388,6 +420,48 @@ private struct WindowMeter: View {
         if let qualifier = severity.qualifier {
             value = MenuBarAccessibilitySummary.appendQualifier(value, qualifier)
         }
+        if let pace { value += ", \(paceStatusText(pace.status))" }
+        if let projection { value += ", \(projection)" }
         return value
+    }
+
+    private func paceStatusText(_ status: UsagePace.Status) -> String {
+        switch status {
+        case .under: return L("Under pace")
+        case .on: return L("On pace")
+        case .ahead: return L("Ahead of pace")
+        }
+    }
+
+    private func paceSymbol(for status: UsagePace.Status) -> String {
+        switch status {
+        case .under: return "arrow.down.right"
+        case .on: return "equal"
+        case .ahead: return "arrow.up.right"
+        }
+    }
+
+    private func projectionText(for pace: UsagePace, at now: Date) -> String? {
+        if pace.status == .ahead {
+            guard let limitAt = pace.projectedLimitAt else { return nil }
+            var format = Date.FormatStyle().weekday(.abbreviated).hour().minute()
+            if limitAt.timeIntervalSince(now) >= 6 * 86_400 {
+                format = format.month(.abbreviated).day()
+            }
+            return L("Estimated limit \(limitAt.formatted(format))")
+        }
+        guard let projected = pace.projectedEndPercent else { return nil }
+        return L("~\(formattedPercent(projected)) projected by reset")
+    }
+
+    private func paceHelp(_ pace: UsagePace, projection: String?) -> String {
+        let context = pace.status == .under
+            ? L("Headroom remains for the rest of the window")
+            : L("Expected usage \(formattedPercent(pace.expectedUsedPercent))")
+        return [paceStatusText(pace.status), context, projection].compactMap { $0 }.joined(separator: ". ")
+    }
+
+    private func formattedPercent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 }

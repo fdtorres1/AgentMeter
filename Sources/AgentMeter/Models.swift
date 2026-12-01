@@ -12,11 +12,74 @@ enum HTTP {
     }()
 }
 
+struct UsagePace: Equatable {
+    enum Status: String {
+        case under, on, ahead
+    }
+
+    let status: Status
+    let expectedUsedPercent: Double
+    let projectedEndPercent: Double?
+    let projectedLimitAt: Date?
+
+    func markerFraction(direction: CountDirection) -> Double {
+        direction.displayPercent(expectedUsedPercent) / 100
+    }
+}
+
 /// One rate-limit window (e.g. Codex 5h window, Cursor monthly plan usage).
 struct UsageWindow: Equatable {
     let label: String
     let usedPercent: Double
     let resetsAt: Date?
+    let windowDuration: TimeInterval?
+
+    init(label: String, usedPercent: Double, resetsAt: Date?, windowDuration: TimeInterval? = nil) {
+        self.label = label
+        self.usedPercent = usedPercent
+        self.resetsAt = resetsAt
+        self.windowDuration = windowDuration
+    }
+
+    func pace(at now: Date) -> UsagePace? {
+        guard let resetsAt, let windowDuration, windowDuration.isFinite,
+              windowDuration > 0, usedPercent.isFinite else { return nil }
+        let remaining = resetsAt.timeIntervalSince(now)
+        guard remaining > 0, remaining <= windowDuration else { return nil }
+        let elapsed = windowDuration - remaining
+        let elapsedFraction = elapsed / windowDuration
+        guard elapsedFraction >= 0.01 else { return nil }
+
+        let expectedUsedPercent = elapsedFraction * 100
+        let delta = usedPercent - expectedUsedPercent
+        let status: UsagePace.Status
+        switch delta {
+        case ..<(-5): status = .under
+        case ...5: status = .on
+        default: status = .ahead
+        }
+
+        var projectedEndPercent: Double?
+        var projectedLimitAt: Date?
+        if usedPercent > 0, usedPercent < 100, (elapsed >= 300 || elapsedFraction >= 0.02) {
+            // Extrapolate the average rate over the whole window.
+            let endPercent = usedPercent / elapsedFraction
+            projectedEndPercent = endPercent
+            if endPercent > 100 {
+                let windowStart = resetsAt.addingTimeInterval(-windowDuration)
+                let timeToFull = windowDuration * (100 / endPercent)
+                let limitAt = windowStart.addingTimeInterval(timeToFull)
+                if limitAt < resetsAt { projectedLimitAt = limitAt }
+            }
+        }
+
+        return UsagePace(
+            status: status,
+            expectedUsedPercent: expectedUsedPercent,
+            projectedEndPercent: projectedEndPercent,
+            projectedLimitAt: projectedLimitAt
+        )
+    }
 
     var remainingDescription: String? {
         resetDescription(style: .relative)

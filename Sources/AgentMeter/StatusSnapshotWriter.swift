@@ -103,10 +103,19 @@ enum StatusSnapshotWriter {
             displayName: displayName,
             state: state,
             windows: usage.windows.map {
-                WindowStatus(
+                let duration = $0.windowDuration.flatMap { value in
+                    value.isFinite && value > 0 ? value : nil
+                }
+                let pace = $0.pace(at: now)
+                return WindowStatus(
                     label: $0.label,
                     usedPercent: $0.usedPercent,
-                    resetsAt: $0.resetsAt
+                    resetsAt: $0.resetsAt,
+                    windowDurationSeconds: duration,
+                    pace: pace?.status.rawValue,
+                    expectedUsedPercent: pace?.expectedUsedPercent,
+                    projectedEndPercent: pace?.projectedEndPercent,
+                    projectedLimitAt: pace?.projectedLimitAt
                 )
             },
             balance: usage.balance.map(mapBalance),

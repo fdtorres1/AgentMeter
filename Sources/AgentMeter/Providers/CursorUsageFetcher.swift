@@ -118,20 +118,50 @@ struct CursorUsageFetcher: Sendable {
             var pooled: Pool?
         }
 
+        var billingCycleStart: String?
         var billingCycleEnd: String?
         var membershipType: String?
         var individualUsage: IndividualUsage?
         var teamUsage: TeamUsage?
+
+        private enum CodingKeys: String, CodingKey {
+            case billingCycleStart, billingCycleEnd, membershipType, individualUsage, teamUsage
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            // Date metadata newly used for pace must not prevent decoding usage.
+            billingCycleStart = try? container.decode(String.self, forKey: .billingCycleStart)
+            billingCycleEnd = try container.decodeIfPresent(String.self, forKey: .billingCycleEnd)
+            membershipType = try container.decodeIfPresent(String.self, forKey: .membershipType)
+            individualUsage = try container.decodeIfPresent(IndividualUsage.self, forKey: .individualUsage)
+            teamUsage = try container.decodeIfPresent(TeamUsage.self, forKey: .teamUsage)
+        }
     }
 
     static func usage(from summary: UsageSummary, now: Date) -> ProviderUsage {
-        var resetsAt: Date?
-        if let end = summary.billingCycleEnd {
-            resetsAt = ISO8601DateFormatter.flexible.date(from: end)
-                ?? ISO8601DateFormatter.plain.date(from: end)
+        func parseDate(_ value: String) -> Date? {
+            ISO8601DateFormatter.flexible.date(from: value)
+                ?? ISO8601DateFormatter.plain.date(from: value)
         }
 
-        func clamp(_ value: Double) -> Double { max(0, min(100, value)) }
+        let resetsAt = summary.billingCycleEnd.flatMap(parseDate)
+        let start = summary.billingCycleStart.flatMap(parseDate)
+        let duration: TimeInterval?
+        if let start, let resetsAt, resetsAt > start {
+            duration = resetsAt.timeIntervalSince(start)
+        } else {
+            duration = nil
+        }
+
+        func window(_ label: String, usedPercent: Double) -> UsageWindow {
+            UsageWindow(
+                label: label,
+                usedPercent: max(0, min(100, usedPercent)),
+                resetsAt: resetsAt,
+                windowDuration: duration
+            )
+        }
 
         var windows: [UsageWindow] = []
         let plan = summary.individualUsage?.plan
@@ -141,25 +171,13 @@ struct CursorUsageFetcher: Sendable {
             totalPercent = used / limit * 100
         }
         if let totalPercent {
-            windows.append(UsageWindow(
-                label: L("Included usage"),
-                usedPercent: clamp(totalPercent),
-                resetsAt: resetsAt
-            ))
+            windows.append(window(L("Included usage"), usedPercent: totalPercent))
         }
         if let autoPercent = plan?.autoPercentUsed {
-            windows.append(UsageWindow(
-                label: L("Auto usage"),
-                usedPercent: clamp(autoPercent),
-                resetsAt: resetsAt
-            ))
+            windows.append(window(L("Auto usage"), usedPercent: autoPercent))
         }
         if let apiPercent = plan?.apiPercentUsed {
-            windows.append(UsageWindow(
-                label: L("API usage"),
-                usedPercent: clamp(apiPercent),
-                resetsAt: resetsAt
-            ))
+            windows.append(window(L("API usage"), usedPercent: apiPercent))
         }
 
         // Enterprise/team accounts often lack a `plan` block; fall back to the
@@ -170,9 +188,9 @@ struct CursorUsageFetcher: Sendable {
                 return used / limit * 100
             }
             if let overall = poolPercent(summary.individualUsage?.overall) {
-                windows.append(UsageWindow(label: L("Personal cap"), usedPercent: clamp(overall), resetsAt: resetsAt))
+                windows.append(window(L("Personal cap"), usedPercent: overall))
             } else if let pooled = poolPercent(summary.teamUsage?.pooled) {
-                windows.append(UsageWindow(label: L("Team pool"), usedPercent: clamp(pooled), resetsAt: resetsAt))
+                windows.append(window(L("Team pool"), usedPercent: pooled))
             }
         }
 

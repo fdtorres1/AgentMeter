@@ -799,6 +799,8 @@ private struct DisplaySettingsTab: View {
                     Text(L("Icon only")).tag(MenuBarStyle.icon)
                 }
                 .pickerStyle(.segmented)
+
+                Toggle(L("Show pace indicator"), isOn: $settings.showPaceIndicator)
             }
         }
         .formStyle(.grouped)

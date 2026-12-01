@@ -34,6 +34,14 @@ final class LocalizationTests: XCTestCase {
             "resets soon",
             "% left",
             "Balance",
+            "Show pace indicator",
+            "Under pace",
+            "On pace",
+            "Ahead of pace",
+            "Headroom remains for the rest of the window",
+            "Expected usage %@",
+            "Estimated limit %@",
+            "~%@ projected by reset",
         ]
 
         for key in sampleKeys {

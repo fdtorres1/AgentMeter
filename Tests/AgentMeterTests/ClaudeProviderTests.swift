@@ -26,6 +26,7 @@ final class ClaudeProviderTests: XCTestCase {
         let usage = ClaudeProvider.usage(from: response, plan: "max", now: Date())
         XCTAssertEqual(usage.planName, "Max")
         XCTAssertEqual(usage.windows.map(\.label), ["5h limit", "Weekly limit", "Weekly (Opus)"])
+        XCTAssertEqual(usage.windows.map(\.windowDuration), [18_000, 604_800, 604_800])
         XCTAssertEqual(usage.worstWindow?.label, "Weekly (Opus)")
         XCTAssertEqual(usage.worstWindow?.usedPercent, 40.0)
         XCTAssertNotNil(usage.windows[0].resetsAt)

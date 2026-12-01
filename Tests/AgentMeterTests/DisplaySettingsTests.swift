@@ -2,6 +2,22 @@ import XCTest
 @testable import AgentMeter
 
 final class DisplaySettingsTests: XCTestCase {
+    @MainActor
+    func testPaceIndicatorDefaultsOnAndPersists() {
+        let suiteName = "DisplaySettingsTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = SettingsStore(defaults: defaults)
+        XCTAssertTrue(settings.showPaceIndicator)
+
+        settings.showPaceIndicator = false
+        XCTAssertFalse(SettingsStore(defaults: defaults).showPaceIndicator)
+
+        settings.showPaceIndicator = true
+        XCTAssertTrue(SettingsStore(defaults: defaults).showPaceIndicator)
+    }
+
     func testCountDirectionDisplayPercent() {
         XCTAssertEqual(CountDirection.used.displayPercent(84), 84, accuracy: 0.001)
         XCTAssertEqual(CountDirection.remaining.displayPercent(84), 16, accuracy: 0.001)

@@ -52,6 +52,8 @@
 	<string>AgentMeter</string>
 	<key>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</key>
 	<string>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</string>
+	<key>Ahead of pace</key>
+	<string>Ahead of pace</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -138,6 +140,10 @@
 	<string>Enable agent &amp; CLI access</string>
 	<key>Enable notifications to change this.</key>
 	<string>Enable notifications to change this.</string>
+	<key>Estimated limit %@</key>
+	<string>Estimated limit %@</string>
+	<key>Expected usage %@</key>
+	<string>Expected usage %@</string>
 	<key>Failed to parse Venice response: %@</key>
 	<string>Failed to parse Venice response: %@</string>
 	<key>Found signed-in Codex home: %@</key>
@@ -156,6 +162,8 @@
 	<string>Gemini (weekly)</string>
 	<key>Google Play</key>
 	<string>Google Play</string>
+	<key>Headroom remains for the rest of the window</key>
+	<string>Headroom remains for the rest of the window</string>
 	<key>Home path</key>
 	<string>Home path</string>
 	<key>Home path is required</key>
@@ -208,6 +216,8 @@
 	<string>Not signed in to Antigravity — run 'agy' in Terminal</string>
 	<key>Not signed in — run the login command in Settings</key>
 	<string>Not signed in — run the login command in Settings</string>
+	<key>On pace</key>
+	<string>On pace</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
@@ -252,6 +262,8 @@
 	<string>Run from AgentMeter.app to install the command-line tool.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
 	<string>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</string>
+	<key>Show pace indicator</key>
+	<string>Show pace indicator</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Shows your 5-hour and token quotas.</string>
 	<key>Spending capped — AgentMeter can read usage within this limit.</key>
@@ -284,6 +296,8 @@
 	<string>Track renewal date</string>
 	<key>Unavailable via API</key>
 	<string>Unavailable via API</string>
+	<key>Under pace</key>
+	<string>Under pace</string>
 	<key>Unexpected Claude API report</key>
 	<string>Unexpected Claude API report</string>
 	<key>Unexpected response from Antigravity CLI</key>
@@ -338,5 +352,7 @@
 	<string>low balance</string>
 	<key>nearly used up</key>
 	<string>nearly used up</string>
+	<key>~%@ projected by reset</key>
+	<string>~%@ projected by reset</string>
 </dict>
 </plist>

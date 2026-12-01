@@ -87,6 +87,21 @@ does not imply a balance or remaining credit amount. The `claude-api`
 | `label` | `String` | Window name (e.g. `5h`, `Weekly`) |
 | `usedPercent` | `Number` | Used percent, 0–100 (always “used”, not “remaining”) |
 | `resetsAt` | `String?` (ISO 8601) | Reset time, if known |
+| `windowDurationSeconds` | `Number?` | Known duration of the window in seconds |
+| `pace` | `String?` | `under`, `on`, or `ahead` when enough window time has elapsed to classify pace |
+| `expectedUsedPercent` | `Number?` | Expected percent used at `generatedAt`, when pace is eligible |
+| `projectedEndPercent` | `Number?` | Average-rate projection for percent used by reset, when estimable |
+| `projectedLimitAt` | `String?` (ISO 8601) | Average-rate estimate of reaching 100% before reset, when estimable |
+
+Pace fields are computed for each snapshot at `generatedAt`, independent of the
+Display setting for the menu bar indicator. A known positive finite duration
+may be present even when pace cannot be classified. Pace requires a known reset,
+a positive duration, a reset remaining within that duration, and at least 1%
+of the window elapsed. The `under`/`on`/`ahead` classification uses a 5
+percentage-point deadband around expected usage. Projections require a positive
+used percentage below 100% and at least five minutes or 2% of the window elapsed.
+`projectedLimitAt` is included whenever the average rate reaches 100% before
+reset, including when pace is inside the classification deadband.
 
 `BalanceStatus`:
 
@@ -169,6 +184,7 @@ Within `schemaVersion` 1, changes are **additive only** (new optional fields). B
 | 1.9.0 | Schema v1 introduced |
 | 1.11.0 | Added optional `accountEmail`, `planType`, `renewal` on `ProviderStatus`; extra Codex accounts appear as `codex:<uuid>` providers |
 | 1.12.0 | Added optional Claude API `apiUsage` report on `ProviderStatus` |
+| Unreleased | Added optional usage pace and exhaustion estimate fields on `WindowStatus` |
 
 ## URL schemes
 
