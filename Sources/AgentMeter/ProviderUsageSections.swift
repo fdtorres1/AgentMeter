@@ -346,11 +346,10 @@ private struct WindowMeter: View {
                             .accessibilityHidden(true)
                     }
                     if let pace {
-                        Image(systemName: paceSymbol(for: pace.status))
-                            .font(.caption2)
-                            .foregroundStyle(.primary)
-                            .help(paceHelp(pace, projection: projection))
-                            .accessibilityHidden(true)
+                        PaceTooltipTrigger(
+                            symbolName: paceSymbol(for: pace.status),
+                            message: paceHelp(pace, projection: projection)
+                        )
                     }
                 }
             }
@@ -458,7 +457,7 @@ private struct WindowMeter: View {
         let context = pace.status == .under
             ? L("Headroom remains for the rest of the window")
             : L("Expected usage \(formattedPercent(pace.expectedUsedPercent))")
-        return [paceStatusText(pace.status), context, projection].compactMap { $0 }.joined(separator: ". ")
+        return [paceStatusText(pace.status), projection, context].compactMap { $0 }.joined(separator: ". ")
     }
 
     private func formattedPercent(_ value: Double) -> String {

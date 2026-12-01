@@ -3,6 +3,16 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [1.14.1] — 2026-12-01
+
+### Changed
+
+- Pace tooltips in the menu dropdown and Usage Details open after a brief
+  hover or immediately on click. Moving off the pace control dismisses the
+  tooltip.
+- The pace button has a larger hit area and a hover highlight. The tooltip
+  shows the pace status and forecast first.
+
 ## [1.14.0] — 2026-12-01
 
 ### Added

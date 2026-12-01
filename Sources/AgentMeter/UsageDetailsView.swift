@@ -12,6 +12,7 @@ struct UsageDetailsView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .paceTooltipOverlay()
         .frame(minWidth: 360, minHeight: 500)
     }
 }

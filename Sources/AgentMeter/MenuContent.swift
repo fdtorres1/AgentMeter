@@ -74,6 +74,7 @@ struct MenuContent: View {
                         .accessibilityHidden(true)
                 }
             }
+            .paceTooltipOverlay()
             Divider()
             footer
         }
