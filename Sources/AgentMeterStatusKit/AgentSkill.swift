@@ -4,7 +4,7 @@ public enum AgentSkill {
     public static let markdown: String = #"""
 ---
 name: agentmeter
-description: Check remaining AI coding usage limits and API balances (Codex, Cursor, Claude Code, Gemini, OpenRouter, DeepSeek, Kimi, Z.ai, Venice) through the local AgentMeter menu bar app before starting large or long-running tasks. Use when planning work that will consume significant model quota, when choosing between providers, when a rate-limit or quota error occurs, or when the user asks how much usage they have left.
+description: Check remaining AI coding usage limits and API balances (Codex, Cursor, Claude Code, Gemini, Antigravity, OpenRouter, DeepSeek, Kimi, Z.ai, Venice) through the local AgentMeter menu bar app before starting large or long-running tasks. Use when planning work that will consume significant model quota, when choosing between providers, when a rate-limit or quota error occurs, or when the user asks how much usage they have left.
 ---
 
 # AgentMeter usage check

@@ -75,7 +75,7 @@ final class UsageStore: ObservableObject {
             result.append(CodexProvider(accountConfig: config))
         }
         let others: [any UsageProvider] = [
-            CursorProvider(), ClaudeProvider(), ClaudeAPIProvider(), GeminiProvider(),
+            CursorProvider(), ClaudeProvider(), ClaudeAPIProvider(), GeminiProvider(), AntigravityProvider(),
             OpenRouterProvider(), DeepSeekProvider(), MoonshotProvider(),
             ZaiProvider(), VeniceProvider(),
         ]
