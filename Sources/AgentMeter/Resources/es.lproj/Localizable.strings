@@ -108,6 +108,14 @@
 	<string>Anthropic limitó la solicitud de uso</string>
 	<key>Anthropic returned HTTP %lld</key>
 	<string>Anthropic devolvió HTTP %lld</string>
+	<key>Antigravity CLI (agy) not found</key>
+	<string>No se encontró la CLI de Antigravity (agy)</string>
+	<key>Antigravity CLI failed to report usage</key>
+	<string>La CLI de Antigravity no pudo informar el uso</string>
+	<key>Antigravity CLI is outdated — update agy to 1.1.11 or newer</key>
+	<string>La CLI de Antigravity está desactualizada — actualiza agy a 1.1.11 o superior</string>
+	<key>Antigravity CLI timed out</key>
+	<string>La CLI de Antigravity agotó el tiempo de espera</string>
 	<key>Apple</key>
 	<string>Apple</string>
 	<key>Auto</key>
@@ -138,6 +146,10 @@
 	<string>Verificando clave…</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Elige una ruta distinta de ~/.codex</string>
+	<key>Claude &amp; GPT (5h)</key>
+	<string>Claude y GPT (5 h)</string>
+	<key>Claude &amp; GPT (weekly)</key>
+	<string>Claude y GPT (semanal)</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
 	<string>Acceso a informes de Claude API denegado (HTTP 403); comprueba el alcance de la clave y los requisitos de la cuenta</string>
 	<key>Claude API reporting key rejected (HTTP 401)</key>
@@ -246,6 +258,10 @@
 	<string>Clave de API del plan GLM Coding</string>
 	<key>GLM Coding Plan key</key>
 	<string>Clave de plan GLM Coding</string>
+	<key>Gemini (5h)</key>
+	<string>Gemini (5 h)</string>
+	<key>Gemini (weekly)</key>
+	<string>Gemini (semanal)</string>
 	<key>General</key>
 	<string>General</string>
 	<key>Get key</key>
@@ -330,6 +346,8 @@
 	<string>No detectado</string>
 	<key>Not signed in</key>
 	<string>Sin iniciar sesión</string>
+	<key>Not signed in to Antigravity — run 'agy' in Terminal</key>
+	<string>No has iniciado sesión en Antigravity — ejecuta 'agy' en Terminal</string>
 	<key>Not signed in to Claude Code</key>
 	<string>No has iniciado sesión en Claude Code</string>
 	<key>Not signed in to Gemini (run 'gemini' to authenticate)</key>
@@ -470,6 +488,8 @@
 	<string>Informe inesperado de Claude API</string>
 	<key>Unexpected response from Anthropic</key>
 	<string>Respuesta inesperada de Anthropic</string>
+	<key>Unexpected response from Antigravity CLI</key>
+	<string>Respuesta inesperada de la CLI de Antigravity</string>
 	<key>Unexpected response from DeepSeek</key>
 	<string>Respuesta inesperada de DeepSeek</string>
 	<key>Unexpected response from Google</key>

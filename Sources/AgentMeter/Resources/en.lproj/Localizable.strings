@@ -58,6 +58,14 @@
 	<string>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</string>
+	<key>Antigravity CLI (agy) not found</key>
+	<string>Antigravity CLI (agy) not found</string>
+	<key>Antigravity CLI failed to report usage</key>
+	<string>Antigravity CLI failed to report usage</string>
+	<key>Antigravity CLI is outdated — update agy to 1.1.11 or newer</key>
+	<string>Antigravity CLI is outdated — update agy to 1.1.11 or newer</string>
+	<key>Antigravity CLI timed out</key>
+	<string>Antigravity CLI timed out</string>
 	<key>Apple</key>
 	<string>Apple</string>
 	<key>Auto-updates powered by Sparkle (MIT License).</key>
@@ -78,6 +86,10 @@
 	<string>Checking key…</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Choose a path other than ~/.codex</string>
+	<key>Claude &amp; GPT (5h)</key>
+	<string>Claude &amp; GPT (5h)</string>
+	<key>Claude &amp; GPT (weekly)</key>
+	<string>Claude &amp; GPT (weekly)</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
 	<string>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</string>
 	<key>Claude API reporting key rejected (HTTP 401)</key>
@@ -138,6 +150,10 @@
 	<string>GLM Coding Plan API key</string>
 	<key>GLM Coding Plan key</key>
 	<string>GLM Coding Plan key</string>
+	<key>Gemini (5h)</key>
+	<string>Gemini (5h)</string>
+	<key>Gemini (weekly)</key>
+	<string>Gemini (weekly)</string>
 	<key>Google Play</key>
 	<string>Google Play</string>
 	<key>Home path</key>
@@ -188,6 +204,8 @@
 	<string>Not confirmed yet — check the platform that bills you.</string>
 	<key>Not signed in</key>
 	<string>Not signed in</string>
+	<key>Not signed in to Antigravity — run 'agy' in Terminal</key>
+	<string>Not signed in to Antigravity — run 'agy' in Terminal</string>
 	<key>Not signed in — run the login command in Settings</key>
 	<string>Not signed in — run the login command in Settings</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
@@ -268,6 +286,8 @@
 	<string>Unavailable via API</string>
 	<key>Unexpected Claude API report</key>
 	<string>Unexpected Claude API report</string>
+	<key>Unexpected response from Antigravity CLI</key>
+	<string>Unexpected response from Antigravity CLI</string>
 	<key>Usage</key>
 	<string>Usage</string>
 	<key>Usage Details</key>

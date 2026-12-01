@@ -2,7 +2,7 @@
 
 A tiny macOS menu bar app (no Dock icon) that keeps your AI coding usage limits
 visible at a glance — Codex/ChatGPT (one or several accounts), Cursor, Claude
-Code, and Gemini, Claude API spending and token usage, plus pay-as-you-go balances for OpenRouter, DeepSeek, Kimi,
+Code, Gemini, Antigravity, Claude API spending and token usage, plus pay-as-you-go balances for OpenRouter, DeepSeek, Kimi,
 Z.ai, and Venice — with a dropdown showing detailed meters, reset countdowns,
 and balances. Your coding agents can read the same numbers through a small
 read-only CLI.
@@ -27,6 +27,7 @@ Cx 5% · CxW 62% · Cu 20% · Cl 40% · OR $8.06
 | **Claude** (`Cl`) | `api.anthropic.com/api/oauth/usage` | Uses the Claude Code OAuth token (credentials file or Keychain); 5h + weekly (+Opus) windows. |
 | **Claude API** (`ClA`) | Anthropic organization Usage & Cost API | Paste an organization reporting key; shows current UTC calendar-month spending and input/output/cache tokens. Prepaid credits are unavailable via the public API; a link opens Console billing. |
 | **Gemini** (`Ge`) | Cloud Code quota API | Uses the Gemini CLI OAuth token (`~/.gemini/oauth_creds.json`); Pro/Flash/Flash-Lite daily quotas. |
+| **Antigravity** (`Ag`) | Antigravity CLI (`agy`) | Runs `agy -p /usage --output-format json` in an isolated subprocess; Gemini and Claude & GPT 5h/weekly quotas. |
 | **OpenRouter** (`OR`) | `openrouter.ai/api/v1/credits` + `/api/v1/key` | Connect via OAuth (provisions a dedicated, revocable key) or paste a key; shows account credits when permitted, otherwise the key's limit/remaining balance or current-month spend. |
 | **DeepSeek** (`DS`) | `api.deepseek.com/user/balance` | Paste an API key; shows prepaid balance. |
 | **Kimi** (`Ki`) | `api.moonshot.ai/v1/users/me/balance` | Paste an API key; shows available balance. |

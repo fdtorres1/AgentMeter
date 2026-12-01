@@ -35,7 +35,7 @@ Top-level object:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | `String` | Provider id: `codex`, `cursor`, `claude`, `gemini`, `openrouter`, `deepseek`, `moonshot`, `zai`, `venice`. Extra Codex accounts are `codex:<uuid>` (stable per account for as long as it is configured). |
+| `id` | `String` | Provider id: `codex`, `cursor`, `claude`, `claude-api`, `gemini`, `antigravity`, `openrouter`, `deepseek`, `moonshot`, `zai`, `venice`. Extra Codex accounts are `codex:<uuid>` (stable per account for as long as it is configured). |
 | `displayName` | `String` | Human label (extra Codex accounts: `Codex — <label>`) |
 | `state` | `String` | `ready`, `stale`, `error`, or `loading` |
 | `windows` | `[WindowStatus]` | Rate-limit windows |
@@ -224,9 +224,10 @@ The app refreshes every 30 s / 1 min / 5 min (user setting) and on wake, and
 Codex updates instantly during CLI activity via a file watcher. Live Codex
 app-server reads are capped at one per 5 minutes per account regardless of the
 refresh interval; `agentmeter refresh` triggers a normal refresh, which reuses
-the cached app-server reading if it is younger than 5 minutes. For Claude API,
-explicit menu/CLI refresh bypasses the five-minute report cache. Automatic
-polling retains caching; retries after reporting failures wait one minute.
+the cached app-server reading if it is younger than 5 minutes. For Claude API
+and Antigravity, explicit menu/CLI refresh (`agentmeter refresh` or the Refresh
+button) bypasses the five-minute success cache. Automatic polling retains
+caching; retries after failures wait through a one-minute cooldown.
 
 ### Debugging
 

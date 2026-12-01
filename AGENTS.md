@@ -1,10 +1,10 @@
 # AgentMeter — Agent Context
 
 macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
-limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Claude API reporting, and
+limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current release line:
-1.12.x (see CHANGELOG.md). Test suite: 164 tests (`swift test`).
+1.12.x (see CHANGELOG.md). Test suite: 205 tests (`swift test`).
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -125,6 +125,25 @@ announcement drafts, environment specifics) and complements this file.
   `https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota` (body
   `{"project": id}` when `:loadCodeAssist` returns one); buckets have
   `modelId`, `remainingFraction` (0..1 remaining, invert for used), `resetTime`.
+- **Antigravity**:
+  - Prompt-free binary detection checks `~/.gemini/bin/agy`,
+    `/opt/homebrew/bin/agy`, `/usr/local/bin/agy`, `~/.local/bin/agy`, `PATH`,
+    `/Applications/Gemini.app/Contents/Helpers/agy`, and
+    `~/Applications/Gemini.app/Contents/Helpers/agy` using file
+    existence/executable checks only.
+  - Subprocess invocation runs
+    `agy -p /usage --output-format json --print-timeout 25s` with
+    `AGY_CLI_DISABLE_AUTO_UPDATE=true`, a private `0700` temporary working
+    directory with a failing `open` shim prepended to `PATH` and
+    `BROWSER=/usr/bin/false`, and `posix_spawn` process-group isolation with
+    hard timeout cleanup.
+  - Payload parsing reads `command.data.groups[].buckets[]` for `gemini-5h`,
+    `gemini-weekly`, `3p-5h`, and `3p-weekly`, computing
+    `usedPercent = clamp(0...100, (1 - remaining_fraction) * 100)`, mapping
+    epoch `<= 0` `reset_time` values to `nil`, and skipping disabled buckets.
+  - Caching uses a 5-minute success cache, a 60-second failure cooldown, and
+    in-flight coalescing; `forceRefresh: true` bypasses cached success and
+    clears the cache on failure rather than falling back to stale success.
 
 ## Ground rules (project's core promise — do not violate)
 

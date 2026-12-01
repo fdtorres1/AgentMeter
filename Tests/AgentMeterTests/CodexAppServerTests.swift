@@ -172,13 +172,15 @@ final class CodexAppServerTests: XCTestCase {
         XCTAssertEqual(CodexPlan.displayName("unknown"), "Unknown")
     }
 
-    func testDefaultProvidersIncludesExtras() {
+    func testDefaultProvidersIncludesExtras() throws {
         let config = CodexAccountConfig(label: "Alt", codexHomePath: "~/.codex-alt")
         let providers = UsageStore.defaultProviders(extraAccounts: [config])
-        XCTAssertEqual(providers.count, 11)
+        XCTAssertEqual(providers.count, 12)
         XCTAssertEqual(providers[0].id, "codex")
         XCTAssertEqual(providers[1].id, "codex:\(config.id.uuidString)")
         XCTAssertEqual(providers[2].id, "cursor")
+        let geminiIndex = try XCTUnwrap(providers.firstIndex(where: { $0.id == "gemini" }))
+        XCTAssertEqual(providers[geminiIndex + 1].id, "antigravity")
     }
 
     private func jsonObject(_ json: String) throws -> [String: Any] {

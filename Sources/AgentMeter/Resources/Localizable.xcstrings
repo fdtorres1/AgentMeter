@@ -3798,6 +3798,166 @@
           }
         }
       }
+    },
+    "Gemini (5h)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini (5h)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini (5 h)"
+          }
+        }
+      }
+    },
+    "Gemini (weekly)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini (weekly)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini (semanal)"
+          }
+        }
+      }
+    },
+    "Claude & GPT (5h)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude & GPT (5h)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude y GPT (5 h)"
+          }
+        }
+      }
+    },
+    "Claude & GPT (weekly)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude & GPT (weekly)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude y GPT (semanal)"
+          }
+        }
+      }
+    },
+    "Antigravity CLI (agy) not found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity CLI (agy) not found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró la CLI de Antigravity (agy)"
+          }
+        }
+      }
+    },
+    "Antigravity CLI is outdated — update agy to 1.1.11 or newer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity CLI is outdated — update agy to 1.1.11 or newer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La CLI de Antigravity está desactualizada — actualiza agy a 1.1.11 o superior"
+          }
+        }
+      }
+    },
+    "Not signed in to Antigravity — run 'agy' in Terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not signed in to Antigravity — run 'agy' in Terminal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No has iniciado sesión en Antigravity — ejecuta 'agy' en Terminal"
+          }
+        }
+      }
+    },
+    "Antigravity CLI timed out": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity CLI timed out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La CLI de Antigravity agotó el tiempo de espera"
+          }
+        }
+      }
+    },
+    "Unexpected response from Antigravity CLI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unexpected response from Antigravity CLI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respuesta inesperada de la CLI de Antigravity"
+          }
+        }
+      }
+    },
+    "Antigravity CLI failed to report usage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity CLI failed to report usage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La CLI de Antigravity no pudo informar el uso"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
