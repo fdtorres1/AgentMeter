@@ -3,6 +3,19 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [1.13.0] — 2026-12-01
+
+### Added
+- **Antigravity provider (`Ag`).** Tracks Gemini and Claude & GPT 5-hour and
+  weekly quota windows via the Antigravity CLI (`agy -p /usage --output-format json`)
+  without reading Keychain secrets or launching browser windows.
+- Prompt-free executable detection across standard `agy` install locations,
+  isolated temporary working directory with a failing `open` shim, process-group
+  timeout/cancellation cleanup, 5-minute success caching, 60-second failure
+  cooldown, and explicit refresh cache bypass.
+- English and Spanish localizations plus agent snapshot (`id: "antigravity"`)
+  and `agentmeter skill` support.
+
 ## [1.12.1] — 2026-09-25
 
 ### Fixed
