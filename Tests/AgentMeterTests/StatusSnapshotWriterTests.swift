@@ -2,6 +2,80 @@ import XCTest
 @testable import AgentMeter
 
 final class StatusSnapshotWriterTests: XCTestCase {
+    func testMapsPaceAndProjectionAtSnapshotTime() {
+        let generatedAt = Date(timeIntervalSince1970: 1_700_000_000)
+        let usage = ProviderUsage(
+            planName: "Pro",
+            windows: [UsageWindow(
+                label: "5h",
+                usedPercent: 60,
+                resetsAt: generatedAt.addingTimeInterval(1_800),
+                windowDuration: 3_600
+            )],
+            asOf: generatedAt
+        )
+
+        let status = StatusSnapshotWriter.mapProvider(
+            StatusSnapshotWriter.ProviderInput(id: "codex", displayName: "Codex", state: .ready(usage)),
+            now: generatedAt
+        )
+
+        let window = status.windows[0]
+        XCTAssertEqual(window.windowDurationSeconds, 3_600)
+        XCTAssertEqual(window.pace, "ahead")
+        XCTAssertEqual(window.expectedUsedPercent, 50)
+        XCTAssertEqual(window.projectedEndPercent, 120)
+        XCTAssertEqual(window.projectedLimitAt, generatedAt.addingTimeInterval(1_200))
+    }
+
+    func testDurationIsSerializedWithoutEligiblePaceAndInvalidDurationIsOmitted() {
+        let generatedAt = Date(timeIntervalSince1970: 1_700_000_000)
+        let usage = ProviderUsage(
+            planName: nil,
+            windows: [
+                UsageWindow(label: "unstarted", usedPercent: 0, resetsAt: nil, windowDuration: 3_600),
+                UsageWindow(label: "invalid", usedPercent: 20, resetsAt: nil, windowDuration: .infinity)
+            ],
+            asOf: generatedAt
+        )
+
+        let status = StatusSnapshotWriter.mapProvider(
+            StatusSnapshotWriter.ProviderInput(id: "codex", displayName: "Codex", state: .ready(usage)),
+            now: generatedAt
+        )
+
+        XCTAssertEqual(status.windows[0].windowDurationSeconds, 3_600)
+        XCTAssertNil(status.windows[0].pace)
+        XCTAssertNil(status.windows[0].expectedUsedPercent)
+        XCTAssertNil(status.windows[0].projectedEndPercent)
+        XCTAssertNil(status.windows[0].projectedLimitAt)
+        XCTAssertNil(status.windows[1].windowDurationSeconds)
+    }
+
+    func testProjectionTimeIsKeptForOnPaceWindowWhenItPrecedesReset() {
+        let generatedAt = Date(timeIntervalSince1970: 1_700_000_000)
+        let usage = ProviderUsage(
+            planName: nil,
+            windows: [UsageWindow(
+                label: "5h",
+                usedPercent: 50.5,
+                resetsAt: generatedAt.addingTimeInterval(1_800),
+                windowDuration: 3_600
+            )],
+            asOf: generatedAt
+        )
+
+        let window = StatusSnapshotWriter.mapProvider(
+            StatusSnapshotWriter.ProviderInput(id: "codex", displayName: "Codex", state: .ready(usage)),
+            now: generatedAt
+        ).windows[0]
+
+        XCTAssertEqual(window.pace, "on")
+        XCTAssertEqual(window.expectedUsedPercent, 50)
+        XCTAssertEqual(window.projectedEndPercent, 101)
+        XCTAssertEqual(window.projectedLimitAt, generatedAt.addingTimeInterval(3_600 * (100.0 / 101) - 1_800))
+    }
+
     func testMapsReadyProviderWithWindows() {
         let usage = ProviderUsage(
             planName: "Pro",

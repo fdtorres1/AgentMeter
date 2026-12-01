@@ -15,11 +15,27 @@ final class CodexReaderTests: XCTestCase {
         XCTAssertEqual(usage.windows[0].usedPercent, 12.5)
         XCTAssertEqual(usage.windows[1].label, "Weekly limit")
         XCTAssertEqual(usage.windows[1].usedPercent, 5.0)
+        XCTAssertEqual(usage.windows.map(\.windowDuration), [18_000, 604_800])
         XCTAssertEqual(
             usage.windows[0].resetsAt,
             Date(timeIntervalSince1970: 1_782_955_492)
         )
         XCTAssertNotNil(usage.asOf)
+    }
+
+    func testLegacyWindowWithoutDurationOrReset() throws {
+        let line = #"{"rate_limits":{"primary":{"used_percent":12.5}}}"#
+        let usage = try XCTUnwrap(CodexUsageReader.parse(line: line))
+        let window = try XCTUnwrap(usage.windows.first)
+        XCTAssertEqual(window.usedPercent, 12.5)
+        XCTAssertNil(window.resetsAt)
+        XCTAssertNil(window.windowDuration)
+    }
+
+    func testLargeWindowDurationIsConvertedWithoutOverflow() throws {
+        let line = #"{"rate_limits":{"primary":{"used_percent":12.5,"window_minutes":\#(Int.max)}}}"#
+        let usage = try XCTUnwrap(CodexUsageReader.parse(line: line))
+        XCTAssertEqual(usage.windows.first?.windowDuration, TimeInterval(Int.max) * 60)
     }
 
     func testParsesTimestampWithoutFractionalSeconds() throws {

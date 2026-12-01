@@ -17,6 +17,7 @@ final class GeminiProviderTests: XCTestCase {
         let usage = GeminiProvider.usage(from: response, plan: "Free", now: Date())
         XCTAssertEqual(usage.planName, "Free")
         XCTAssertEqual(usage.windows.map(\.label), ["Pro (24h)", "Flash (24h)", "Flash-Lite (24h)"])
+        XCTAssertEqual(usage.windows.map(\.windowDuration), [86_400, 86_400, 86_400])
         // Pro keeps the worst (lowest remaining 0.6 -> 40% used).
         XCTAssertEqual(usage.windows[0].usedPercent, 40.0, accuracy: 0.001)
         XCTAssertEqual(usage.windows[1].usedPercent, 5.0, accuracy: 0.001)

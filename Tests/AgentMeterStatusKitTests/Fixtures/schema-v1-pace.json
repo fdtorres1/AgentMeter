@@ -1,0 +1,24 @@
+{
+  "appVersion": "1.14.0-dev",
+  "generatedAt": "2026-12-01T20:30:00Z",
+  "providers": [
+    {
+      "displayName": "Codex",
+      "id": "codex",
+      "state": "ready",
+      "windows": [
+        {
+          "expectedUsedPercent": 50,
+          "label": "5h",
+          "pace": "ahead",
+          "projectedEndPercent": 150,
+          "projectedLimitAt": "2026-12-01T21:20:00Z",
+          "resetsAt": "2026-12-01T23:00:00Z",
+          "usedPercent": 75,
+          "windowDurationSeconds": 18000
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

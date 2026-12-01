@@ -2253,6 +2253,30 @@
         }
       }
     },
+    "Ahead of pace": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ahead of pace" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Por encima del ritmo esperado" } }
+      }
+    },
+    "Estimated limit %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Estimated limit %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Límite estimado %@" } }
+      }
+    },
+    "Expected usage %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expected usage %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Uso esperado %@" } }
+      }
+    },
+    "Headroom remains for the rest of the window": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Headroom remains for the rest of the window" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Queda margen para el resto del período" } }
+      }
+    },
     "Menu bar style": {
       "localizations": {
         "es": {
@@ -2261,6 +2285,12 @@
             "value": "Estilo de barra de menús"
           }
         }
+      }
+    },
+    "On pace": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "On pace" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Al ritmo esperado" } }
       }
     },
     "Mode": {
@@ -2839,6 +2869,12 @@
             "value": "Ajustes…"
           }
         }
+      }
+    },
+    "Show pace indicator": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show pace indicator" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mostrar indicador de ritmo" } }
       }
     },
     "Show in menu bar": {
@@ -3957,6 +3993,18 @@
             "value": "La CLI de Antigravity no pudo informar el uso"
           }
         }
+      }
+    },
+    "Under pace": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Under pace" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Por debajo del ritmo esperado" } }
+      }
+    },
+    "~%@ projected by reset": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "~%@ projected by reset" } },
+        "es": { "stringUnit": { "state": "translated", "value": "~%@ proyectado al restablecerse el límite" } }
       }
     }
   },

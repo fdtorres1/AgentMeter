@@ -307,18 +307,23 @@ struct ClaudeProvider: UsageProvider {
     }
 
     static func usage(from response: UsageResponse, plan: String?, now: Date) -> ProviderUsage {
-        func window(_ w: UsageResponse.Window?, _ label: String) -> UsageWindow? {
+        func window(_ w: UsageResponse.Window?, _ label: String, duration: TimeInterval) -> UsageWindow? {
             guard let w, let utilization = w.utilization else { return nil }
             let resetsAt = w.resetsAt.flatMap {
                 ISO8601DateFormatter.flexible.date(from: $0) ?? ISO8601DateFormatter.plain.date(from: $0)
             }
-            return UsageWindow(label: label, usedPercent: max(0, min(100, utilization)), resetsAt: resetsAt)
+            return UsageWindow(
+                label: label,
+                usedPercent: max(0, min(100, utilization)),
+                resetsAt: resetsAt,
+                windowDuration: duration
+            )
         }
 
         let windows = [
-            window(response.fiveHour, L("5h limit")),
-            window(response.sevenDay, L("Weekly limit")),
-            window(response.sevenDayOpus, L("Weekly (Opus)")),
+            window(response.fiveHour, L("5h limit"), duration: 5 * 3_600),
+            window(response.sevenDay, L("Weekly limit"), duration: 7 * 86_400),
+            window(response.sevenDayOpus, L("Weekly (Opus)"), duration: 7 * 86_400),
         ].compactMap { $0 }
 
         return ProviderUsage(planName: plan?.capitalized, windows: windows, asOf: now)

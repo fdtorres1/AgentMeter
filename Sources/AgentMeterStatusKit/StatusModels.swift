@@ -122,11 +122,35 @@ public struct WindowStatus: Codable, Equatable, Sendable {
     public var label: String
     public var usedPercent: Double
     public var resetsAt: Date?
+    /// Known duration of this usage window, in seconds.
+    public var windowDurationSeconds: Double?
+    /// Usage pace classification: `under`, `on`, or `ahead`.
+    public var pace: String?
+    /// Expected percent used at the snapshot time, when pace is eligible.
+    public var expectedUsedPercent: Double?
+    /// Average-rate projected percent used by reset, when estimable.
+    public var projectedEndPercent: Double?
+    /// Estimated time the limit is reached before reset, when estimable.
+    public var projectedLimitAt: Date?
 
-    public init(label: String, usedPercent: Double, resetsAt: Date? = nil) {
+    public init(
+        label: String,
+        usedPercent: Double,
+        resetsAt: Date? = nil,
+        windowDurationSeconds: Double? = nil,
+        pace: String? = nil,
+        expectedUsedPercent: Double? = nil,
+        projectedEndPercent: Double? = nil,
+        projectedLimitAt: Date? = nil
+    ) {
         self.label = label
         self.usedPercent = usedPercent
         self.resetsAt = resetsAt
+        self.windowDurationSeconds = windowDurationSeconds
+        self.pace = pace
+        self.expectedUsedPercent = expectedUsedPercent
+        self.projectedEndPercent = projectedEndPercent
+        self.projectedLimitAt = projectedLimitAt
     }
 }
 

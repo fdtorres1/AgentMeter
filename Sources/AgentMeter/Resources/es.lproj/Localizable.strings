@@ -90,6 +90,8 @@
 	<string>AgentMeter</string>
 	<key>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</key>
 	<string>AgentMeter no pudo contactar al proveedor para verificar esta clave. Suele ser un problema de red o un cambio temporal en la API. Tu clave guardada no se eliminó.</string>
+	<key>Ahead of pace</key>
+	<string>Por encima del ritmo esperado</string>
 	<key>Alert when remaining falls below</key>
 	<string>Avisar cuando lo restante baje de</string>
 	<key>Alert when usage crosses threshold</key>
@@ -238,8 +240,12 @@
 	<string>Activar acceso para agentes y CLI</string>
 	<key>Enable notifications to change this.</key>
 	<string>Activa las notificaciones para cambiar esto.</string>
+	<key>Estimated limit %@</key>
+	<string>Límite estimado %@</string>
 	<key>Exact</key>
 	<string>Exacto</string>
+	<key>Expected usage %@</key>
+	<string>Uso esperado %@</string>
 	<key>Failed to parse Venice response: %@</key>
 	<string>No se pudo interpretar la respuesta de Venice: %@</string>
 	<key>Flash (24h)</key>
@@ -270,6 +276,8 @@
 	<string>Google Play</string>
 	<key>Google returned HTTP %lld</key>
 	<string>Google devolvió HTTP %lld</string>
+	<key>Headroom remains for the rest of the window</key>
+	<string>Queda margen para el resto del período</string>
 	<key>Home path</key>
 	<string>Ruta de inicio</string>
 	<key>Home path is required</key>
@@ -358,6 +366,8 @@
 	<string>Desactivado</string>
 	<key>On</key>
 	<string>Activado</string>
+	<key>On pace</key>
+	<string>Al ritmo esperado</string>
 	<key>One notification per limit window, re-armed when the window resets. "20% left" is the same alert as "80% used" — it follows your Display setting.</key>
 	<string>Una notificación por ventana de límite, reactivada cuando la ventana se restablece. "20% restante" es la misma alerta que "80% usado" — sigue tu configuración de Visualización.</string>
 	<key>One notification per limit window, re-armed when the window resets. Balance alerts apply to pay-as-you-go providers.</key>
@@ -440,6 +450,8 @@
 	<string>Ajustes…</string>
 	<key>Show in menu bar</key>
 	<string>Mostrar en la barra de menús</string>
+	<key>Show pace indicator</key>
+	<string>Mostrar indicador de ritmo</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
 	<key>Spending capped — AgentMeter can read usage within this limit.</key>
@@ -484,6 +496,8 @@
 	<string>Registrar fecha de renovación</string>
 	<key>Unavailable via API</key>
 	<string>No disponible mediante API</string>
+	<key>Under pace</key>
+	<string>Por debajo del ritmo esperado</string>
 	<key>Unexpected Claude API report</key>
 	<string>Informe inesperado de Claude API</string>
 	<key>Unexpected response from Anthropic</key>
@@ -602,5 +616,7 @@
 	<string>se restablece en %@m</string>
 	<key>resets soon</key>
 	<string>se restablece pronto</string>
+	<key>~%@ projected by reset</key>
+	<string>~%@ proyectado al restablecerse el límite</string>
 </dict>
 </plist>

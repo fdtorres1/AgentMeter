@@ -62,7 +62,13 @@ Each provider:
 - `state`: `ready`, `stale` (last known data; a fetch recently failed),
   `error`, or `loading`
 - `windows[]`: rate-limit windows with `label`, `usedPercent` (0–100, always
-  *used*, never remaining), and `resetsAt` (ISO 8601, optional)
+  *used*, never remaining), and `resetsAt` (ISO 8601, optional). Optional
+  `windowDurationSeconds` reports the known window duration. When enough time
+  has elapsed, `pace` is `under`, `on`, or `ahead`, and `expectedUsedPercent`
+  reports expected usage at `generatedAt`. Average-rate estimates may include
+  `projectedEndPercent` (projected usage by reset) or `projectedLimitAt` (when
+  the limit is estimated to be reached before reset). These fields describe
+  the snapshot time and are independent of the app's Display toggle.
 - `balance` (pay-as-you-go providers): `amount`, `currency` symbol, and
   `kind` — `remaining` means money left, `spent` means money used
 - Claude `apiUsage` (optional): organization-wide USD spending and separate

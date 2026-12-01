@@ -142,6 +142,7 @@ final class AntigravityParsingTests: XCTestCase {
             ["Gemini (5h)", "Gemini (weekly)", "Claude & GPT (5h)", "Claude & GPT (weekly)"]
         )
         XCTAssertNil(usage.planName)
+        XCTAssertEqual(usage.windows.map(\.windowDuration), [18_000, 604_800, 18_000, 604_800])
         XCTAssertEqual(usage.asOf, now)
         let used = usage.windows.map(\.usedPercent)
         XCTAssertEqual(used[0], 10, accuracy: 1e-9)
@@ -175,6 +176,7 @@ final class AntigravityParsingTests: XCTestCase {
         XCTAssertEqual(usage.windows.count, 4)
         for window in usage.windows {
             XCTAssertNil(window.resetsAt, "\(window.label) should have no reset")
+            XCTAssertNil(window.windowDuration, "\(window.label) should have no duration")
         }
     }
 
@@ -252,9 +254,11 @@ final class AntigravityParsingTests: XCTestCase {
         let usage = try AGYFixtures.usage(buckets: [
             AGYFixtures.bucket(id: "x1", window: "weekly"),
             AGYFixtures.bucket(id: "gemini-5h"),
-            AGYFixtures.bucket(id: "x2", window: "weekly"),
+            AGYFixtures.bucket(id: "x2", reset: "2026-12-02T00:00:00Z", window: "weekly"),
         ], groupName: "Future")
         XCTAssertEqual(usage.windows.map(\.label), ["Gemini (5h)", "Future (weekly)", "Future (weekly) (x2)"])
+        XCTAssertNotNil(usage.windows.last?.resetsAt)
+        XCTAssertNil(usage.windows.last?.windowDuration)
     }
 
     func testIdenticalUnknownBucketsStillGetUniqueLabels() throws {

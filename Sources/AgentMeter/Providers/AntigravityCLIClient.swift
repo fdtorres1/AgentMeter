@@ -230,11 +230,12 @@ enum AntigravityCLIClient {
                 let id = cleanLabel(bucket.id)
                 let label: String
                 let order: Int
+                let duration: TimeInterval?
                 switch id {
-                case "gemini-5h": (label, order) = (L("Gemini (5h)"), 0)
-                case "gemini-weekly": (label, order) = (L("Gemini (weekly)"), 1)
-                case "3p-5h": (label, order) = (L("Claude & GPT (5h)"), 2)
-                case "3p-weekly": (label, order) = (L("Claude & GPT (weekly)"), 3)
+                case "gemini-5h": (label, order, duration) = (L("Gemini (5h)"), 0, 5 * 3_600)
+                case "gemini-weekly": (label, order, duration) = (L("Gemini (weekly)"), 1, 7 * 86_400)
+                case "3p-5h": (label, order, duration) = (L("Claude & GPT (5h)"), 2, 5 * 3_600)
+                case "3p-weekly": (label, order, duration) = (L("Claude & GPT (weekly)"), 3, 7 * 86_400)
                 default:
                     let groupName = cleanLabel(group.name)
                     let detail = cleanLabel(bucket.window) ?? cleanLabel(bucket.name) ?? id
@@ -246,14 +247,18 @@ enum AntigravityCLIClient {
                         continue
                     }
                     order = 100 + buckets.count
+                    duration = nil
                 }
-                let reset = bucket.resetTime.flatMap {
+                let reset: Date? = bucket.resetTime.flatMap {
                     ISO8601DateFormatter.flexible.date(from: $0) ?? ISO8601DateFormatter.plain.date(from: $0)
+                }.flatMap {
+                    $0.timeIntervalSince1970 > 0 ? $0 : nil
                 }
                 let window = UsageWindow(
                     label: label,
                     usedPercent: max(0, min(100, (1 - fraction) * 100)),
-                    resetsAt: reset.flatMap { $0.timeIntervalSince1970 > 0 ? $0 : nil }
+                    resetsAt: reset,
+                    windowDuration: reset == nil ? nil : duration
                 )
                 buckets.append((order, buckets.count, id, window))
             }
@@ -273,7 +278,12 @@ enum AntigravityCLIClient {
                 suffix += 1
             }
             labels.insert(label)
-            return UsageWindow(label: label, usedPercent: window.usedPercent, resetsAt: window.resetsAt)
+            return UsageWindow(
+                label: label,
+                usedPercent: window.usedPercent,
+                resetsAt: window.resetsAt,
+                windowDuration: window.windowDuration
+            )
         }
         return ProviderUsage(planName: nil, windows: windows, asOf: now)
     }
