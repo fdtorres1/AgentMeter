@@ -3,6 +3,18 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [1.14.0] — 2026-12-01
+
+### Added
+
+- Usage pace markers in the menu dropdown and Usage Details show how usage
+  compares with the time elapsed in supported quota windows. Hover over the
+  pace icon for an estimated limit time or projected usage at reset.
+- The **Show pace indicator** toggle is on by default in Settings → Display.
+  Pace details support VoiceOver, English, and Spanish.
+- The schema-v1 agent snapshot and `agentmeter status --json` include
+  optional pace, window duration, and projection fields.
+
 ## [1.13.1] — 2026-12-01
 
 ### Fixed
