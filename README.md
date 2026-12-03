@@ -18,6 +18,8 @@ Cx 5% · CxW 62% · Cu 20% · Cl 40% · OR $8.06
   <img src="Resources/screenshot-settings.png" alt="AgentMeter Settings window, Providers tab, with per-provider mode, menu bar visibility, and credential status" width="400" />
 </p>
 
+For the story behind AgentMeter, read my Field Note: [Building AgentMeter](https://fdtorres.com/writing/building-agentmeter).
+
 ## Providers
 
 | Provider | Source | How usage is read |
