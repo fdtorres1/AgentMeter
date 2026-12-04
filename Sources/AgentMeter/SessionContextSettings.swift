@@ -161,6 +161,7 @@ struct SessionContextSettings: View {
         renamed.nickname = nickname
         var value = settings.sessionContext
         if let index = value.sources.firstIndex(where: { $0.id == profile.id }) {
+            candidateNicknames.removeValue(forKey: profile.id)
             value.sources[index].nickname = renamed.friendlyName
             settings.sessionContext = value
         } else {
