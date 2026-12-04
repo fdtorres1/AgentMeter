@@ -12,10 +12,20 @@
 	<string>saldo de %@</string>
 	<key>%@ balance alert</key>
 	<string>Alerta de saldo de %@</string>
+	<key>%@ context tokens</key>
+	<string>%@ tokens de contexto</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ se renueva el %@ a través de %@.</string>
+	<key>%@ reused</key>
+	<string>%@ reutilizado</string>
 	<key>%@ usage alert</key>
 	<string>Alerta de uso de %@</string>
+	<key>%@ · %@</key>
+	<string>%@ · %@</string>
+	<key>%@ · %@ · %@</key>
+	<string>%@ · %@ · %@</string>
+	<key>%@ · updated %@</key>
+	<string>%1$@ · se actualizó %2$@</string>
 	<key>%@%@ left</key>
 	<string>%@%@ restante</string>
 	<key>%@%@ remaining</key>
@@ -64,6 +74,8 @@
 	<string>7 días antes</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
 	<string>Una clave de administración puede controlar toda tu cuenta de OpenRouter, incluida la creación y eliminación de otras claves API. AgentMeter solo lee el uso y el saldo; no puede gastar créditos ni cambiar nada. Una clave API normal es más segura; usa Conectar para obtener una clave dedicada para AgentMeter que puedas revocar en cualquier momento.</string>
+	<key>A request record is incomplete.</key>
+	<string>Hay un registro de solicitud incompleto.</string>
 	<key>API key</key>
 	<string>Clave de API</string>
 	<key>API key removed</key>
@@ -88,6 +100,8 @@
 	<string>Agrega esta cuenta a AgentMeter usando el nombre de la carpeta como etiqueta.</string>
 	<key>Admin key</key>
 	<string>Clave de administrador</string>
+	<key>Advanced</key>
+	<string>Avanzado</string>
 	<key>AgentMeter</key>
 	<string>AgentMeter</string>
 	<key>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</key>
@@ -114,6 +128,8 @@
 	<string>Anthropic devolvió HTTP %lld</string>
 	<key>Antigravity %d</key>
 	<string>Antigravity %d</string>
+	<key>Antigravity CLI %d</key>
+	<string>Antigravity CLI %d</string>
 	<key>Antigravity CLI (agy) not found</key>
 	<string>No se encontró la CLI de Antigravity (agy)</string>
 	<key>Antigravity CLI failed to report usage</key>
@@ -146,6 +162,8 @@
 	<string>Facturado por</string>
 	<key>Cache creation tokens</key>
 	<string>Tokens de creación de caché</string>
+	<key>Cache estimate: %@</key>
+	<string>Estado estimado de la caché: %@</string>
 	<key>Cache read tokens</key>
 	<string>Tokens leídos de caché</string>
 	<key>Cancel</key>
@@ -162,10 +180,18 @@
 	<string>Punto de control detectado</string>
 	<key>Choose Folder</key>
 	<string>Elegir carpeta</string>
+	<key>Choose T3 profiles folder…</key>
+	<string>Elegir carpeta de perfiles de T3…</string>
+	<key>Choose a monitored profile</key>
+	<string>Elegir un perfil supervisado</string>
+	<key>Choose a monitored profile or manage profiles in Settings.</key>
+	<string>Elige un perfil supervisado o administra los perfiles en Configuración.</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Elige una ruta distinta de ~/.codex</string>
 	<key>Choose a source</key>
 	<string>Elegir una fuente</string>
+	<key>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</key>
+	<string>Elige los perfiles que quieres supervisar. AgentMeter lee los registros de la sesión seleccionada, que pueden contener texto de la conversación. Los metadatos de uso se quedan en el equipo.</string>
 	<key>Claude &amp; GPT (5h)</key>
 	<string>Claude y GPT (5 h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
@@ -204,8 +230,12 @@
 	<string>Conexión fallida</string>
 	<key>Connect…</key>
 	<string>Conectar…</string>
+	<key>Context capacity</key>
+	<string>Capacidad de contexto</string>
 	<key>Context tokens</key>
 	<string>Tokens de contexto</string>
+	<key>Context tokens unavailable</key>
+	<string>Tokens de contexto no disponibles</string>
 	<key>Copied</key>
 	<string>Copiado</string>
 	<key>Copies redacted troubleshooting info to the clipboard — never includes keys or tokens.</key>
@@ -248,6 +278,8 @@
 	<string>Predeterminada (~/.codex)</string>
 	<key>Default Codex account, %@</key>
 	<string>Cuenta de Codex predeterminada, %@</string>
+	<key>Details</key>
+	<string>Detalles</string>
 	<key>Detected</key>
 	<string>Detectado</string>
 	<key>Diagnostics copied</key>
@@ -296,8 +328,14 @@
 	<string>Flash-Lite (24 h)</string>
 	<key>Folder added disabled; session data was not found yet.</key>
 	<string>Carpeta añadida desactivada; aún no se encontraron datos de sesión.</string>
+	<key>Follow latest update</key>
+	<string>Seguir la última actualización</string>
+	<key>Follow latest update uses transcript file modification times.</key>
+	<string>La última actualización se determina por la fecha de modificación del archivo de transcripción.</string>
 	<key>Follow most recent</key>
 	<string>Seguir la más reciente</string>
+	<key>Following %@</key>
+	<string>Siguiendo %@</string>
 	<key>Following Session %d</key>
 	<string>Siguiendo la sesión %d</string>
 	<key>Following and selection use only the shown subset of sessions.</key>
@@ -374,12 +412,18 @@
 	<string>Última solicitud completada</string>
 	<key>Last confirmed %@</key>
 	<string>Última confirmación: %@</string>
+	<key>Last request %@</key>
+	<string>Última solicitud %@</string>
+	<key>Last request (time unavailable)</key>
+	<string>Última solicitud (hora no disponible)</string>
 	<key>Launch at Login</key>
 	<string>Abrir al iniciar sesión</string>
 	<key>Likely cold</key>
 	<string>Probablemente fría</string>
 	<key>Likely warm</key>
 	<string>Probablemente activa</string>
+	<key>Limited history. Waiting for a new completed request.</key>
+	<string>Historial limitado. A la espera de una nueva solicitud completada.</string>
 	<key>Limited key</key>
 	<string>Clave limitada</string>
 	<key>Loading session context…</key>
@@ -388,6 +432,8 @@
 	<string>Cargando…</string>
 	<key>Login command copied</key>
 	<string>Comando de inicio de sesión copiado</string>
+	<key>Looking for profiles…</key>
+	<string>Buscando perfiles…</string>
 	<key>Manage keys</key>
 	<string>Administrar claves</string>
 	<key>Management key</key>
@@ -410,12 +456,16 @@
 	<string>Modelo</string>
 	<key>Model changed</key>
 	<string>Cambió el modelo</string>
+	<key>Monitor selected profiles</key>
+	<string>Supervisar perfiles seleccionados</string>
 	<key>Month to date (UTC)</key>
 	<string>Mes hasta la fecha (UTC)</string>
 	<key>Most recent is based on file modification, not foreground activity.</key>
 	<string>La más reciente se determina por la modificación del archivo, no por la actividad en primer plano.</string>
 	<key>New input tokens</key>
 	<string>Tokens de entrada nuevos</string>
+	<key>New profiles are ready to select above.</key>
+	<string>Ya puedes seleccionar los nuevos perfiles de la lista.</string>
 	<key>New sources are disabled until individually enabled. Up to 64 sources can be added.</key>
 	<string>Las fuentes nuevas están desactivadas hasta activarlas individualmente. Se pueden añadir hasta 64 fuentes.</string>
 	<key>No %@ API key set — add one in Settings</key>
@@ -432,8 +482,14 @@
 	<string>No hay datos de límites en sesiones recientes</string>
 	<key>No request</key>
 	<string>Sin solicitud</string>
+	<key>No sessions found in this profile.</key>
+	<string>No se encontraron sesiones en este perfil.</string>
 	<key>No sessions found.</key>
 	<string>No se encontraron sesiones.</string>
+	<key>No supported Antigravity app-data folder was found there.</key>
+	<string>No se encontró una carpeta de datos de Antigravity compatible en esa ubicación.</string>
+	<key>No supported profiles found. Add a folder in Advanced for a custom Antigravity layout.</key>
+	<string>No se encontraron perfiles compatibles. En Avanzado puedes añadir una carpeta de una instalación personalizada de Antigravity.</string>
 	<key>No usage data</key>
 	<string>Sin datos de uso</string>
 	<key>Not confirmed yet — check the platform that bills you.</key>
@@ -468,8 +524,12 @@
 	<string>Solo se muestra un subconjunto limitado de sesiones recientes.</string>
 	<key>Only a bounded subset of sessions is shown.</key>
 	<string>Solo se muestra un subconjunto limitado de sesiones.</string>
+	<key>Only recent history was read.</key>
+	<string>Solo se leyó el historial reciente.</string>
 	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
 	<string>Solo se leyó el historial reciente. Las estimaciones se reanudan tras una nueva solicitud completa.</string>
+	<key>Open Session Context in Usage Details</key>
+	<string>Abrir Contexto de sesión en Detalles de uso</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI no publica las fechas de renovación de suscripción, así que confirma la tuya en la plataforma que te factura — ChatGPT, Apple o Google Play. Las fechas de renovación son distintas de los reinicios de límites de uso.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
@@ -484,6 +544,8 @@
 	<string>Clave de OpenRouter rechazada — vuelve a conectar en Ajustes</string>
 	<key>OpenRouter returned HTTP %lld</key>
 	<string>OpenRouter devolvió HTTP %lld</string>
+	<key>Optional nickname</key>
+	<string>Alias opcional</string>
 	<key>Or paste an API key</key>
 	<string>O pega una clave de API</string>
 	<key>Organization</key>
@@ -494,24 +556,38 @@
 	<string>Otro</string>
 	<key>Output tokens</key>
 	<string>Tokens de salida</string>
+	<key>Pause monitoring</key>
+	<string>Pausar supervisión</string>
 	<key>Personal cap</key>
 	<string>Límite personal</string>
 	<key>Phase</key>
 	<string>Fase</string>
 	<key>Phase changed</key>
 	<string>Cambió la fase</string>
+	<key>Pinned %@</key>
+	<string>%@ fijada</string>
+	<key>Pinned session unavailable</key>
+	<string>Sesión fijada no disponible</string>
 	<key>Planning</key>
 	<string>Planificación</string>
 	<key>Prepaid credits</key>
 	<string>Créditos prepagados</string>
 	<key>Pro (24h)</key>
 	<string>Pro (24 h)</string>
+	<key>Profile</key>
+	<string>Perfil</string>
+	<key>Profile nickname</key>
+	<string>Alias del perfil</string>
+	<key>Profiles</key>
+	<string>Perfiles</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>La investigación de endpoints se basa en CodexBar de Peter Steinberger.</string>
 	<key>Providers</key>
 	<string>Proveedores</string>
 	<key>Quit</key>
 	<string>Salir</string>
+	<key>Reading session metadata…</key>
+	<string>Leyendo metadatos de la sesión…</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Solo lee el saldo prepagado.</string>
 	<key>Refresh</key>
@@ -526,8 +602,14 @@
 	<string>Recordarme</string>
 	<key>Remove</key>
 	<string>Eliminar</string>
+	<key>Remove %@</key>
+	<string>Eliminar %@</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Quitar solo olvida la ruta; no cierra la sesión.</string>
+	<key>Rename %@</key>
+	<string>Cambiar el nombre de %@</string>
+	<key>Rename…</key>
+	<string>Cambiar nombre…</string>
 	<key>Renews %@</key>
 	<string>Se renueva el %@</string>
 	<key>Renews on</key>
@@ -540,10 +622,14 @@
 	<string>Los informes pueden ir por detrás del sitio web de Anthropic. No incluyen los costos de Priority Tier.</string>
 	<key>Reports before %@ UTC</key>
 	<string>Datos anteriores a %@ UTC</string>
+	<key>Request token counts are unavailable.</key>
+	<string>Los recuentos de tokens de la solicitud no están disponibles.</string>
 	<key>Reset</key>
 	<string>Reiniciada</string>
 	<key>Reset times</key>
 	<string>Tiempos de restablecimiento</string>
+	<key>Reuse unavailable</key>
+	<string>Reutilización no disponible</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>El enrutamiento, la eliminación de caché o los cambios de instrucciones pueden afectar su reutilización. Una caché fría no significa que se haya perdido la conversación.</string>
 	<key>Run from AgentMeter.app to install the command-line tool.</key>
@@ -596,6 +682,8 @@
 	<string>Clave estándar</string>
 	<key>Status</key>
 	<string>Estado</string>
+	<key>Stop monitoring profiles</key>
+	<string>Dejar de supervisar perfiles</string>
 	<key>Subscription</key>
 	<string>Suscripción</string>
 	<key>Subscription renewal</key>
@@ -604,6 +692,8 @@
 	<string>La suscripción se renueva pronto</string>
 	<key>Support ♥</key>
 	<string>Apoyar ♥</string>
+	<key>Switch monitored session</key>
+	<string>Cambiar la sesión supervisada</string>
 	<key>T3 profile %d</key>
 	<string>Perfil T3 %d</string>
 	<key>Team pool</key>
@@ -688,6 +778,8 @@
 	<string>Versión %@</string>
 	<key>View prepaid credits</key>
 	<string>Ver créditos prepagados</string>
+	<key>Waiting for a completed request.</key>
+	<string>A la espera de una solicitud completada.</string>
 	<key>Waiting for browser authorization…</key>
 	<string>Esperando autorización en el navegador…</string>
 	<key>Website &amp; source code</key>
@@ -732,6 +824,8 @@
 	<string>hora</string>
 	<key>hours</key>
 	<string>horas</string>
+	<key>just now</key>
+	<string>ahora mismo</string>
 	<key>key exchange rejected</key>
 	<string>intercambio de clave rechazado</string>
 	<key>less than a minute</key>

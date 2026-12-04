@@ -2921,6 +2921,7 @@
     },
     "Save": {
       "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -4077,6 +4078,288 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Under pace" } },
         "es": { "stringUnit": { "state": "translated", "value": "Por debajo del ritmo esperado" } }
+      }
+    },
+    "%@ context tokens": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ context tokens" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ tokens de contexto" } }
+      }
+    },
+    "%@ reused": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ reused" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ reutilizado" } }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@" } }
+      }
+    },
+    "%@ · %@ · %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@ · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@ · %@" } }
+      }
+    },
+    "%@ · updated %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ · updated %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%1$@ · se actualizó %2$@" } }
+      }
+    },
+    "Antigravity CLI %d": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Antigravity CLI %d" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Antigravity CLI %d" } }
+      }
+    },
+    "A request record is incomplete.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A request record is incomplete." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hay un registro de solicitud incompleto." } }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Advanced" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Avanzado" } }
+      }
+    },
+    "Cache estimate: %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cache estimate: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estado estimado de la caché: %@" } }
+      }
+    },
+    "Choose T3 profiles folder…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose T3 profiles folder…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elegir carpeta de perfiles de T3…" } }
+      }
+    },
+    "Choose a monitored profile": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a monitored profile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elegir un perfil supervisado" } }
+      }
+    },
+    "Choose a monitored profile or manage profiles in Settings.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a monitored profile or manage profiles in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige un perfil supervisado o administra los perfiles en Configuración." } }
+      }
+    },
+    "Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige los perfiles que quieres supervisar. AgentMeter lee los registros de la sesión seleccionada, que pueden contener texto de la conversación. Los metadatos de uso se quedan en el equipo." } }
+      }
+    },
+    "Context capacity": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Context capacity" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Capacidad de contexto" } }
+      }
+    },
+    "Context tokens unavailable": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Context tokens unavailable" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tokens de contexto no disponibles" } }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Details" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Detalles" } }
+      }
+    },
+    "Follow latest update": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Follow latest update" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Seguir la última actualización" } }
+      }
+    },
+    "Follow latest update uses transcript file modification times.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Follow latest update uses transcript file modification times." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La última actualización se determina por la fecha de modificación del archivo de transcripción." } }
+      }
+    },
+    "Following %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Following %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Siguiendo %@" } }
+      }
+    },
+    "Last request %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last request %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Última solicitud %@" } }
+      }
+    },
+    "Last request (time unavailable)": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last request (time unavailable)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Última solicitud (hora no disponible)" } }
+      }
+    },
+    "Limited history. Waiting for a new completed request.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Limited history. Waiting for a new completed request." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Historial limitado. A la espera de una nueva solicitud completada." } }
+      }
+    },
+    "Looking for profiles…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Looking for profiles…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Buscando perfiles…" } }
+      }
+    },
+    "Monitor selected profiles": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Monitor selected profiles" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Supervisar perfiles seleccionados" } }
+      }
+    },
+    "New profiles are ready to select above.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New profiles are ready to select above." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ya puedes seleccionar los nuevos perfiles de la lista." } }
+      }
+    },
+    "No sessions found in this profile.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No sessions found in this profile." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se encontraron sesiones en este perfil." } }
+      }
+    },
+    "No supported Antigravity app-data folder was found there.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No supported Antigravity app-data folder was found there." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se encontró una carpeta de datos de Antigravity compatible en esa ubicación." } }
+      }
+    },
+    "No supported profiles found. Add a folder in Advanced for a custom Antigravity layout.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No supported profiles found. Add a folder in Advanced for a custom Antigravity layout." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se encontraron perfiles compatibles. En Avanzado puedes añadir una carpeta de una instalación personalizada de Antigravity." } }
+      }
+    },
+    "Only recent history was read.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only recent history was read." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Solo se leyó el historial reciente." } }
+      }
+    },
+    "Open Session Context in Usage Details": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Session Context in Usage Details" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir Contexto de sesión en Detalles de uso" } }
+      }
+    },
+    "Optional nickname": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Optional nickname" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Alias opcional" } }
+      }
+    },
+    "Pause monitoring": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pause monitoring" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pausar supervisión" } }
+      }
+    },
+    "Pinned %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pinned %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ fijada" } }
+      }
+    },
+    "Pinned session unavailable": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pinned session unavailable" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sesión fijada no disponible" } }
+      }
+    },
+    "Profile": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Perfil" } }
+      }
+    },
+    "Profile nickname": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profile nickname" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Alias del perfil" } }
+      }
+    },
+    "Profiles": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profiles" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Perfiles" } }
+      }
+    },
+    "Reading session metadata…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reading session metadata…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Leyendo metadatos de la sesión…" } }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Eliminar %@" } }
+      }
+    },
+    "Rename %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cambiar el nombre de %@" } }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cambiar nombre…" } }
+      }
+    },
+    "Request token counts are unavailable.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Request token counts are unavailable." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los recuentos de tokens de la solicitud no están disponibles." } }
+      }
+    },
+    "Reuse unavailable": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reuse unavailable" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reutilización no disponible" } }
+      }
+    },
+    "Stop monitoring profiles": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stop monitoring profiles" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dejar de supervisar perfiles" } }
+      }
+    },
+    "Switch monitored session": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Switch monitored session" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cambiar la sesión supervisada" } }
+      }
+    },
+    "Waiting for a completed request.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting for a completed request." } },
+        "es": { "stringUnit": { "state": "translated", "value": "A la espera de una solicitud completada." } }
+      }
+    },
+    "just now": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "just now" } },
+        "es": { "stringUnit": { "state": "translated", "value": "ahora mismo" } }
       }
     },
     "~%@ projected by reset": {

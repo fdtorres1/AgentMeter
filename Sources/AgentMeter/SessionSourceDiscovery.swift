@@ -1,10 +1,48 @@
 import Foundation
 import Darwin
 
-/// User-initiated, directory-metadata-only discovery. Never opens a transcript.
+/// Directory-metadata-only discovery. Never opens a transcript.
 enum SessionSourceDiscovery {
     static let maximumProfiles = 64
     static let maximumSessions = 256
+
+    /// Probe only known default locations; no transcript or configuration is opened.
+    /// Callers decide whether to enroll these disabled candidates.
+    static func standardSources(home: URL) -> [SessionContextSource] {
+        guard home.isFileURL,
+              home.standardizedFileURL.path != "/",
+              (try? home.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == false else { return [] }
+        let homeRoot = URL(fileURLWithPath: SessionContextSource.canonicalPath(home), isDirectory: true)
+        guard homeRoot.path != "/", isDirectory(homeRoot) else { return [] }
+        var sources: [SessionContextSource] = []
+        let standalone: [(String, SessionContextSource.Kind)] = [
+            (".gemini/antigravity", .antigravity), (".gemini/antigravity-cli", .antigravityCLI),
+        ]
+        for (path, kind) in standalone {
+            let root = homeRoot.appendingPathComponent(path, isDirectory: true)
+            if let source = standardSource(at: root, kind: kind, number: 1) { sources.append(source) }
+        }
+        let profiles = homeRoot.appendingPathComponent(".t3/userdata/providers/antigravity", isDirectory: true)
+        var number = 0
+        for profile in childDirectories(profiles, limit: maximumProfiles).urls {
+            guard sources.count < maximumProfiles else { break }
+            let name = profile.lastPathComponent
+            guard name.utf8.count == 64,
+                  name.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { continue }
+            let root = profile.appendingPathComponent("antigravity-acp", isDirectory: true)
+            guard let source = standardSource(at: root, kind: .t3Profile, number: number + 1) else { continue }
+            number += 1
+            sources.append(source)
+        }
+        return sources
+    }
+
+    private static func standardSource(at root: URL, kind: SessionContextSource.Kind, number: Int) -> SessionContextSource? {
+        guard isDirectory(root.appendingPathComponent("brain")) else { return nil }
+        let source = SessionContextSource(rootURL: root, kind: kind, number: number)
+        // Discard a path that acquired a symlink between probing and canonicalization.
+        return source.rootPath == root.path ? source : nil
+    }
 
     /// Supports a selected app-data folder, Gemini home, or a T3 profiles parent.
     /// Host directory layouts are not a telemetry contract; custom folders use the same probes.

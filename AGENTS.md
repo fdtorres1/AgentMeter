@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current release line:
-1.15.x (see CHANGELOG.md). Test suite: 287 tests (`swift test`).
+1.15.x (see CHANGELOG.md). Test suite: 292 tests (`swift test`).
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -29,9 +29,10 @@ announcement drafts, environment specifics) and complements this file.
   transcript-metadata monitor. `SessionSourceDiscovery`, `SessionTranscriptReader`
   and `SessionSourceMonitor` bound discovery/reads and enforce selected profile
   scope; `AntigravitySessionParser` and `SessionCachePrediction` separate measured
-  last-request reuse from estimated warmth. Shared `SessionContextSection` lives
-  in menu/details; `SessionContextSettings` handles explicit source opt-in and
-  manual TTL/capacity. No session data enters quota pace, alerts or snapshots.
+  last-request reuse from estimated warmth. `SessionContextSummary` and
+  `SessionContextDetails` share presentation and selection logic.
+  `SessionContextSettings` handles bounded detection, explicit source opt-in
+  and manual TTL/capacity. No session data enters quota pace, alerts or snapshots.
   See `docs/SESSION_CONTEXT.md` for schema, privacy and live-validation limits.
 - `SettingsStore` (UserDefaults): per-provider visibility (`auto`/`on`/`off`;
   `auto` = show only when `isDetected`), refresh interval (30s/1m/5m),

@@ -3,7 +3,7 @@ import Foundation
 enum SessionPhase: Equatable, Sendable { case unknown, planning, execution }
 
 enum SessionPredictionReason: Equatable, Sendable {
-    case noRequest, incompleteRequest, missingTelemetry, missingIdentity, clockInvalid
+    case noRequest, incompleteRequest, partialHistory, missingTelemetry, missingIdentity, clockInvalid
     case sourceUnavailable, sourceStale, invalidTTL, checkpoint, modelChanged, effortChanged, phaseChanged
     case priorTTL
 }
