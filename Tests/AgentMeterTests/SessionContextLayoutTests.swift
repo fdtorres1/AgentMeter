@@ -36,11 +36,14 @@ final class SessionContextLayoutTests: XCTestCase {
             SessionLayoutQuota(id: "fixture-two", displayName: "Example team", shortCode: "Tm"),
             SessionLayoutQuota(id: "fixture-three", displayName: "Example coding plan", shortCode: "Cp"),
         ])
-        let menuSize = NSSize(width: 320, height: 470)
+        // Native footer metrics vary across macOS versions. Bound the whole
+        // menu by the same visible display height supplied to MenuContent.
+        let screenHeight: CGFloat = 520
+        let menuSize = NSSize(width: 320, height: screenHeight)
         let detailsSize = NSSize(width: 360, height: 640)
         let settingsSize = NSSize(width: 500, height: 420)
         try await check(NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
-                                                           screenVisibleHeight: 520)),
+                                                           screenVisibleHeight: screenHeight)),
                         size: menuSize, name: "session-menu-partial-history", fitsContent: true)
 
         let handle = try FileHandle(forWritingTo: file)
@@ -52,7 +55,7 @@ final class SessionContextLayoutTests: XCTestCase {
         XCTAssertEqual(sessions.prediction(now: now).kind, .likelyWarm)
         XCTAssertTrue(sessions.historyLimited)
         let menu = NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
-                                                       screenVisibleHeight: 520))
+                                                       screenVisibleHeight: screenHeight))
         let details = NSHostingView(rootView: UsageDetailsView(store: quota, settings: settings, sessionStore: sessions))
         try await check(menu, size: menuSize, name: "session-menu-recovered", fitsContent: true)
         try await check(details, size: detailsSize, name: "session-details-recovered")
@@ -61,7 +64,7 @@ final class SessionContextLayoutTests: XCTestCase {
         sessions.refresh()
         try await waitFor { sessions.prediction(now: now).reason == .sourceStale }
         try await check(NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
-                                                           screenVisibleHeight: 520)),
+                                                           screenVisibleHeight: screenHeight)),
                         size: menuSize, name: "session-menu-stale", fitsContent: true)
 
         settings.sessionContext = .init()
