@@ -59,8 +59,11 @@ final class CodexReaderTests: XCTestCase {
     }
 
     /// Integration test against the real Codex sessions on this machine.
-    /// Skips cleanly on machines without Codex installed.
+    /// Explicit opt-in keeps the default suite out of private transcript files.
     func testReadsRealSessionsIfPresent() throws {
+        guard ProcessInfo.processInfo.environment["CODEX_LOCAL_SESSION_TEST"] == "1" else {
+            throw XCTSkip("Set CODEX_LOCAL_SESSION_TEST=1 to read local Codex transcripts")
+        }
         let reader = CodexUsageReader()
         guard FileManager.default.fileExists(atPath: reader.sessionsRoot.path) else {
             throw XCTSkip("No ~/.codex/sessions directory on this machine")

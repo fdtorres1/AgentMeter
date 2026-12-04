@@ -3,6 +3,17 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Added
+
+- Opt-in native Antigravity/T3 Session Context in the menu and Usage Details:
+  explicit source/session selection, measured last-request context and cache
+  reuse, and estimated cache warmth with a configurable lifetime assumption.
+  Context capacity is user-configured or unknown.
+- Bounded local transcript readers, profile isolation, English/Spanish UI and
+  accessibility. Session metadata stays out of snapshots and CLI exports.
+
 ## [1.14.1] — 2026-12-01
 
 ### Changed

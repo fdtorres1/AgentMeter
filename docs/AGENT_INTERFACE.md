@@ -8,6 +8,7 @@ AgentMeter exposes a read-only local interface for scripts and coding agents. Th
 - **No credentials**: the snapshot contains usage percentages, reported API spend/token counts, balances, and redacted error strings only.
 - **CLI is read-only**: `agentmeter` never imports Security/Keychain, never performs network I/O, and never reads provider credential files.
 - **App is sole handler**: only the running AgentMeter app refreshes usage and writes `status.json`.
+- **Session data excluded**: Session Context has separate opt-in settings and is never included in the snapshot, CLI output or copied diagnostics. Agent access does not grant transcript access.
 
 ## Snapshot file
 
