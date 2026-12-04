@@ -17,44 +17,86 @@ final class SessionContextLayoutTests: XCTestCase {
         let logs = root.appendingPathComponent("brain/fixture/.system_generated/logs")
         try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
         let now = Date()
-        let time = ISO8601DateFormatter().string(from: now.addingTimeInterval(-30))
-        let record = "{\"type\":\"PLANNER_RESPONSE\",\"status\":\"DONE\",\"created_at\":\"\(time)\",\"model\":\"example-model-high\",\"input_tokens\":200,\"cache_read_tokens\":9800,\"output_tokens\":256}\n"
-        try Data(record.utf8).write(to: logs.appendingPathComponent("transcript_full.jsonl"))
+        var checkedAt = now
+        let file = logs.appendingPathComponent("transcript_full.jsonl")
+        try Data((String(repeating: "x", count: SessionTranscriptReader.initialHistoryBytes) + "\n"
+                  + request(at: now.addingTimeInterval(-240), newTokens: 2400)).utf8).write(to: file)
         let settings = SettingsStore(defaults: defaults)
-        let source = SessionContextSource(rootURL: root, kind: .t3Profile, number: 1, isEnabled: true)
+        var source = SessionContextSource(rootURL: root, kind: .t3Profile, number: 1, isEnabled: true)
+        source.nickname = "Example profile"
+        let other = SessionContextSource(rootURL: root.appendingPathComponent("second"), kind: .t3Profile, number: 2)
         settings.sessionContext = .init(isEnabled: true, sources: [source], selectedSourceID: source.id,
-                                        contextCapacity: 100_000)
-        let sessions = SessionContextStore(settings: settings, clock: { now }, pollInterval: nil)
+                                        contextCapacity: 200_000)
+        let sessions = SessionContextStore(settings: settings, clock: { checkedAt }, pollInterval: nil)
         defer { sessions.stop() }
-        let deadline = Date().addingTimeInterval(5)
-        while sessions.availability != .ready {
-            guard Date() < deadline else { XCTFail("Synthetic view fixture unavailable"); return }
-            try await Task.sleep(for: .milliseconds(10))
-        }
+        try await waitFor { sessions.availability == .ready }
+        XCTAssertEqual(sessions.prediction(now: now).reason, .partialHistory)
+        let quota = UsageStore(settings: settings, providers: [
+            SessionLayoutQuota(id: "fixture-one", displayName: "Example subscription", shortCode: "Ex"),
+            SessionLayoutQuota(id: "fixture-two", displayName: "Example team", shortCode: "Tm"),
+            SessionLayoutQuota(id: "fixture-three", displayName: "Example coding plan", shortCode: "Cp"),
+        ])
+        let menuSize = NSSize(width: 320, height: 470)
+        let detailsSize = NSSize(width: 360, height: 640)
+        let settingsSize = NSSize(width: 500, height: 420)
+        try await check(NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
+                                                           screenVisibleHeight: 520)),
+                        size: menuSize, name: "session-menu-partial-history", fitsContent: true)
+
+        let handle = try FileHandle(forWritingTo: file)
+        defer { try? handle.close() }
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data(request(at: now, newTokens: 3600).utf8))
+        sessions.refresh()
+        try await waitFor { sessions.transcript.lastRequest?.newInputTokens == 3600 }
         XCTAssertEqual(sessions.prediction(now: now).kind, .likelyWarm)
-        let quota = UsageStore(settings: settings, providers: [])
-        let menu = NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions))
+        XCTAssertTrue(sessions.historyLimited)
+        let menu = NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
+                                                       screenVisibleHeight: 520))
         let details = NSHostingView(rootView: UsageDetailsView(store: quota, settings: settings, sessionStore: sessions))
-        let preferences = NSHostingView(rootView: SessionContextSettings(settings: settings).frame(width: 500, height: 420))
-        try await check(menu, size: NSSize(width: 320, height: 700), name: "session-menu")
-        try await check(details, size: NSSize(width: 360, height: 600), name: "session-details")
-        try await check(preferences, size: NSSize(width: 500, height: 420), name: "session-settings")
+        try await check(menu, size: menuSize, name: "session-menu-recovered", fitsContent: true)
+        try await check(details, size: detailsSize, name: "session-details-recovered")
+
+        checkedAt = now.addingTimeInterval(-400)
+        sessions.refresh()
+        try await waitFor { sessions.prediction(now: now).reason == .sourceStale }
+        try await check(NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
+                                                           screenVisibleHeight: 520)),
+                        size: menuSize, name: "session-menu-stale", fitsContent: true)
+
+        settings.sessionContext = .init()
+        let detected = source
+        let preferences = NSHostingView(rootView: SessionContextSettings(settings: settings, discover: { [detected, other] })
+            .frame(width: settingsSize.width, height: settingsSize.height))
+        try await check(preferences, size: settingsSize, name: "session-settings-unchecked")
+        XCTAssertEqual(settings.sessionContext, .init())
+        XCTAssertEqual(sessions.availability, .disabled)
     }
 
     @MainActor
-    private func check<V: View>(_ host: NSHostingView<V>, size: NSSize, name: String) async throws {
+    private func check<V: View>(_ host: NSHostingView<V>, size: NSSize, name: String, fitsContent: Bool = false) async throws {
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
         window.contentView = host
         defer { window.close() }
         for _ in 0..<8 {
-            host.setFrameSize(size)
+            host.setFrameSize(fitsContent ? host.fittingSize : size)
             host.layoutSubtreeIfNeeded()
             try await Task.sleep(for: .milliseconds(20))
         }
         XCTAssertLessThanOrEqual(host.frame.width, size.width + 1)
-        XCTAssertLessThanOrEqual(host.fittingSize.height, 820)
+        XCTAssertLessThanOrEqual(host.frame.height, size.height + 1)
+        if fitsContent {
+            let scroll = try XCTUnwrap(findScrollView(in: host))
+            XCTAssertGreaterThan(scroll.contentView.bounds.height, 250)
+            XCTAssertGreaterThan(host.bounds.height - scroll.bounds.height, 50)
+        } else if name == "session-details-recovered" {
+            let scroll = try XCTUnwrap(findScrollView(in: host))
+            let document = try XCTUnwrap(scroll.documentView)
+            XCTAssertGreaterThan(document.frame.height, scroll.contentView.bounds.height)
+        }
         guard let directory = ProcessInfo.processInfo.environment["AGENTMETER_SESSION_RENDER_DIR"] else { return }
         let url = URL(fileURLWithPath: directory, isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -62,5 +104,39 @@ final class SessionContextLayoutTests: XCTestCase {
         host.cacheDisplay(in: host.bounds, to: bitmap)
         let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
         try png.write(to: url.appendingPathComponent(name + ".png"))
+    }
+
+    @MainActor
+    private func waitFor(_ predicate: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(5)
+        while !predicate() {
+            guard Date() < deadline else { throw CocoaError(.fileReadUnknown) }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    @MainActor
+    private func findScrollView(in view: NSView) -> NSScrollView? {
+        if let scroll = view as? NSScrollView { return scroll }
+        return view.subviews.lazy.compactMap { self.findScrollView(in: $0) }.first
+    }
+
+    private func request(at date: Date, newTokens: Int) -> String {
+        let time = ISO8601DateFormatter().string(from: date)
+        return "{\"type\":\"PLANNER_RESPONSE\",\"status\":\"DONE\",\"created_at\":\"\(time)\",\"model\":\"example-model-high\",\"input_tokens\":\(newTokens),\"cache_read_tokens\":117600,\"output_tokens\":256}\n"
+    }
+}
+
+private struct SessionLayoutQuota: UsageProvider {
+    let id: String
+    let displayName: String
+    let shortCode: String
+    let isDetected = true
+
+    func fetch() async throws -> ProviderUsage {
+        ProviderUsage(planName: "Example", windows: [
+            UsageWindow(label: "5-hour limit", usedPercent: 26, resetsAt: Date().addingTimeInterval(3600)),
+            UsageWindow(label: "Weekly limit", usedPercent: 42, resetsAt: Date().addingTimeInterval(6 * 86400)),
+        ], asOf: Date())
     }
 }

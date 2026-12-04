@@ -5,6 +5,7 @@ struct MenuContent: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
     var sessionStore: SessionContextStore? = nil
+    var screenVisibleHeight: CGFloat? = nil
     @Environment(\.openWindow) private var openWindow
     @State private var menuScreenVisibleHeight: CGFloat?
     @State private var providerContentHeight: CGFloat?
@@ -33,7 +34,10 @@ struct MenuContent: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 12) {
                     if settings.sessionContext.isEnabled, let sessionStore {
-                        SessionContextSection(store: sessionStore, settings: settings)
+                        SessionContextSummary(store: sessionStore, settings: settings) {
+                            sessionStore.focusDetails()
+                            openUsageDetails()
+                        }
                     }
                     ProviderUsageSections(store: store, settings: settings)
                 }
@@ -88,7 +92,7 @@ struct MenuContent: View {
         // Keep the footer reachable while leaving a little room for the
         // menu's outer padding and title-bar/menu-bar overlap. The fallback
         // covers the first layout pass, before the popup has an owning window.
-        let screenHeight = menuScreenVisibleHeight ?? 820
+        let screenHeight = screenVisibleHeight ?? menuScreenVisibleHeight ?? 820
         let maxHeight = max(1, min(680, screenHeight - 150))
         guard let providerContentHeight else { return maxHeight }
         return min(providerContentHeight, maxHeight)

@@ -8,30 +8,50 @@ and copied diagnostics.
 
 ## Setup and selection
 
-1. Open Settings → Session Context and enable the feature.
-2. **Add Antigravity folder…** accepts an app-data folder containing `brain`,
-   or a Gemini home containing such app-data folders. An empty app-data folder
-   can be enrolled before session directories exist.
-3. **Discover T3 profiles…** asks for a profiles parent folder. It probes
-   the selected folder and bounded immediate profile children, including
-   `home`, `.gemini` and `gemini` layouts. This user-initiated directory
-   check does not read T3 configuration or transcript contents. For other
-   host layouts, add the specific app-data folder instead.
-4. New profiles are disabled. Enable each desired source separately, then
-   choose an enabled source and session in either usage view.
+1. Open **Settings → Session Context** to see available profiles. Newly
+   detected profiles are unchecked.
+2. Check the profiles you intend to use and click **Monitor selected
+   profiles**. Consent applies per profile. AgentMeter catalogs one selected
+   profile and opens its selected transcript. **Pause monitoring** stops
+   reads while keeping approved profiles and the current selection.
+3. Use the session switcher in the menu or Usage Details to choose an enabled
+   profile, pin a session, or **Follow latest update**. A missing pin stays
+   selected and shows as unavailable. Disabling the current profile requires
+   choosing another one before AgentMeter switches.
+4. Use **Advanced** for manual folders or estimate settings.
+   **Add Antigravity folder…** accepts the app-data folder containing
+   `brain`. **Choose T3 profiles folder…** searches only within the folder you
+   select, using the bounded legacy directory probes for custom layouts.
 
-Labels are generated numbers, never conversation titles, folder names or raw
-identifiers. Internal identities digest the canonical profile and session
-directory, keeping profiles, parent sessions and child sessions separate.
-Paths and digests stay in local preferences/readers. A missing pinned session
-becomes unavailable. Disabling an explicitly selected source does not
-silently switch profiles.
+Automatic discovery checks for a `brain` directory at these app-data roots:
 
-**Follow most recent** means newest transcript modification among the checked
-sessions in the selected profile, not foreground editor activity. Catalogs
-check up to 256 session directories and 2,048 directory entries per directory
-pass. A limit notice qualifies follow and selection as using the shown
-subset. Up to 64 profiles can be enrolled. Descendant symlinks are rejected.
+| Source | Default app-data root |
+| --- | --- |
+| Antigravity App | `~/.gemini/antigravity` |
+| Antigravity CLI | `~/.gemini/antigravity-cli` |
+| T3-managed Antigravity | `~/.t3/userdata/providers/antigravity/<provider digest>/antigravity-acp` |
+
+Google documents the [App and CLI transcript location](https://antigravity.google/docs/hooks).
+The T3 path follows the [v0.1.11 default state directory](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/desktop/src/app/DesktopStatePaths.ts),
+[ACP launch arguments](https://github.com/pingdotgg/t3code/blob/v0.1.11/apps/server/src/provider/antigravityAuthSupport.ts)
+and [maintainer description of the profile directory](https://github.com/pingdotgg/t3code/issues/42403#issuecomment-7143545644).
+Detection probes directory metadata and skips symlinks. It does not open T3
+configuration, logs, or transcripts. Other versions and nondefault roots may
+need the manual app-data folder. A detected folder alone does not establish
+that its transcript telemetry works with the parser.
+
+Use **Rename…** to supply an optional local profile nickname. The session list
+uses generated labels and relative file activity. Technical model names appear
+in Usage Details after a session has been selected and observed.
+Internal identities digest canonical profile and session directories,
+keeping pins stable and separating profiles, parent sessions and child
+sessions. Approved paths and digests stay in local preferences and readers.
+
+**Follow latest update** uses the newest transcript modification among the
+checked sessions in the selected profile. It does not track foreground
+activity. Catalogs check up to 256 session directories and 2,048 directory
+entries per pass. Usage Details shows a notice when the session chooser uses a
+bounded subset. Up to 64 profiles can be enrolled.
 
 ## Schema and measurements
 
@@ -74,12 +94,15 @@ No model receives an assumed capacity. A meter appears only for a positive
 
 ## Estimated warmth
 
-**Last completed request** shows measurements and observation time.
-**Estimated cache warmth** predicts next-request reuse using that time and
+The menu shows the current **Cache estimate** and a compact, dated **Last
+request** measurement. **Details** opens Usage Details for the selected
+session, with exact token counts, measured reuse, technical model and phase,
+timestamps, capacity provenance and estimate assumptions.
+
+**Estimated cache warmth** predicts next-request reuse using the request time and
 a TTL assumption. The default prior is five minutes, adjustable from one to
 sixty. The estimate is likely warm before the last 20% of the interval,
-expiring during that final 20%, and likely cold afterward. The approximate
-countdown uses a local display clock. Zero measured reuse can still seed
+expiring during that final 20%, and likely cold afterward. Zero measured reuse can still seed
 the next request's cache. Cold does not mean lost conversation context.
 
 Missing telemetry, incomplete records, invalid/backward clocks and stale or
@@ -103,7 +126,9 @@ transcript content bytes. No transcript archive, prompts, tool output, paths
 or raw identifiers are logged, exported or sent to a provider.
 
 Missing initial history or a dropped record suppresses predictions until a
-fresh complete request after catch-up; the history notice remains visible.
+fresh complete request after catch-up. During recovery the menu identifies
+limited history as the active blocker, and it clears the waiting message
+when a fresh estimate is established. The history caveat remains in Details.
 Partial records preserve the prior measurement while making warmth unknown.
 Watchers coalesce events over 200 ms; a local 15-second check covers missed
 events and directory creation. Catch-up passes are spaced by 250 ms.
@@ -118,8 +143,12 @@ transcripts are the supported contract.
 ## Verification boundary
 
 Swift tests use synthetic transcripts and temporary profile trees, including
-T3-shaped folders, parent/child isolation, real watcher delivery, symlink
-rejection, rotation, late reads, opt-out, clocks and quota/export isolation.
+T3-shaped folders, consent and selection read counts, legacy preference
+migration, parent/child isolation, watcher delivery, symlink rejection,
+rotation, late reads, opt-out, clocks and quota/export isolation. Offscreen
+AppKit layout tests exercise the 320-point menu with a small-display
+constraint and representative quota data. Those renders cannot establish
+menu interaction or VoiceOver behavior.
 Existing local-transcript and network tests are explicitly opt-in through
 `CODEX_LOCAL_SESSION_TEST=1` and `CURSOR_LIVE_TEST=1`.
 

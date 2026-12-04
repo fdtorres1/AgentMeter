@@ -3,6 +3,20 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Changed
+
+- Session Context uses a compact menu summary and one session switcher, with
+  exact request metrics and estimate assumptions in Usage Details.
+- Session Context settings detect supported standard profiles, leave new
+  profiles unchecked until confirmation, and support optional nicknames.
+
+### Fixed
+
+- Limited-history guidance identifies the active blocker and clears after a
+  fresh completed request establishes a cache estimate.
+
 ## [1.15.0] — 2026-12-04
 
 ### Added

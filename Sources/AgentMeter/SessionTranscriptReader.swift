@@ -8,12 +8,13 @@ struct SessionTranscriptReadResult: Sendable {
     let hasMore: Bool
     let isAvailable: Bool
     let historyTruncated: Bool
+    let didDropRecord: Bool
     let needsRetry: Bool
     let hasIncompleteRecord: Bool
 
     init(
         lines: [Data], didReset: Bool, hasMore: Bool, isAvailable: Bool, historyTruncated: Bool,
-        needsRetry: Bool = false, hasIncompleteRecord: Bool = false
+        needsRetry: Bool = false, hasIncompleteRecord: Bool = false, didDropRecord: Bool = false
     ) {
         self.lines = lines
         self.didReset = didReset
@@ -22,6 +23,7 @@ struct SessionTranscriptReadResult: Sendable {
         self.historyTruncated = historyTruncated
         self.needsRetry = needsRetry
         self.hasIncompleteRecord = hasIncompleteRecord
+        self.didDropRecord = didDropRecord
     }
 }
 
@@ -94,7 +96,7 @@ actor SessionTranscriptReader {
             path: path, version: version, offset: offset, fingerprints: [],
             historyTruncated: offset > 0, discardingLine: precedingByte != Self.newline
         )
-        let lines = updated.consume(bytes)
+        let (lines, didDropRecord) = updated.consume(bytes)
         updated.version = version
         updated.offset = nextOffset
         updated.fingerprints = fingerprints
@@ -102,7 +104,7 @@ actor SessionTranscriptReader {
         return SessionTranscriptReadResult(
             lines: lines, didReset: previous == nil, hasMore: nextOffset < version.size,
             isAvailable: true, historyTruncated: updated.historyTruncated,
-            hasIncompleteRecord: updated.hasIncompleteRecord
+            hasIncompleteRecord: updated.hasIncompleteRecord, didDropRecord: didDropRecord
         )
     }
 
@@ -189,8 +191,9 @@ actor SessionTranscriptReader {
             return fingerprints.allSatisfy { $0 == Fingerprint(descriptor, range: $0.range) }
         }
 
-        mutating func consume(_ bytes: Data) -> [Data] {
+        mutating func consume(_ bytes: Data) -> (lines: [Data], didDropRecord: Bool) {
             var lines: [Data] = []
+            var didDropRecord = false
             var start = bytes.startIndex
             while start < bytes.endIndex {
                 let newline = bytes[start...].firstIndex(of: SessionTranscriptReader.newline)
@@ -202,6 +205,7 @@ actor SessionTranscriptReader {
                         partial = Data()
                         discardingLine = true
                         historyTruncated = true
+                        didDropRecord = true
                     }
                 }
                 guard let newline else { break }
@@ -213,7 +217,7 @@ actor SessionTranscriptReader {
                 discardingLine = false
                 start = newline + 1
             }
-            return lines
+            return (lines, didDropRecord)
         }
     }
 

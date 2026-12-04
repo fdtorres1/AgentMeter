@@ -4,8 +4,18 @@
 <dict>
 	<key>%@ balance</key>
 	<string>%@ balance</string>
+	<key>%@ context tokens</key>
+	<string>%@ context tokens</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ renews %@ via %@.</string>
+	<key>%@ reused</key>
+	<string>%@ reused</string>
+	<key>%@ · %@</key>
+	<string>%@ · %@</string>
+	<key>%@ · %@ · %@</key>
+	<string>%@ · %@ · %@</string>
+	<key>%@ · updated %@</key>
+	<string>%@ · updated %@</string>
 	<key>%@%@ used</key>
 	<string>%@%@ used</string>
 	<key>%@, %@</key>
@@ -30,6 +40,8 @@
 	<string>7 days before</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
 	<string>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</string>
+	<key>A request record is incomplete.</key>
+	<string>A request record is incomplete.</string>
 	<key>API key removed</key>
 	<string>API key removed</string>
 	<key>API key saved</key>
@@ -50,6 +62,8 @@
 	<string>Adds this account to AgentMeter using the folder name as its label.</string>
 	<key>Admin key</key>
 	<string>Admin key</string>
+	<key>Advanced</key>
+	<string>Advanced</string>
 	<key>AgentMeter</key>
 	<string>AgentMeter</string>
 	<key>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</key>
@@ -64,6 +78,8 @@
 	<string>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</string>
 	<key>Antigravity %d</key>
 	<string>Antigravity %d</string>
+	<key>Antigravity CLI %d</key>
+	<string>Antigravity CLI %d</string>
 	<key>Antigravity CLI (agy) not found</key>
 	<string>Antigravity CLI (agy) not found</string>
 	<key>Antigravity CLI failed to report usage</key>
@@ -88,6 +104,8 @@
 	<string>Billed through</string>
 	<key>Cache creation tokens</key>
 	<string>Cache creation tokens</string>
+	<key>Cache estimate: %@</key>
+	<string>Cache estimate: %@</string>
 	<key>Cache read tokens</key>
 	<string>Cache read tokens</string>
 	<key>Cancel</key>
@@ -102,10 +120,18 @@
 	<string>Checkpoint detected</string>
 	<key>Choose Folder</key>
 	<string>Choose Folder</string>
+	<key>Choose T3 profiles folder…</key>
+	<string>Choose T3 profiles folder…</string>
+	<key>Choose a monitored profile</key>
+	<string>Choose a monitored profile</string>
+	<key>Choose a monitored profile or manage profiles in Settings.</key>
+	<string>Choose a monitored profile or manage profiles in Settings.</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Choose a path other than ~/.codex</string>
 	<key>Choose a source</key>
 	<string>Choose a source</string>
+	<key>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</key>
+	<string>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</string>
 	<key>Claude &amp; GPT (5h)</key>
 	<string>Claude &amp; GPT (5h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
@@ -134,8 +160,12 @@
 	<string>Command-line tool not on your PATH.</string>
 	<key>Connection failed</key>
 	<string>Connection failed</string>
+	<key>Context capacity</key>
+	<string>Context capacity</string>
 	<key>Context tokens</key>
 	<string>Context tokens</string>
+	<key>Context tokens unavailable</key>
+	<string>Context tokens unavailable</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy login command</key>
@@ -154,6 +184,8 @@
 	<string>Default (~/.codex)</string>
 	<key>Default Codex account, %@</key>
 	<string>Default Codex account, %@</string>
+	<key>Details</key>
+	<string>Details</string>
 	<key>Diagnostics copied</key>
 	<string>Diagnostics copied</string>
 	<key>Discover T3 profiles…</key>
@@ -190,8 +222,14 @@
 	<string>Failed to parse Venice response: %@</string>
 	<key>Folder added disabled; session data was not found yet.</key>
 	<string>Folder added disabled; session data was not found yet.</string>
+	<key>Follow latest update</key>
+	<string>Follow latest update</string>
+	<key>Follow latest update uses transcript file modification times.</key>
+	<string>Follow latest update uses transcript file modification times.</string>
 	<key>Follow most recent</key>
 	<string>Follow most recent</string>
+	<key>Following %@</key>
+	<string>Following %@</string>
 	<key>Following Session %d</key>
 	<string>Following Session %d</string>
 	<key>Following and selection use only the shown subset of sessions.</key>
@@ -252,16 +290,24 @@
 	<string>Last completed request</string>
 	<key>Last confirmed %@</key>
 	<string>Last confirmed %@</string>
+	<key>Last request %@</key>
+	<string>Last request %@</string>
+	<key>Last request (time unavailable)</key>
+	<string>Last request (time unavailable)</string>
 	<key>Likely cold</key>
 	<string>Likely cold</string>
 	<key>Likely warm</key>
 	<string>Likely warm</string>
+	<key>Limited history. Waiting for a new completed request.</key>
+	<string>Limited history. Waiting for a new completed request.</string>
 	<key>Limited key</key>
 	<string>Limited key</string>
 	<key>Loading session context…</key>
 	<string>Loading session context…</string>
 	<key>Login command copied</key>
 	<string>Login command copied</string>
+	<key>Looking for profiles…</key>
+	<string>Looking for profiles…</string>
 	<key>Manage keys</key>
 	<string>Manage keys</string>
 	<key>Management key</key>
@@ -280,12 +326,16 @@
 	<string>Model</string>
 	<key>Model changed</key>
 	<string>Model changed</string>
+	<key>Monitor selected profiles</key>
+	<string>Monitor selected profiles</string>
 	<key>Month to date (UTC)</key>
 	<string>Month to date (UTC)</string>
 	<key>Most recent is based on file modification, not foreground activity.</key>
 	<string>Most recent is based on file modification, not foreground activity.</string>
 	<key>New input tokens</key>
 	<string>New input tokens</string>
+	<key>New profiles are ready to select above.</key>
+	<string>New profiles are ready to select above.</string>
 	<key>New sources are disabled until individually enabled. Up to 64 sources can be added.</key>
 	<string>New sources are disabled until individually enabled. Up to 64 sources can be added.</string>
 	<key>No completed request available.</key>
@@ -294,8 +344,14 @@
 	<string>No new sources found, or the source limit was reached.</string>
 	<key>No request</key>
 	<string>No request</string>
+	<key>No sessions found in this profile.</key>
+	<string>No sessions found in this profile.</string>
 	<key>No sessions found.</key>
 	<string>No sessions found.</string>
+	<key>No supported Antigravity app-data folder was found there.</key>
+	<string>No supported Antigravity app-data folder was found there.</string>
+	<key>No supported profiles found. Add a folder in Advanced for a custom Antigravity layout.</key>
+	<string>No supported profiles found. Add a folder in Advanced for a custom Antigravity layout.</string>
 	<key>Not confirmed yet — check the platform that bills you.</key>
 	<string>Not confirmed yet — check the platform that bills you.</string>
 	<key>Not signed in</key>
@@ -314,14 +370,20 @@
 	<string>Only a bounded recent subset of sessions is shown.</string>
 	<key>Only a bounded subset of sessions is shown.</key>
 	<string>Only a bounded subset of sessions is shown.</string>
+	<key>Only recent history was read.</key>
+	<string>Only recent history was read.</string>
 	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
 	<string>Only recent history was read. Estimates resume after a fresh complete request.</string>
+	<key>Open Session Context in Usage Details</key>
+	<string>Open Session Context in Usage Details</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
 	<string>OpenRouter connect failed: key could not be saved</string>
 	<key>OpenRouter connected</key>
 	<string>OpenRouter connected</string>
+	<key>Optional nickname</key>
+	<string>Optional nickname</string>
 	<key>Or paste an API key</key>
 	<string>Or paste an API key</string>
 	<key>Organization</key>
@@ -332,16 +394,30 @@
 	<string>Other</string>
 	<key>Output tokens</key>
 	<string>Output tokens</string>
+	<key>Pause monitoring</key>
+	<string>Pause monitoring</string>
 	<key>Phase</key>
 	<string>Phase</string>
 	<key>Phase changed</key>
 	<string>Phase changed</string>
+	<key>Pinned %@</key>
+	<string>Pinned %@</string>
+	<key>Pinned session unavailable</key>
+	<string>Pinned session unavailable</string>
 	<key>Planning</key>
 	<string>Planning</string>
 	<key>Prepaid credits</key>
 	<string>Prepaid credits</string>
+	<key>Profile</key>
+	<string>Profile</string>
+	<key>Profile nickname</key>
+	<string>Profile nickname</string>
+	<key>Profiles</key>
+	<string>Profiles</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
+	<key>Reading session metadata…</key>
+	<string>Reading session metadata…</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Reads prepaid balance only.</string>
 	<key>Reinstall Command-Line Tool…</key>
@@ -350,8 +426,14 @@
 	<string>Remind me</string>
 	<key>Remove</key>
 	<string>Remove</string>
+	<key>Remove %@</key>
+	<string>Remove %@</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Removing only forgets the path; it does not sign out.</string>
+	<key>Rename %@</key>
+	<string>Rename %@</string>
+	<key>Rename…</key>
+	<string>Rename…</string>
 	<key>Renews %@</key>
 	<string>Renews %@</string>
 	<key>Renews on</key>
@@ -364,14 +446,20 @@
 	<string>Reporting may lag the Anthropic website. Priority Tier costs excluded.</string>
 	<key>Reports before %@ UTC</key>
 	<string>Reports before %@ UTC</string>
+	<key>Request token counts are unavailable.</key>
+	<string>Request token counts are unavailable.</string>
 	<key>Reset</key>
 	<string>Reset</string>
+	<key>Reuse unavailable</key>
+	<string>Reuse unavailable</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</string>
 	<key>Run from AgentMeter.app to install the command-line tool.</key>
 	<string>Run from AgentMeter.app to install the command-line tool.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
 	<string>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</string>
+	<key>Save</key>
+	<string>Save</string>
 	<key>Selected session unavailable.</key>
 	<string>Selected session unavailable.</string>
 	<key>Session</key>
@@ -406,12 +494,16 @@
 	<string>Standard API key</string>
 	<key>Standard key</key>
 	<string>Standard key</string>
+	<key>Stop monitoring profiles</key>
+	<string>Stop monitoring profiles</string>
 	<key>Subscription</key>
 	<string>Subscription</string>
 	<key>Subscription renewal</key>
 	<string>Subscription renewal</string>
 	<key>Subscription renews soon</key>
 	<string>Subscription renews soon</string>
+	<key>Switch monitored session</key>
+	<string>Switch monitored session</string>
 	<key>T3 profile %d</key>
 	<string>T3 profile %d</string>
 	<key>The key was rejected by Venice.</key>
@@ -468,6 +560,8 @@
 	<string>Version %@</string>
 	<key>View prepaid credits</key>
 	<string>View prepaid credits</string>
+	<key>Waiting for a completed request.</key>
+	<string>Waiting for a completed request.</string>
 	<key>Waiting for browser authorization…</key>
 	<string>Waiting for browser authorization…</string>
 	<key>Website &amp; source code</key>
@@ -492,6 +586,8 @@
 	<string>error</string>
 	<key>high usage</key>
 	<string>high usage</string>
+	<key>just now</key>
+	<string>just now</string>
 	<key>loading</key>
 	<string>loading</string>
 	<key>low balance</key>

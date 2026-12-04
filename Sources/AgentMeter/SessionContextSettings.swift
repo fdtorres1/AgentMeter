@@ -3,74 +3,181 @@ import SwiftUI
 
 struct SessionContextSettings: View {
     @ObservedObject var settings: SettingsStore
+    var discover: @Sendable () -> [SessionContextSource] = {
+        SessionSourceDiscovery.standardSources(home: FileManager.default.homeDirectoryForCurrentUser)
+    }
+    @State private var detected: [SessionContextSource] = []
+    @State private var manualCandidates: [SessionContextSource] = []
+    @State private var selected: Set<String> = []
+    @State private var candidateNicknames: [String: String] = [:]
+    @State private var editingProfile: SessionContextSource?
+    @State private var nickname = ""
+    @State private var isDiscovering = true
     @State private var discoveryMessage: String?
+    @State private var advanced = false
+
+    private var profiles: [SessionContextSource] {
+        settings.sessionContext.profileCandidates(discovered: detected + manualCandidates).map { profile in
+            guard let nickname = candidateNicknames[profile.id] else { return profile }
+            var renamed = profile
+            renamed.nickname = nickname
+            return renamed
+        }
+    }
+
+    private var enrolledIDs: Set<String> { Set(settings.sessionContext.sources.filter(\.isEnabled).map(\.id)) }
+    private var checkedIDs: Set<String> { selected.intersection(profiles.map(\.id)) }
+    private var isClearingActiveProfiles: Bool {
+        settings.sessionContext.isEnabled && !enrolledIDs.isEmpty && checkedIDs.isEmpty
+    }
 
     var body: some View {
         Form {
             Section {
-                Toggle(L("Enable Session Context"), isOn: binding(\.isEnabled))
-                Text(L("Transcript records contain conversation text. AgentMeter retains only usage metadata locally and does not export it."))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
-                Button(L("Add Antigravity folder…")) { chooseFolder(profiles: false) }
-                Button(L("Discover T3 profiles…")) { chooseFolder(profiles: true) }
-                if let discoveryMessage { Text(discoveryMessage).font(.caption).foregroundStyle(.secondary) }
-                ForEach(settings.sessionContext.sources) { source in
+                if isDiscovering && profiles.isEmpty {
+                    ProgressView(L("Looking for profiles…")).controlSize(.small)
+                } else if profiles.isEmpty {
+                    Text(L("No supported profiles found. Add a folder in Advanced for a custom Antigravity layout."))
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(profiles) { profile in
                     HStack {
-                        Toggle(SessionContextPresentation.source(source), isOn: Binding(
-                            get: { settings.sessionContext.sources.first { $0.id == source.id }?.isEnabled ?? false },
-                            set: { enabled in
-                                var config = settings.sessionContext
-                                if let index = config.sources.firstIndex(where: { $0.id == source.id }) {
-                                    config.sources[index].isEnabled = enabled
-                                    settings.sessionContext = config
-                                }
-                            }))
-                        Button(L("Remove")) {
-                            var config = settings.sessionContext
-                            config.sources.removeAll { $0.id == source.id }
-                            if config.selectedSourceID == source.id {
-                                config.selectedSourceID = nil
-                                config.selectedSessionID = nil
+                        Toggle(SessionContextPresentation.source(profile), isOn: Binding(
+                            get: { selected.contains(profile.id) },
+                            set: { if $0 { selected.insert(profile.id) } else { selected.remove(profile.id) } }
+                        ))
+                        .toggleStyle(.checkbox)
+                        Spacer()
+                        Button(L("Rename…")) {
+                            nickname = profile.friendlyName ?? ""
+                            editingProfile = profile
+                        }
+                        .accessibilityLabel(String(format: L("Rename %@"), SessionContextPresentation.source(profile)))
+                    }
+                }
+            } header: {
+                Text(L("Profiles")).accessibilityAddTraits(.isHeader)
+            } footer: {
+                if !profiles.isEmpty {
+                    Text(L("Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            if settings.sessionContext.isEnabled || !profiles.isEmpty {
+                Section {
+                    HStack {
+                        if settings.sessionContext.isEnabled {
+                            Button(L("Pause monitoring")) {
+                                var value = settings.sessionContext
+                                value.isEnabled = false
+                                settings.sessionContext = value
                             }
-                            settings.sessionContext = config
+                        }
+                        if !profiles.isEmpty {
+                            Button(isClearingActiveProfiles ? L("Stop monitoring profiles") : L("Monitor selected profiles")) {
+                                confirmSelection()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(settings.sessionContext.isEnabled ? checkedIDs == enrolledIDs : checkedIDs.isEmpty)
                         }
                     }
                 }
-                Text(L("New sources are disabled until individually enabled. Up to 64 sources can be added."))
-                    .font(.caption).foregroundStyle(.secondary)
-            } header: { Text(L("Sources")) }
-            Section {
-                Stepper(value: Binding(
-                    get: { Int(settings.sessionContext.validatedTTL / 60) },
-                    set: { var value = settings.sessionContext; value.cacheTTL = Double($0 * 60); settings.sessionContext = value }
-                ), in: 1...60) {
-                    Text(String(format: L("Assumed cache lifetime: %d minutes"), Int(settings.sessionContext.validatedTTL / 60)))
-                }
-                Text(L("This is a manual prior, not a server guarantee."))
-                    .font(.caption).foregroundStyle(.secondary)
-                HStack {
-                    Text(L("User-configured capacity"))
-                    TextField(L("Off / unknown"), value: Binding(
-                        get: { settings.sessionContext.contextCapacity ?? 0 },
-                        set: { var value = settings.sessionContext; value.contextCapacity = $0 > 0 ? min($0, 1_000_000_000) : nil; settings.sessionContext = value }
-                    ), format: .number)
-                    .frame(width: 130)
-                }
-                Text(L("Enter 0 for unknown. No model capacity is inferred."))
-                    .font(.caption).foregroundStyle(.secondary)
-            } header: { Text(L("Estimates")) }
+            }
+            DisclosureGroup(L("Advanced"), isExpanded: $advanced) {
+                advancedOptions
+            }
         }
         .formStyle(.grouped)
+        .task {
+            selected = enrolledIDs
+            isDiscovering = true
+            let discover = self.discover
+            let profiles = await Task.detached(priority: .utility, operation: discover).value
+            guard !Task.isCancelled else { return }
+            detected = profiles
+            isDiscovering = false
+        }
+        .sheet(item: $editingProfile) { profile in
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L("Profile nickname")).font(.headline)
+                TextField(L("Optional nickname"), text: $nickname)
+                HStack {
+                    Spacer()
+                    Button(L("Cancel")) { editingProfile = nil }.keyboardShortcut(.cancelAction)
+                    Button(L("Save")) { rename(profile) }.keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(20)
+            .frame(width: 320)
+        }
     }
 
-    private func binding<T>(_ keyPath: WritableKeyPath<SessionContextConfiguration, T>) -> Binding<T> {
-        Binding(get: { settings.sessionContext[keyPath: keyPath] }, set: { newValue in
-            var value = settings.sessionContext
-            value[keyPath: keyPath] = newValue
+    private var advancedOptions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(L("Add Antigravity folder…")) { chooseFolder(profiles: false) }
+            Button(L("Choose T3 profiles folder…")) { chooseFolder(profiles: true) }
+            if let discoveryMessage { Text(discoveryMessage).font(.caption).foregroundStyle(.secondary) }
+            ForEach(settings.sessionContext.sources) { source in
+                HStack {
+                    Text(SessionContextPresentation.source(source))
+                    Spacer()
+                    Button(L("Remove")) { remove(source) }
+                        .accessibilityLabel(String(format: L("Remove %@"), SessionContextPresentation.source(source)))
+                }
+            }
+            Divider()
+            Stepper(value: Binding(
+                get: { Int(settings.sessionContext.validatedTTL / 60) },
+                set: { var value = settings.sessionContext; value.cacheTTL = Double($0 * 60); settings.sessionContext = value }
+            ), in: 1...60) {
+                Text(String(format: L("Assumed cache lifetime: %d minutes"), Int(settings.sessionContext.validatedTTL / 60)))
+            }
+            HStack {
+                Text(L("User-configured capacity"))
+                TextField(L("Off / unknown"), value: Binding(
+                    get: { settings.sessionContext.contextCapacity ?? 0 },
+                    set: { var value = settings.sessionContext; value.contextCapacity = $0 > 0 ? min($0, 1_000_000_000) : nil; settings.sessionContext = value }
+                ), format: .number)
+                .frame(width: 100)
+                .accessibilityLabel(L("User-configured capacity"))
+            }
+            Text(L("Enter 0 for unknown. No model capacity is inferred."))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(.top, 8)
+    }
+
+    private func confirmSelection() {
+        var value = settings.sessionContext
+        value.confirmMonitoring(selected: checkedIDs, candidates: profiles)
+        settings.sessionContext = value
+    }
+
+    private func rename(_ profile: SessionContextSource) {
+        var renamed = profile
+        renamed.nickname = nickname
+        var value = settings.sessionContext
+        if let index = value.sources.firstIndex(where: { $0.id == profile.id }) {
+            value.sources[index].nickname = renamed.friendlyName
             settings.sessionContext = value
-        })
+        } else {
+            candidateNicknames[profile.id] = renamed.friendlyName
+        }
+        editingProfile = nil
+    }
+
+    private func remove(_ profile: SessionContextSource) {
+        var value = settings.sessionContext
+        value.selectedSourceID = value.selectedSourceID ?? value.sources.first(where: \.isEnabled)?.id
+        value.sources.removeAll { $0.id == profile.id }
+        value.isEnabled = value.isEnabled && value.sources.contains(where: \.isEnabled)
+        settings.sessionContext = value
+        selected.remove(profile.id)
+        manualCandidates.removeAll { $0.id == profile.id }
+        candidateNicknames.removeValue(forKey: profile.id)
     }
 
     private func chooseFolder(profiles: Bool) {
@@ -80,27 +187,25 @@ struct SessionContextSettings: View {
         panel.allowsMultipleSelection = false
         panel.prompt = L("Choose Folder")
         guard panel.runModal() == .OK, let selected = panel.url else { return }
-        let found = SessionSourceDiscovery.roots(in: selected, profiles: profiles)
-        let roots = !profiles && found.isEmpty ? [selected] : found
-        var config = settings.sessionContext
-        var seen = Set(config.sources.map(\.id))
         let kind: SessionContextSource.Kind = profiles ? .t3Profile : .antigravity
-        var number = config.sources.filter { $0.kind == kind }.map(\.number).max() ?? 0
-        var added = 0
-        for root in roots where config.sources.count < 64 {
-            let candidate = SessionContextSource(rootURL: root, kind: kind, number: number + 1)
-            guard seen.insert(candidate.id).inserted else { continue }
-            number += 1
-            config.sources.append(candidate)
-            added += 1
-        }
-        settings.sessionContext = config
-        if !profiles && found.isEmpty && added > 0 {
-            discoveryMessage = L("Folder added disabled; session data was not found yet.")
-        } else if added == 0 {
-            discoveryMessage = L("No new sources found, or the source limit was reached.")
-        } else {
-            discoveryMessage = L("Sources added disabled. Enable each source you want to use.")
+        Task { @MainActor in
+            let found = await Task.detached(priority: .utility) {
+                SessionSourceDiscovery.roots(in: selected, profiles: profiles).map {
+                    SessionContextSource(rootURL: $0, kind: kind, number: 0)
+                }
+            }.value
+            guard !found.isEmpty else {
+                discoveryMessage = L("No supported Antigravity app-data folder was found there.")
+                return
+            }
+            let before = self.profiles.count
+            let existing = Set(self.profiles.map(\.id))
+            manualCandidates.append(contentsOf: found.filter { !existing.contains($0.id) }.prefix(
+                max(0, SessionSourceDiscovery.maximumProfiles - before)
+            ))
+            discoveryMessage = self.profiles.count > before
+                ? L("New profiles are ready to select above.")
+                : L("No new sources found, or the source limit was reached.")
         }
     }
 }

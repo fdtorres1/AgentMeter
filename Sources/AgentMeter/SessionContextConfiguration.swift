@@ -4,12 +4,13 @@ import Darwin
 
 /// Local opt-in only. Paths and identity digests must never enter snapshots or diagnostics.
 struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
-    enum Kind: String, Codable, Sendable { case antigravity, t3Profile }
+    enum Kind: String, Codable, Sendable { case antigravity, t3Profile, antigravityCLI }
     let id: String
     let kind: Kind
-    let number: Int
+    private(set) var number: Int
     let rootPath: String
     var isEnabled: Bool
+    var nickname: String? = nil
 
     init(rootURL: URL, kind: Kind, number: Int, isEnabled: Bool = false) {
         let path = Self.canonicalPath(rootURL)
@@ -22,6 +23,18 @@ struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
 
     var rootURL: URL { URL(fileURLWithPath: rootPath, isDirectory: true) }
     var brainURL: URL { rootURL.appendingPathComponent("brain", isDirectory: true) }
+
+    var friendlyName: String? {
+        guard let nickname else { return nil }
+        let trimmed = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(40))
+    }
+
+    func numbered(_ number: Int) -> Self {
+        var source = self
+        source.number = number
+        return source
+    }
 
     static func digest(_ value: String) -> String {
         SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -60,6 +73,38 @@ struct SessionContextConfiguration: Codable, Equatable, Sendable {
     var validatedCapacity: Int? {
         guard let contextCapacity, (1...1_000_000_000).contains(contextCapacity) else { return nil }
         return contextCapacity
+    }
+
+    /// Confirmation enrolls only checked candidates. Previously enrolled sources stay
+    /// editable, and an explicit profile/pin is preserved when monitoring is paused.
+    mutating func confirmMonitoring(selected: Set<String>, candidates: [SessionContextSource]) {
+        let previouslySelected = selectedSourceID ?? sources.first(where: \.isEnabled)?.id
+        for index in sources.indices {
+            sources[index].isEnabled = selected.contains(sources[index].id)
+        }
+        var existing = Set(sources.map(\.id))
+        for candidate in candidates where selected.contains(candidate.id) && sources.count < SessionSourceDiscovery.maximumProfiles {
+            guard existing.insert(candidate.id).inserted else { continue }
+            var source = candidate
+            source.isEnabled = true
+            sources.append(source)
+        }
+        selectedSourceID = previouslySelected ?? sources.first(where: \.isEnabled)?.id
+        isEnabled = sources.contains(where: \.isEnabled)
+    }
+
+    /// Combined display list; unchecked discoveries remain in memory until confirmed.
+    func profileCandidates(discovered: [SessionContextSource]) -> [SessionContextSource] {
+        var profiles = sources
+        var seen = Set(sources.map(\.id))
+        for detected in discovered where profiles.count < SessionSourceDiscovery.maximumProfiles {
+            guard seen.insert(detected.id).inserted else { continue }
+            let used = Set(profiles.lazy.filter { $0.kind == detected.kind }.map(\.number))
+            let number = detected.number > 0 && !used.contains(detected.number)
+                ? detected.number : (used.max() ?? 0) + 1
+            profiles.append(detected.numbered(number))
+        }
+        return profiles
     }
 }
 
