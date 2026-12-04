@@ -80,6 +80,8 @@
 	<string>Acerca de esta clave</string>
 	<key>Add</key>
 	<string>Agregar</string>
+	<key>Add Antigravity folder…</key>
+	<string>Añadir carpeta de Antigravity…</string>
 	<key>Add account…</key>
 	<string>Agregar cuenta…</string>
 	<key>Adds this account to AgentMeter using the folder name as its label.</key>
@@ -110,6 +112,8 @@
 	<string>Anthropic limitó la solicitud de uso</string>
 	<key>Anthropic returned HTTP %lld</key>
 	<string>Anthropic devolvió HTTP %lld</string>
+	<key>Antigravity %d</key>
+	<string>Antigravity %d</string>
 	<key>Antigravity CLI (agy) not found</key>
 	<string>No se encontró la CLI de Antigravity (agy)</string>
 	<key>Antigravity CLI failed to report usage</key>
@@ -120,6 +124,10 @@
 	<string>La CLI de Antigravity agotó el tiempo de espera</string>
 	<key>Apple</key>
 	<string>Apple</string>
+	<key>Approximately %d seconds remaining</key>
+	<string>Quedan aproximadamente %d segundos</string>
+	<key>Assumed cache lifetime: %d minutes</key>
+	<string>Duración supuesta de caché: %d minutos</string>
 	<key>Auto</key>
 	<string>Automático</string>
 	<key>Auto usage</key>
@@ -132,6 +140,8 @@
 	<string>Alerta de saldo por debajo de</string>
 	<key>Balance works through the limited rate-limits endpoint.</key>
 	<string>El saldo funciona a través del punto de acceso limitado de límites de uso.</string>
+	<key>Based on assumed lifetime</key>
+	<string>Basado en la duración supuesta</string>
 	<key>Billed through</key>
 	<string>Facturado por</string>
 	<key>Cache creation tokens</key>
@@ -144,10 +154,18 @@
 	<string>ChatGPT</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
+	<key>Checked</key>
+	<string>Consultado</string>
 	<key>Checking key…</key>
 	<string>Verificando clave…</string>
+	<key>Checkpoint detected</key>
+	<string>Punto de control detectado</string>
+	<key>Choose Folder</key>
+	<string>Elegir carpeta</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Elige una ruta distinta de ~/.codex</string>
+	<key>Choose a source</key>
+	<string>Elegir una fuente</string>
 	<key>Claude &amp; GPT (5h)</key>
 	<string>Claude y GPT (5 h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
@@ -186,6 +204,8 @@
 	<string>Conexión fallida</string>
 	<key>Connect…</key>
 	<string>Conectar…</string>
+	<key>Context tokens</key>
+	<string>Tokens de contexto</string>
 	<key>Copied</key>
 	<string>Copiado</string>
 	<key>Copies redacted troubleshooting info to the clipboard — never includes keys or tokens.</key>
@@ -234,24 +254,54 @@
 	<string>Diagnóstico copiado</string>
 	<key>Disconnect</key>
 	<string>Desconectar</string>
+	<key>Discover T3 profiles…</key>
+	<string>Buscar perfiles T3…</string>
 	<key>Display</key>
 	<string>Visualización</string>
+	<key>Effort</key>
+	<string>Esfuerzo</string>
+	<key>Effort changed</key>
+	<string>Cambió el esfuerzo</string>
+	<key>Enable Session Context</key>
+	<string>Activar Contexto de sesión</string>
+	<key>Enable a source in Session Context settings.</key>
+	<string>Activa una fuente en los ajustes de Contexto de sesión.</string>
 	<key>Enable agent &amp; CLI access</key>
 	<string>Activar acceso para agentes y CLI</string>
 	<key>Enable notifications to change this.</key>
 	<string>Activa las notificaciones para cambiar esto.</string>
+	<key>Enter 0 for unknown. No model capacity is inferred.</key>
+	<string>Introduce 0 si se desconoce. No se infiere la capacidad del modelo.</string>
+	<key>Estimate uses a %d-minute assumption and the last request time.</key>
+	<string>La estimación usa una suposición de %d minutos y la hora de la última solicitud.</string>
+	<key>Estimated cache warmth</key>
+	<string>Estado estimado de la caché</string>
 	<key>Estimated limit %@</key>
 	<string>Límite estimado %@</string>
+	<key>Estimates</key>
+	<string>Estimaciones</string>
 	<key>Exact</key>
 	<string>Exacto</string>
+	<key>Execution</key>
+	<string>Ejecución</string>
 	<key>Expected usage %@</key>
 	<string>Uso esperado %@</string>
+	<key>Expiring</key>
+	<string>Por vencer</string>
 	<key>Failed to parse Venice response: %@</key>
 	<string>No se pudo interpretar la respuesta de Venice: %@</string>
 	<key>Flash (24h)</key>
 	<string>Flash (24 h)</string>
 	<key>Flash-Lite (24h)</key>
 	<string>Flash-Lite (24 h)</string>
+	<key>Folder added disabled; session data was not found yet.</key>
+	<string>Carpeta añadida desactivada; aún no se encontraron datos de sesión.</string>
+	<key>Follow most recent</key>
+	<string>Seguir la más reciente</string>
+	<key>Following Session %d</key>
+	<string>Siguiendo la sesión %d</string>
+	<key>Following and selection use only the shown subset of sessions.</key>
+	<string>El seguimiento y la selección usan solo las sesiones mostradas.</string>
 	<key>Found signed-in Codex home: %@</key>
 	<string>Se encontró una cuenta de Codex con sesión iniciada: %@</string>
 	<key>Full</key>
@@ -288,6 +338,8 @@
 	<string>Solo icono</string>
 	<key>Included usage</key>
 	<string>Uso incluido</string>
+	<key>Incomplete request</key>
+	<string>Solicitud incompleta</string>
 	<key>Inference and Admin Venice API keys are supported. x402 wallet balances are not supported.</key>
 	<string>Se admiten claves de API de Venice de tipo Inference y Admin. Los saldos de billeteras x402 no son compatibles.</string>
 	<key>Inference key</key>
@@ -298,6 +350,10 @@
 	<string>Instalar herramienta de línea de comandos…</string>
 	<key>Installed. Open a new terminal and run agentmeter --help.</key>
 	<string>Instalada. Abre una terminal nueva y ejecuta agentmeter --help.</string>
+	<key>Invalid cache lifetime</key>
+	<string>Duración de caché no válida</string>
+	<key>Invalid timestamp</key>
+	<string>Marca de tiempo no válida</string>
 	<key>Key limit</key>
 	<string>Límite de la clave</string>
 	<key>Key not working</key>
@@ -314,12 +370,20 @@
 	<string>La etiqueta es obligatoria</string>
 	<key>Last checked %@</key>
 	<string>Última consulta %@</string>
+	<key>Last completed request</key>
+	<string>Última solicitud completada</string>
 	<key>Last confirmed %@</key>
 	<string>Última confirmación: %@</string>
 	<key>Launch at Login</key>
 	<string>Abrir al iniciar sesión</string>
+	<key>Likely cold</key>
+	<string>Probablemente fría</string>
+	<key>Likely warm</key>
+	<string>Probablemente activa</string>
 	<key>Limited key</key>
 	<string>Clave limitada</string>
+	<key>Loading session context…</key>
+	<string>Cargando contexto de sesión…</string>
 	<key>Loading…</key>
 	<string>Cargando…</string>
 	<key>Login command copied</key>
@@ -330,22 +394,46 @@
 	<string>Clave de administración</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marca hoy como la fecha en que verificaste esta renovación en tu plataforma de facturación.</string>
+	<key>Measured reuse</key>
+	<string>Reutilización medida</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
 	<string>Monitor de límites de uso de IA para programación en la barra de menús.</string>
 	<key>Menu bar style</key>
 	<string>Estilo de barra de menús</string>
+	<key>Missing model or request time</key>
+	<string>Falta el modelo o la hora de solicitud</string>
+	<key>Missing telemetry</key>
+	<string>Faltan datos de uso</string>
 	<key>Mode</key>
 	<string>Modo</string>
+	<key>Model</key>
+	<string>Modelo</string>
+	<key>Model changed</key>
+	<string>Cambió el modelo</string>
 	<key>Month to date (UTC)</key>
 	<string>Mes hasta la fecha (UTC)</string>
+	<key>Most recent is based on file modification, not foreground activity.</key>
+	<string>La más reciente se determina por la modificación del archivo, no por la actividad en primer plano.</string>
+	<key>New input tokens</key>
+	<string>Tokens de entrada nuevos</string>
+	<key>New sources are disabled until individually enabled. Up to 64 sources can be added.</key>
+	<string>Las fuentes nuevas están desactivadas hasta activarlas individualmente. Se pueden añadir hasta 64 fuentes.</string>
 	<key>No %@ API key set — add one in Settings</key>
 	<string>No hay clave de API de %@ — agrega una en Ajustes</string>
 	<key>No Codex session logs found</key>
 	<string>No se encontraron registros de sesión de Codex</string>
+	<key>No completed request available.</key>
+	<string>No hay una solicitud completada disponible.</string>
+	<key>No new sources found, or the source limit was reached.</key>
+	<string>No se encontraron fuentes nuevas o se alcanzó el límite.</string>
 	<key>No providers enabled. Open Settings to turn some on.</key>
 	<string>No hay proveedores habilitados. Abre Ajustes para activar algunos.</string>
 	<key>No rate-limit data in recent sessions</key>
 	<string>No hay datos de límites en sesiones recientes</string>
+	<key>No request</key>
+	<string>Sin solicitud</string>
+	<key>No sessions found.</key>
+	<string>No se encontraron sesiones.</string>
 	<key>No usage data</key>
 	<string>Sin datos de uso</string>
 	<key>Not confirmed yet — check the platform that bills you.</key>
@@ -362,8 +450,12 @@
 	<string>No has iniciado sesión en Gemini (ejecuta 'gemini' para autenticarte)</string>
 	<key>Not signed in — run the login command in Settings</key>
 	<string>Sin iniciar sesión — ejecuta el comando de inicio de sesión en Ajustes</string>
+	<key>Observed</key>
+	<string>Observado</string>
 	<key>Off</key>
 	<string>Desactivado</string>
+	<key>Off / unknown</key>
+	<string>Desactivada / desconocida</string>
 	<key>On</key>
 	<string>Activado</string>
 	<key>On pace</key>
@@ -372,6 +464,12 @@
 	<string>Una notificación por ventana de límite, reactivada cuando la ventana se restablece. "20% restante" es la misma alerta que "80% usado" — sigue tu configuración de Visualización.</string>
 	<key>One notification per limit window, re-armed when the window resets. Balance alerts apply to pay-as-you-go providers.</key>
 	<string>Una notificación por ventana de límite, reactivada cuando la ventana se restablece. Las alertas de saldo aplican a proveedores de pago por uso.</string>
+	<key>Only a bounded recent subset of sessions is shown.</key>
+	<string>Solo se muestra un subconjunto limitado de sesiones recientes.</string>
+	<key>Only a bounded subset of sessions is shown.</key>
+	<string>Solo se muestra un subconjunto limitado de sesiones.</string>
+	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
+	<string>Solo se leyó el historial reciente. Las estimaciones se reanudan tras una nueva solicitud completa.</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI no publica las fechas de renovación de suscripción, así que confirma la tuya en la plataforma que te factura — ChatGPT, Apple o Google Play. Las fechas de renovación son distintas de los reinicios de límites de uso.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
@@ -398,6 +496,12 @@
 	<string>Tokens de salida</string>
 	<key>Personal cap</key>
 	<string>Límite personal</string>
+	<key>Phase</key>
+	<string>Fase</string>
+	<key>Phase changed</key>
+	<string>Cambió la fase</string>
+	<key>Planning</key>
+	<string>Planificación</string>
 	<key>Prepaid credits</key>
 	<string>Créditos prepagados</string>
 	<key>Pro (24h)</key>
@@ -436,8 +540,12 @@
 	<string>Los informes pueden ir por detrás del sitio web de Anthropic. No incluyen los costos de Priority Tier.</string>
 	<key>Reports before %@ UTC</key>
 	<string>Datos anteriores a %@ UTC</string>
+	<key>Reset</key>
+	<string>Reiniciada</string>
 	<key>Reset times</key>
 	<string>Tiempos de restablecimiento</string>
+	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
+	<string>El enrutamiento, la eliminación de caché o los cambios de instrucciones pueden afectar su reutilización. Una caché fría no significa que se haya perdido la conversación.</string>
 	<key>Run from AgentMeter.app to install the command-line tool.</key>
 	<string>Ejecuta desde AgentMeter.app para instalar la herramienta de línea de comandos.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
@@ -446,6 +554,20 @@
 	<string>Guardar</string>
 	<key>Saved</key>
 	<string>Guardada</string>
+	<key>Selected session unavailable.</key>
+	<string>La sesión seleccionada no está disponible.</string>
+	<key>Session</key>
+	<string>Sesión</string>
+	<key>Session %d</key>
+	<string>Sesión %d</string>
+	<key>Session Context</key>
+	<string>Contexto de sesión</string>
+	<key>Session context disabled</key>
+	<string>Contexto de sesión desactivado</string>
+	<key>Session context ready</key>
+	<string>Contexto de sesión listo</string>
+	<key>Session history is incomplete; estimates are unavailable.</key>
+	<string>El historial de sesión está incompleto; las estimaciones no están disponibles.</string>
 	<key>Settings…</key>
 	<string>Ajustes…</string>
 	<key>Show in menu bar</key>
@@ -454,6 +576,16 @@
 	<string>Mostrar indicador de ritmo</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
+	<key>Source</key>
+	<string>Fuente</string>
+	<key>Source check is stale</key>
+	<string>La comprobación de la fuente está desactualizada</string>
+	<key>Source unavailable</key>
+	<string>Fuente no disponible</string>
+	<key>Sources</key>
+	<string>Fuentes</string>
+	<key>Sources added disabled. Enable each source you want to use.</key>
+	<string>Fuentes añadidas desactivadas. Activa cada fuente que quieras usar.</string>
 	<key>Spending capped — AgentMeter can read usage within this limit.</key>
 	<string>Gasto limitado — AgentMeter puede leer el uso dentro de este límite.</string>
 	<key>Stale since %@</key>
@@ -472,6 +604,8 @@
 	<string>La suscripción se renueva pronto</string>
 	<key>Support ♥</key>
 	<string>Apoyar ♥</string>
+	<key>T3 profile %d</key>
+	<string>Perfil T3 %d</string>
 	<key>Team pool</key>
 	<string>Pool del equipo</string>
 	<key>The key was rejected by Venice.</key>
@@ -480,6 +614,8 @@
 	<string>Esta clave API permite que las apps usen tus créditos de OpenRouter hasta un límite de gasto que tú defines. AgentMeter solo lee cuánto se ha usado; no puede gastar dinero ni cambiar tu cuenta. Si usaste Conectar, OpenRouter creó una clave dedicada solo para AgentMeter que puedes revocar en cualquier momento.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>Esta clave API permite que las apps usen tus créditos de OpenRouter. AgentMeter solo lee el uso; no puede gastar dinero ni cambiar tu cuenta. Si usaste Conectar, OpenRouter creó una clave dedicada solo para AgentMeter que puedes revocar en cualquier momento.</string>
+	<key>This is a manual prior, not a server guarantee.</key>
+	<string>Esta es una suposición manual, no una garantía del servidor.</string>
 	<key>This key is tied to a GLM Coding Plan subscription. AgentMeter reads your time and token quotas (they reset every few hours). It cannot spend money, call models, or change your account.</key>
 	<string>Esta clave está vinculada a una suscripción GLM Coding Plan. AgentMeter lee tus cuotas de tiempo y de tokens (se restablecen cada pocas horas). No puede gastar dinero, llamar modelos ni cambiar tu cuenta.</string>
 	<key>This key lets apps call DeepSeek models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
@@ -494,6 +630,10 @@
 	<string>Cuota de tokens</string>
 	<key>Track renewal date</key>
 	<string>Registrar fecha de renovación</string>
+	<key>Transcript records contain conversation text. AgentMeter retains only usage metadata locally and does not export it.</key>
+	<string>Los registros de transcripción contienen texto de conversaciones. AgentMeter conserva solo metadatos de uso localmente y no los exporta.</string>
+	<key>Unavailable</key>
+	<string>No disponible</string>
 	<key>Unavailable via API</key>
 	<string>No disponible mediante API</string>
 	<key>Under pace</key>
@@ -518,12 +658,16 @@
 	<string>Respuesta inesperada de Z.ai</string>
 	<key>Unexpected response from cursor.com</key>
 	<string>Respuesta inesperada de cursor.com</string>
+	<key>Unknown</key>
+	<string>Desconocido</string>
 	<key>Updated %@</key>
 	<string>Actualizado %@</string>
 	<key>Usage</key>
 	<string>Uso</string>
 	<key>Usage Details</key>
 	<string>Detalles de uso</string>
+	<key>User-configured capacity</key>
+	<string>Capacidad configurada por el usuario</string>
 	<key>Valid key</key>
 	<string>Clave válida</string>
 	<key>Valid key, but Z.ai only exposes usage for GLM Coding Plans</key>

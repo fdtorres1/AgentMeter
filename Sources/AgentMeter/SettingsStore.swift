@@ -31,6 +31,14 @@ enum MenuBarStyle: String {
 /// User preferences: per-provider visibility and refresh cadence.
 @MainActor
 final class SettingsStore: ObservableObject {
+    @Published var sessionContext: SessionContextConfiguration {
+        didSet {
+            if let data = try? JSONEncoder().encode(sessionContext) {
+                defaults.set(data, forKey: Keys.sessionContext)
+            }
+        }
+    }
+
     @Published var refreshInterval: TimeInterval {
         didSet { defaults.set(refreshInterval, forKey: Keys.refreshInterval) }
     }
@@ -106,6 +114,7 @@ final class SettingsStore: ObservableObject {
     static let balanceThresholdOptions: [Double] = [1, 5, 10]
 
     private enum Keys {
+        static let sessionContext = "sessionContext.v1"
         static let refreshInterval = "refreshInterval"
         static let notificationsEnabled = "notificationsEnabled"
         static let notificationThreshold = "notificationThreshold"
@@ -124,6 +133,9 @@ final class SettingsStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.sessionContext = defaults.data(forKey: Keys.sessionContext)
+            .flatMap { try? JSONDecoder().decode(SessionContextConfiguration.self, from: $0) }
+            ?? SessionContextConfiguration()
         let stored = defaults.double(forKey: Keys.refreshInterval)
         self.refreshInterval = stored > 0 ? stored : 60
         self.notificationsEnabled = defaults.bool(forKey: Keys.notificationsEnabled)

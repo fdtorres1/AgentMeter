@@ -99,6 +99,13 @@ refreshes on wake.
 
 ## Privacy and trust
 
+Session Context is an optional local Antigravity/T3 monitor in Settings.
+Choose profiles explicitly to see measured context/cache reuse and separately
+labeled cache-warmth estimates. Capacity stays unknown unless configured.
+It starts disabled and never exports session data through snapshots or the CLI.
+Transcript records can contain conversation text even though only allowlisted
+usage metadata is retained. See [setup and limitations](docs/SESSION_CONTEXT.md).
+
 AgentMeter is open source (MIT) so you can verify exactly what it does:
 
 - For Cursor, Claude, and Gemini, credentials are **read fresh on each
@@ -239,6 +246,10 @@ If AgentMeter saves you from a surprise rate limit, you can
 
 Endpoint formats were validated against the excellent open-source
 [CodexBar](https://github.com/steipete/CodexBar) by Peter Steinberger.
+
+Session Context is informed by
+[Antigravity Context Monitor](https://github.com/souhhcong/antigravity-context-monitor)
+by souhhcong. Its MIT notice is included in the bundled third-party notices.
 
 ## License
 

@@ -23,6 +23,10 @@ struct SettingsRootView: View {
                 .tabItem {
                     Label(L("Alerts"), systemImage: "bell")
                 }
+            SessionContextSettings(settings: settings)
+                .tabItem {
+                    Label(L("Session Context"), systemImage: "text.bubble")
+                }
         }
         .frame(width: 500, height: 420)
     }

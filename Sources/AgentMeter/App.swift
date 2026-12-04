@@ -5,25 +5,27 @@ struct AgentMeterApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var settings: SettingsStore
     @StateObject private var store: UsageStore
+    @StateObject private var sessionStore: SessionContextStore
 
     init() {
         let settings = SettingsStore()
         let store = UsageStore(settings: settings)
         _settings = StateObject(wrappedValue: settings)
         _store = StateObject(wrappedValue: store)
+        _sessionStore = StateObject(wrappedValue: SessionContextStore(settings: settings))
         appDelegate.configure(settings: settings)
     }
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(store: store, settings: settings)
+            MenuContent(store: store, settings: settings, sessionStore: sessionStore)
         } label: {
             MenuBarLabel(store: store, settings: settings)
         }
         .menuBarExtraStyle(.window)
 
         Window(L("Usage Details"), id: "usage-details") {
-            UsageDetailsView(store: store, settings: settings)
+            UsageDetailsView(store: store, settings: settings, sessionStore: sessionStore)
         }
         .defaultSize(width: 360, height: 500)
 

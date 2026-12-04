@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current release line:
-1.14.x (see CHANGELOG.md). Test suite: 250 tests (`swift test`).
+1.14.x (see CHANGELOG.md). Test suite: 287 tests (`swift test`).
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -25,6 +25,14 @@ announcement drafts, environment specifics) and complements this file.
   watcher on the newest Codex session file, wake/credential-change observers,
   menu bar title/entries + spoken `menuBarAccessibilityDescription`, and the
   post-refresh `StatusSnapshotWriter` call.
+- `SessionContextStore` is an independent, default-off Antigravity/T3 local
+  transcript-metadata monitor. `SessionSourceDiscovery`, `SessionTranscriptReader`
+  and `SessionSourceMonitor` bound discovery/reads and enforce selected profile
+  scope; `AntigravitySessionParser` and `SessionCachePrediction` separate measured
+  last-request reuse from estimated warmth. Shared `SessionContextSection` lives
+  in menu/details; `SessionContextSettings` handles explicit source opt-in and
+  manual TTL/capacity. No session data enters quota pace, alerts or snapshots.
+  See `docs/SESSION_CONTEXT.md` for schema, privacy and live-validation limits.
 - `SettingsStore` (UserDefaults): per-provider visibility (`auto`/`on`/`off`;
   `auto` = show only when `isDetected`), refresh interval (30s/1m/5m),
   notifications + thresholds, count direction, reset-time style, pace indicator,
@@ -35,7 +43,7 @@ announcement drafts, environment specifics) and complements this file.
   and a fixed footer; short lists shrink to their content; provider sections live in
   `ProviderUsageSections.swift` and are shared with `UsageDetailsView`, the
   ⌘D / `agentmeter://details` window), `SettingsWindow` (native tabbed
-  Settings: General / Providers / Display / Alerts; includes
+  Settings: General / Providers / Display / Alerts / Session Context; includes
   `CodexAccountsSection` with auto-discovery of `~/.codex-*` homes and
   `CodexSubscriptionSettings`), `AboutWindow`. Menu bar title is a rendered
   `NSImage` (`MenuBarTitleRenderer`) with an `accessibilityDescription`.
@@ -165,8 +173,8 @@ announcement drafts, environment specifics) and complements this file.
 swift build                 # NOTE: run outside the tool sandbox; SwiftPM's own
                             # sandbox conflicts and errors with "sandbox_apply:
                             # Operation not permitted". Use full permissions.
-swift test                  # live-network tests are opt-in via env
-                            # (CURSOR_LIVE_TEST=1) and skip by default.
+swift test                  # network/local-transcript tests are opt-in via env
+                            # (CURSOR_LIVE_TEST=1 / CODEX_LOCAL_SESSION_TEST=1).
 scripts/bundle.sh [--install]   # builds AgentMeter.app (ad-hoc signed by default)
 ```
 

@@ -42,6 +42,8 @@
 	<string>About this key</string>
 	<key>Add</key>
 	<string>Add</string>
+	<key>Add Antigravity folder…</key>
+	<string>Add Antigravity folder…</string>
 	<key>Add account…</key>
 	<string>Add account…</string>
 	<key>Adds this account to AgentMeter using the folder name as its label.</key>
@@ -60,6 +62,8 @@
 	<string>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</string>
+	<key>Antigravity %d</key>
+	<string>Antigravity %d</string>
 	<key>Antigravity CLI (agy) not found</key>
 	<string>Antigravity CLI (agy) not found</string>
 	<key>Antigravity CLI failed to report usage</key>
@@ -70,10 +74,16 @@
 	<string>Antigravity CLI timed out</string>
 	<key>Apple</key>
 	<string>Apple</string>
+	<key>Approximately %d seconds remaining</key>
+	<string>Approximately %d seconds remaining</string>
+	<key>Assumed cache lifetime: %d minutes</key>
+	<string>Assumed cache lifetime: %d minutes</string>
 	<key>Auto-updates powered by Sparkle (MIT License).</key>
 	<string>Auto-updates powered by Sparkle (MIT License).</string>
 	<key>Balance works through the limited rate-limits endpoint.</key>
 	<string>Balance works through the limited rate-limits endpoint.</string>
+	<key>Based on assumed lifetime</key>
+	<string>Based on assumed lifetime</string>
 	<key>Billed through</key>
 	<string>Billed through</string>
 	<key>Cache creation tokens</key>
@@ -84,10 +94,18 @@
 	<string>Cancel</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
+	<key>Checked</key>
+	<string>Checked</string>
 	<key>Checking key…</key>
 	<string>Checking key…</string>
+	<key>Checkpoint detected</key>
+	<string>Checkpoint detected</string>
+	<key>Choose Folder</key>
+	<string>Choose Folder</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Choose a path other than ~/.codex</string>
+	<key>Choose a source</key>
+	<string>Choose a source</string>
 	<key>Claude &amp; GPT (5h)</key>
 	<string>Claude &amp; GPT (5h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
@@ -116,6 +134,8 @@
 	<string>Command-line tool not on your PATH.</string>
 	<key>Connection failed</key>
 	<string>Connection failed</string>
+	<key>Context tokens</key>
+	<string>Context tokens</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy login command</key>
@@ -136,16 +156,46 @@
 	<string>Default Codex account, %@</string>
 	<key>Diagnostics copied</key>
 	<string>Diagnostics copied</string>
+	<key>Discover T3 profiles…</key>
+	<string>Discover T3 profiles…</string>
+	<key>Effort</key>
+	<string>Effort</string>
+	<key>Effort changed</key>
+	<string>Effort changed</string>
+	<key>Enable Session Context</key>
+	<string>Enable Session Context</string>
+	<key>Enable a source in Session Context settings.</key>
+	<string>Enable a source in Session Context settings.</string>
 	<key>Enable agent &amp; CLI access</key>
 	<string>Enable agent &amp; CLI access</string>
 	<key>Enable notifications to change this.</key>
 	<string>Enable notifications to change this.</string>
+	<key>Enter 0 for unknown. No model capacity is inferred.</key>
+	<string>Enter 0 for unknown. No model capacity is inferred.</string>
+	<key>Estimate uses a %d-minute assumption and the last request time.</key>
+	<string>Estimate uses a %d-minute assumption and the last request time.</string>
+	<key>Estimated cache warmth</key>
+	<string>Estimated cache warmth</string>
 	<key>Estimated limit %@</key>
 	<string>Estimated limit %@</string>
+	<key>Estimates</key>
+	<string>Estimates</string>
+	<key>Execution</key>
+	<string>Execution</string>
 	<key>Expected usage %@</key>
 	<string>Expected usage %@</string>
+	<key>Expiring</key>
+	<string>Expiring</string>
 	<key>Failed to parse Venice response: %@</key>
 	<string>Failed to parse Venice response: %@</string>
+	<key>Folder added disabled; session data was not found yet.</key>
+	<string>Folder added disabled; session data was not found yet.</string>
+	<key>Follow most recent</key>
+	<string>Follow most recent</string>
+	<key>Following Session %d</key>
+	<string>Following Session %d</string>
+	<key>Following and selection use only the shown subset of sessions.</key>
+	<string>Following and selection use only the shown subset of sessions.</string>
 	<key>Found signed-in Codex home: %@</key>
 	<string>Found signed-in Codex home: %@</string>
 	<key>Full access including billing and key management.</key>
@@ -170,6 +220,8 @@
 	<string>Home path is required</string>
 	<key>I confirmed this date today</key>
 	<string>I confirmed this date today</string>
+	<key>Incomplete request</key>
+	<string>Incomplete request</string>
 	<key>Inference and Admin Venice API keys are supported. x402 wallet balances are not supported.</key>
 	<string>Inference and Admin Venice API keys are supported. x402 wallet balances are not supported.</string>
 	<key>Inference key</key>
@@ -180,6 +232,10 @@
 	<string>Install Command-Line Tool…</string>
 	<key>Installed. Open a new terminal and run agentmeter --help.</key>
 	<string>Installed. Open a new terminal and run agentmeter --help.</string>
+	<key>Invalid cache lifetime</key>
+	<string>Invalid cache lifetime</string>
+	<key>Invalid timestamp</key>
+	<string>Invalid timestamp</string>
 	<key>Key limit</key>
 	<string>Key limit</string>
 	<key>Key not working</key>
@@ -192,10 +248,18 @@
 	<string>Label is required</string>
 	<key>Last checked %@</key>
 	<string>Last checked %@</string>
+	<key>Last completed request</key>
+	<string>Last completed request</string>
 	<key>Last confirmed %@</key>
 	<string>Last confirmed %@</string>
+	<key>Likely cold</key>
+	<string>Likely cold</string>
+	<key>Likely warm</key>
+	<string>Likely warm</string>
 	<key>Limited key</key>
 	<string>Limited key</string>
+	<key>Loading session context…</key>
+	<string>Loading session context…</string>
 	<key>Login command copied</key>
 	<string>Login command copied</string>
 	<key>Manage keys</key>
@@ -204,10 +268,34 @@
 	<string>Management key</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marks today as the date you verified this renewal on your billing platform.</string>
+	<key>Measured reuse</key>
+	<string>Measured reuse</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
 	<string>Menu bar monitor for AI coding usage limits.</string>
+	<key>Missing model or request time</key>
+	<string>Missing model or request time</string>
+	<key>Missing telemetry</key>
+	<string>Missing telemetry</string>
+	<key>Model</key>
+	<string>Model</string>
+	<key>Model changed</key>
+	<string>Model changed</string>
 	<key>Month to date (UTC)</key>
 	<string>Month to date (UTC)</string>
+	<key>Most recent is based on file modification, not foreground activity.</key>
+	<string>Most recent is based on file modification, not foreground activity.</string>
+	<key>New input tokens</key>
+	<string>New input tokens</string>
+	<key>New sources are disabled until individually enabled. Up to 64 sources can be added.</key>
+	<string>New sources are disabled until individually enabled. Up to 64 sources can be added.</string>
+	<key>No completed request available.</key>
+	<string>No completed request available.</string>
+	<key>No new sources found, or the source limit was reached.</key>
+	<string>No new sources found, or the source limit was reached.</string>
+	<key>No request</key>
+	<string>No request</string>
+	<key>No sessions found.</key>
+	<string>No sessions found.</string>
 	<key>Not confirmed yet — check the platform that bills you.</key>
 	<string>Not confirmed yet — check the platform that bills you.</string>
 	<key>Not signed in</key>
@@ -216,8 +304,18 @@
 	<string>Not signed in to Antigravity — run 'agy' in Terminal</string>
 	<key>Not signed in — run the login command in Settings</key>
 	<string>Not signed in — run the login command in Settings</string>
+	<key>Observed</key>
+	<string>Observed</string>
+	<key>Off / unknown</key>
+	<string>Off / unknown</string>
 	<key>On pace</key>
 	<string>On pace</string>
+	<key>Only a bounded recent subset of sessions is shown.</key>
+	<string>Only a bounded recent subset of sessions is shown.</string>
+	<key>Only a bounded subset of sessions is shown.</key>
+	<string>Only a bounded subset of sessions is shown.</string>
+	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
+	<string>Only recent history was read. Estimates resume after a fresh complete request.</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
@@ -234,6 +332,12 @@
 	<string>Other</string>
 	<key>Output tokens</key>
 	<string>Output tokens</string>
+	<key>Phase</key>
+	<string>Phase</string>
+	<key>Phase changed</key>
+	<string>Phase changed</string>
+	<key>Planning</key>
+	<string>Planning</string>
 	<key>Prepaid credits</key>
 	<string>Prepaid credits</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
@@ -244,6 +348,8 @@
 	<string>Reinstall Command-Line Tool…</string>
 	<key>Remind me</key>
 	<string>Remind me</string>
+	<key>Remove</key>
+	<string>Remove</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Removing only forgets the path; it does not sign out.</string>
 	<key>Renews %@</key>
@@ -258,14 +364,42 @@
 	<string>Reporting may lag the Anthropic website. Priority Tier costs excluded.</string>
 	<key>Reports before %@ UTC</key>
 	<string>Reports before %@ UTC</string>
+	<key>Reset</key>
+	<string>Reset</string>
+	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
+	<string>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</string>
 	<key>Run from AgentMeter.app to install the command-line tool.</key>
 	<string>Run from AgentMeter.app to install the command-line tool.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
 	<string>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</string>
+	<key>Selected session unavailable.</key>
+	<string>Selected session unavailable.</string>
+	<key>Session</key>
+	<string>Session</string>
+	<key>Session %d</key>
+	<string>Session %d</string>
+	<key>Session Context</key>
+	<string>Session Context</string>
+	<key>Session context disabled</key>
+	<string>Session context disabled</string>
+	<key>Session context ready</key>
+	<string>Session context ready</string>
+	<key>Session history is incomplete; estimates are unavailable.</key>
+	<string>Session history is incomplete; estimates are unavailable.</string>
 	<key>Show pace indicator</key>
 	<string>Show pace indicator</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Shows your 5-hour and token quotas.</string>
+	<key>Source</key>
+	<string>Source</string>
+	<key>Source check is stale</key>
+	<string>Source check is stale</string>
+	<key>Source unavailable</key>
+	<string>Source unavailable</string>
+	<key>Sources</key>
+	<string>Sources</string>
+	<key>Sources added disabled. Enable each source you want to use.</key>
+	<string>Sources added disabled. Enable each source you want to use.</string>
 	<key>Spending capped — AgentMeter can read usage within this limit.</key>
 	<string>Spending capped — AgentMeter can read usage within this limit.</string>
 	<key>Standard API key</key>
@@ -278,12 +412,16 @@
 	<string>Subscription renewal</string>
 	<key>Subscription renews soon</key>
 	<string>Subscription renews soon</string>
+	<key>T3 profile %d</key>
+	<string>T3 profile %d</string>
 	<key>The key was rejected by Venice.</key>
 	<string>The key was rejected by Venice.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</string>
+	<key>This is a manual prior, not a server guarantee.</key>
+	<string>This is a manual prior, not a server guarantee.</string>
 	<key>This key is tied to a GLM Coding Plan subscription. AgentMeter reads your time and token quotas (they reset every few hours). It cannot spend money, call models, or change your account.</key>
 	<string>This key is tied to a GLM Coding Plan subscription. AgentMeter reads your time and token quotas (they reset every few hours). It cannot spend money, call models, or change your account.</string>
 	<key>This key lets apps call DeepSeek models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
@@ -294,6 +432,10 @@
 	<string>Today's totals are not yet fully reported by Anthropic.</string>
 	<key>Track renewal date</key>
 	<string>Track renewal date</string>
+	<key>Transcript records contain conversation text. AgentMeter retains only usage metadata locally and does not export it.</key>
+	<string>Transcript records contain conversation text. AgentMeter retains only usage metadata locally and does not export it.</string>
+	<key>Unavailable</key>
+	<string>Unavailable</string>
 	<key>Unavailable via API</key>
 	<string>Unavailable via API</string>
 	<key>Under pace</key>
@@ -302,10 +444,14 @@
 	<string>Unexpected Claude API report</string>
 	<key>Unexpected response from Antigravity CLI</key>
 	<string>Unexpected response from Antigravity CLI</string>
+	<key>Unknown</key>
+	<string>Unknown</string>
 	<key>Usage</key>
 	<string>Usage</string>
 	<key>Usage Details</key>
 	<string>Usage Details</string>
+	<key>User-configured capacity</key>
+	<string>User-configured capacity</string>
 	<key>Valid key</key>
 	<string>Valid key</string>
 	<key>Valid key, but Z.ai only exposes usage for GLM Coding Plans</key>

@@ -4,6 +4,7 @@ import SwiftUI
 struct MenuContent: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
+    var sessionStore: SessionContextStore? = nil
     @Environment(\.openWindow) private var openWindow
     @State private var menuScreenVisibleHeight: CGFloat?
     @State private var providerContentHeight: CGFloat?
@@ -31,6 +32,9 @@ struct MenuContent: View {
         VStack(alignment: .leading, spacing: 12) {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 12) {
+                    if settings.sessionContext.isEnabled, let sessionStore {
+                        SessionContextSection(store: sessionStore, settings: settings)
+                    }
                     ProviderUsageSections(store: store, settings: settings)
                 }
                 .background {
