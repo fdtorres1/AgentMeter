@@ -63,16 +63,18 @@ struct DeepSeekProvider: UsageProvider {
     nonisolated static func usage(from response: BalanceResponse, now: Date) -> ProviderUsage {
         let entry = response.balanceInfos?.first(where: { $0.currency == "USD" })
             ?? response.balanceInfos?.first
-        let remaining = Double(entry?.totalBalance ?? "") ?? 0
+        let amount = entry?.totalBalance.flatMap(Double.init).flatMap { $0.isFinite ? $0 : nil }
         let currency = entry?.currency ?? "USD"
         return ProviderUsage(
             planName: nil,
             windows: [],
             asOf: now,
             balance: BalanceInfo(
-                remaining: remaining,
+                remaining: amount ?? 0,
                 used: nil,
-                currencySymbol: currencySymbol(for: currency)
+                currencySymbol: currencySymbol(for: currency),
+                unit: amount != nil ? entry?.currency : nil,
+                scope: response.isAvailable == true ? "account" : nil
             )
         )
     }

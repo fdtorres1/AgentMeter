@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "synthetic",
+  "generatedAt": "2026-12-27T18:30:00Z",
+  "providers": [
+    {
+      "id": "codex",
+      "displayName": "Primary",
+      "state": "ready",
+      "asOf": "2026-12-27T18:29:00Z",
+      "windows": [
+        {
+          "pool": "shared",
+          "label": "5h",
+          "windowDurationSeconds": 18000,
+          "usedPercent": 38,
+          "resetsAt": "2026-12-27T20:30:00Z"
+        },
+        {
+          "pool": "shared",
+          "label": "weekly",
+          "windowDurationSeconds": 604800,
+          "usedPercent": 63,
+          "resetsAt": "2026-12-29T18:50:00Z"
+        }
+      ],
+      "codexIdentity": {
+        "groupId": "codex",
+        "observedAt": "2026-12-27T18:29:00Z",
+        "expiresAt": "2026-12-27T18:34:00Z"
+      },
+      "codexCredits": {
+        "remainingCredits": 2,
+        "unlimited": false,
+        "asOf": "2026-12-27T18:29:00Z"
+      }
+    },
+    {
+      "id": "codex:11111111-1111-4111-8111-111111111111",
+      "displayName": "Alias",
+      "state": "ready",
+      "asOf": "2026-12-27T18:29:00Z",
+      "windows": [
+        {
+          "pool": "shared",
+          "label": "5h",
+          "windowDurationSeconds": 18000,
+          "usedPercent": 38,
+          "resetsAt": "2026-12-27T20:30:00Z"
+        },
+        {
+          "pool": "shared",
+          "label": "weekly",
+          "windowDurationSeconds": 604800,
+          "usedPercent": 63,
+          "resetsAt": "2026-12-29T18:50:00Z"
+        }
+      ],
+      "codexIdentity": {
+        "groupId": "codex",
+        "observedAt": "2026-12-27T18:29:00Z",
+        "expiresAt": "2026-12-27T18:34:00Z"
+      },
+      "codexCredits": {
+        "remainingCredits": 2,
+        "unlimited": false,
+        "asOf": "2026-12-27T18:29:00Z"
+      }
+    },
+    {
+      "id": "codex:22222222-2222-4222-8222-222222222222",
+      "displayName": "Spare",
+      "state": "ready",
+      "asOf": "2026-12-27T18:29:00Z",
+      "windows": [
+        {
+          "pool": "shared",
+          "label": "5h",
+          "windowDurationSeconds": 18000,
+          "usedPercent": 5,
+          "resetsAt": "2026-12-27T18:35:00Z"
+        },
+        {
+          "pool": "shared",
+          "label": "weekly",
+          "windowDurationSeconds": 604800,
+          "usedPercent": 92,
+          "resetsAt": "2026-12-28T19:30:00Z"
+        }
+      ],
+      "codexIdentity": {
+        "groupId": "codex:22222222-2222-4222-8222-222222222222",
+        "observedAt": "2026-12-27T18:29:00Z",
+        "expiresAt": "2026-12-27T18:34:00Z"
+      }
+    },
+    {
+      "id": "antigravity",
+      "displayName": "Antigravity",
+      "state": "ready",
+      "asOf": "2026-12-27T18:29:00Z",
+      "windows": [
+        {
+          "pool": "gemini",
+          "label": "5h",
+          "windowDurationSeconds": 18000,
+          "usedPercent": 40,
+          "resetsAt": "2026-12-27T18:42:00Z"
+        },
+        {
+          "pool": "gemini",
+          "label": "weekly",
+          "windowDurationSeconds": 604800,
+          "usedPercent": 65,
+          "resetsAt": "2026-12-30T03:10:00Z"
+        },
+        {
+          "pool": "thirdParty",
+          "label": "5h",
+          "windowDurationSeconds": 18000,
+          "usedPercent": 100,
+          "resetsAt": "2026-12-27T18:42:00Z"
+        },
+        {
+          "pool": "thirdParty",
+          "label": "weekly",
+          "windowDurationSeconds": 604800,
+          "usedPercent": 100,
+          "resetsAt": "2026-12-30T03:10:00Z"
+        }
+      ],
+      "antigravityCredits": {
+        "remainingCredits": 0,
+        "asOf": "2026-12-27T18:29:00Z"
+      }
+    },
+    {
+      "id": "claude",
+      "displayName": "Claude",
+      "state": "stale",
+      "asOf": "2026-12-27T18:08:00Z",
+      "windows": [
+        {
+          "pool": "shared",
+          "label": "5h",
+          "windowDurationSeconds": 18000,
+          "usedPercent": 17,
+          "resetsAt": "2026-12-27T19:00:00Z"
+        },
+        {
+          "pool": "shared",
+          "label": "weekly",
+          "windowDurationSeconds": 604800,
+          "usedPercent": 49,
+          "resetsAt": "2026-12-29T03:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "openrouter",
+      "displayName": "OpenRouter",
+      "state": "ready",
+      "asOf": "2026-12-27T18:29:00Z",
+      "windows": [],
+      "balance": {
+        "amount": 12,
+        "currency": "$",
+        "kind": "remaining",
+        "scope": "account",
+        "unit": "USD"
+      }
+    }
+  ]
+}

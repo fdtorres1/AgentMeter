@@ -1,4 +1,5 @@
 import Foundation
+import AgentMeterStatusKit
 
 /// Shared cache-free HTTP session. Responses are tiny JSON blobs fetched once
 /// a minute; URLCache would only hold memory for data we never reuse.
@@ -178,17 +179,24 @@ struct BalanceInfo: Equatable {
     /// e.g. "$", "¥", or "VCU " — prefixed to amounts as-is.
     let currencySymbol: String
     let kind: BalanceKind
+    /// Supplied by the provider adapter only when supported by its response.
+    let unit: String?
+    let scope: String?
 
     init(
         remaining: Double,
         used: Double?,
         currencySymbol: String,
-        kind: BalanceKind = .remaining
+        kind: BalanceKind = .remaining,
+        unit: String? = nil,
+        scope: String? = nil
     ) {
         self.remaining = remaining
         self.used = used
         self.currencySymbol = currencySymbol
         self.kind = kind
+        self.unit = unit
+        self.scope = scope
     }
 
     var display: String {
@@ -245,6 +253,7 @@ struct ProviderUsage: Equatable {
     var apiUsage: APIUsageSummary?
     var antigravityCredits: AntigravityCredits?
     var codexAccountIdentity: CodexAccountIdentity?
+    var codexCredits: CodexCreditsStatus?
 
     init(planName: String?, windows: [UsageWindow], asOf: Date?, balance: BalanceInfo? = nil, apiUsage: APIUsageSummary? = nil) {
         self.planName = planName

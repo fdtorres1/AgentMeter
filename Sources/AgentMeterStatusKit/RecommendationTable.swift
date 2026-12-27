@@ -28,10 +28,11 @@ enum RecommendationTable {
                     let amount = resource.amount.map { NSDecimalNumber(decimal: $0).stringValue } ?? "unavailable"
                     return "\(resource.kind) \(amount) \(resource.unit) (\(resource.scope))"
                 }
-                return [profile(pool), pool.pool, resources.joined(separator: ", ")]
+                return [profile(pool), pool.pool, resources.joined(separator: ", "),
+                        pool.validUntil.map(dates.string(from:)) ?? "-"]
             }
             sections.append("\nMetered observations (authorization required)")
-            sections.append(table(["PROFILE", "POOL", "RESOURCES"], rows))
+            sections.append(table(["PROFILE", "POOL", "RESOURCES", "VALID UNTIL (UTC)"], rows))
         }
 
         if !report.excluded.isEmpty {
@@ -46,7 +47,8 @@ enum RecommendationTable {
 
     private static func profile(_ pool: RecommendationPool) -> String {
         let aliases = pool.providerIds.count - 1
-        return aliases > 0 ? "\(pool.providerId) (+\(aliases))" : pool.providerId
+        let label = aliases > 0 ? "\(pool.providerId) (+\(aliases))" : pool.providerId
+        return pool.reasonCodes.contains("excludes_opus") ? label + " (excludes Opus)" : label
     }
 
     private static func table(_ headings: [String], _ rows: [[String]]) -> String {

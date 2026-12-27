@@ -126,6 +126,7 @@ struct VeniceProvider: UsageProvider {
     struct RateLimitsResponse: Decodable {
         struct Payload: Decodable {
             let balances: [String: Double]?
+            let accessPermitted: Bool?
             let nextEpochBegins: String?
         }
         let data: Payload
@@ -144,7 +145,10 @@ struct VeniceProvider: UsageProvider {
             balance: BalanceInfo(
                 remaining: amount,
                 used: nil,
-                currencySymbol: currencySymbol(for: currency)
+                currencySymbol: currencySymbol(for: currency),
+                unit: currency,
+                scope: response.canConsume == true && response.balances.usd != nil
+                    && response.consumptionCurrency?.uppercased() == "USD" ? "account" : nil
             )
         )
     }
@@ -161,7 +165,9 @@ struct VeniceProvider: UsageProvider {
             balance: BalanceInfo(
                 remaining: amount,
                 used: nil,
-                currencySymbol: currencySymbol(for: currency)
+                currencySymbol: currencySymbol(for: currency),
+                unit: currency,
+                scope: response.data.accessPermitted == true && response.data.balances?["USD"] != nil ? "account" : nil
             )
         )
     }

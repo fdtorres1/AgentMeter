@@ -4,6 +4,23 @@ import XCTest
 final class RecommendationCommandTests: XCTestCase {
     private let now = ISO8601DateFormatter().date(from: "2026-12-27T18:30:00Z")!
 
+    func testRealEngineReadsSharedFixtureAtInvocationAndAfterExpiry() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "schema-v1-recommendations", withExtension: "json"))
+        let snapshot = try StatusJSON.decode(Data(contentsOf: url))
+        for instant in [snapshot.generatedAt, snapshot.generatedAt.addingTimeInterval(300)] {
+            let result = RecommendationCommand.run(snapshotURL: url, json: true, now: instant)
+            XCTAssertEqual(result.exitCode, 0)
+            XCTAssertNil(result.stderr)
+            let output = try XCTUnwrap(result.stdout)
+            let report = try StatusJSON.makeDecoder().decode(RecommendationReport.self, from: Data(output.utf8))
+            XCTAssertEqual(report, RecommendationEngine.evaluate(snapshot, at: instant))
+            XCTAssertEqual(report.decision, instant == snapshot.generatedAt ? "recommend" : "defer")
+        }
+        let table = RecommendationCommand.run(snapshotURL: url, json: false, now: snapshot.generatedAt)
+        XCTAssertTrue(try XCTUnwrap(table.stdout).contains("codex (+1)"))
+        XCTAssertTrue(try XCTUnwrap(table.stdout).contains("weekly 8% left"))
+    }
+
     func testJSONPassesSnapshotAndTimeToEvaluatorAndEncodesOnlyReport() throws {
         let snapshot = StatusSnapshot(
             generatedAt: now.addingTimeInterval(-15),

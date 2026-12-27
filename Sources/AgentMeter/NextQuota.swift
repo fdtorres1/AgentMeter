@@ -1,4 +1,5 @@
 import Foundation
+import AgentMeterStatusKit
 
 /// Ranks reset deadlines without comparing or combining allowances across pools.
 enum NextQuota {
@@ -80,41 +81,17 @@ enum NextQuota {
     }
 
     static func rank(_ sources: [Source], at now: Date) -> Ranking {
-        var byEmail: [String: [Source]] = [:]
-        var choices: [Choice] = []
-        for source in sources {
-            if source.isCodex {
-                guard let identity = CodexAccountIdentity.current(in: source.state, at: now) else { continue }
-                byEmail[identity.comparisonEmail, default: []].append(source)
-            } else {
-                choices += source.readings(at: now).map { Choice(sourceName: source.name, reading: $0) }
-            }
+        let inputs = sources.compactMap { source -> StatusSnapshotWriter.ProviderInput? in
+            guard case .ready = source.state,
+                  source.isCodex || source.id == "claude" || source.id == "antigravity" else { return nil }
+            return .init(id: source.id, displayName: source.name, state: source.state)
         }
-
-        for profiles in byEmail.values {
-            // Select the newest whole observation before testing eligibility. An
-            // older usable reading must not override a newer exhausted or incomplete one.
-            let dated = profiles.compactMap { source -> (source: Source, date: Date)? in
-                guard let date = source.state.usage?.asOf,
-                      (0..<ResetGuidance.freshness).contains(now.timeIntervalSince(date)) else { return nil }
-                return (source, date)
-            }
-            guard let newest = dated.map(\.date).max() else { continue }
-            let newestProfiles = dated.filter { $0.date == newest }.map(\.source).sorted { $0.id < $1.id }
-            guard let source = newestProfiles.first, let reading = source.readings(at: now).first else { continue }
-            // A timestamp tie gives us no basis for resolving conflicting limits.
-            guard newestProfiles.dropFirst().allSatisfy({ $0.readings(at: now).first?.limits == reading.limits })
-            else { continue }
-            choices.append(Choice(sourceName: source.name, reading: reading))
+        let ranked = QuotaRules.ranked(StatusSnapshotWriter.mapProviders(inputs, at: now), at: now)
+        let choices = ranked.compactMap { item -> Choice? in
+            guard item.reason == nil, let reading = ResetGuidance(item) else { return nil }
+            return Choice(sourceName: item.provider.displayName, reading: reading)
         }
-
-        choices.sort { first, second in
-            if first.reading.nextReset != second.reading.nextReset {
-                return first.reading.nextReset < second.reading.nextReset
-            }
-            return first.id < second.id
-        }
-        return Ranking(choices: choices, groupedCodexProfiles: byEmail.values.contains { $0.count > 1 })
+        return Ranking(choices: choices, groupedCodexProfiles: ranked.contains(where: \.grouped))
     }
 
     /// Only presentation changes on these dates. No readings are requested.
