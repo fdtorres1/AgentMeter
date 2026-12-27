@@ -251,6 +251,75 @@ final class RefreshStatusTests: XCTestCase {
     }
 
     @MainActor
+    func testPausingOneOfTwoProvidersWritesWithoutSendingReceipt() async throws {
+        let a = ControlledProvider(id: "a")
+        let b = ControlledProvider(id: "b")
+        let settings = settings(access: true)
+        var writes = 0
+        let store = UsageStore(settings: settings, providers: [a, b]) { _, _ in
+            writes += 1
+            return true
+        }
+        // Both requests are reserved, but no asynchronous work can finish
+        // during this synchronous part of the main actor turn.
+        let early = RefreshReceipt().requestAndWait(timeout: 0.05) { url in
+            XCTAssertTrue(AgentMeterURLRouter.handle(URL(string: url)!, settings: settings))
+            store.setProviderMode(.off, for: a.id)
+        }
+        XCTAssertFalse(early)
+        XCTAssertEqual(writes, 1)
+        try await waitUntil { b.calls == [true] }
+        XCTAssertTrue(a.calls.isEmpty)
+        b.succeed(0, measured: Date())
+        try await waitUntil { !store.isRefreshing(b.id) }
+        XCTAssertEqual(writes, 2)
+    }
+
+    @MainActor
+    func testPauseAndResumeDuringCLIRefreshCannotAcknowledgeAnIntermediateWrite() async throws {
+        let a = ControlledProvider(id: "pause")
+        let b = ControlledProvider(id: "slow")
+        let settings = settings(access: true)
+        let now = Date()
+        var writes: [[String]] = []
+        let store = UsageStore(settings: settings, providers: [a, b], clock: { now }) { store, _ in
+            writes.append(store.visibleProviders.map(\.id))
+            return true
+        }
+        try await waitUntil { a.calls == [false] && b.calls == [false] }
+        let waiter = Task.detached {
+            RefreshReceipt().requestAndWait(timeout: 5) { url in
+                DispatchQueue.main.async {
+                    XCTAssertTrue(AgentMeterURLRouter.handle(URL(string: url)!, settings: settings))
+                }
+            }
+        }
+        try await waitUntil { a.calls == [false, true] && b.calls == [false, true] }
+        store.setProviderMode(.off, for: a.id)
+        XCTAssertEqual(writes, [[b.id]])
+        XCTAssertEqual(store.refreshStatus, .checking)
+        store.setProviderMode(.on, for: a.id)
+        a.succeed(1, measured: .distantPast)
+        b.fail(0)
+        b.succeed(1, measured: now)
+        try await waitUntil { !store.isRefreshing(b.id) }
+        XCTAssertEqual(a.calls, [false, true], "The older pre-pause request is still running")
+        XCTAssertEqual(store.state(for: a.id), .loading)
+        XCTAssertNil(store.lastSuccessfulChecks[a.id])
+        XCTAssertEqual(store.refreshStatus, .checking)
+        a.succeed(0, measured: .distantPast)
+        try await waitUntil { a.calls == [false, true, true] }
+        XCTAssertEqual(writes.count, 1)
+        XCTAssertNil(store.state(for: a.id).usage)
+        a.succeed(2, measured: now)
+        let acknowledged = await waiter.value
+        XCTAssertTrue(acknowledged)
+        XCTAssertEqual(writes, [[b.id], [a.id, b.id]])
+        XCTAssertEqual(store.refreshStatus, .checked(now))
+        XCTAssertEqual(store.state(for: a.id).usage?.asOf, now)
+    }
+
+    @MainActor
     private func settings(access: Bool) -> SettingsStore {
         let suite = "RefreshStatusTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

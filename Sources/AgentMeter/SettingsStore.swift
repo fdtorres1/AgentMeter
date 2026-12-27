@@ -31,6 +31,18 @@ enum MenuBarStyle: String {
 /// User preferences: per-provider visibility and refresh cadence.
 @MainActor
 final class SettingsStore: ObservableObject {
+    struct ProviderReviewRequest: Equatable {
+        let providerID: String
+        private let requestID = UUID()
+    }
+
+    /// In-memory navigation only. Opening Settings does not change preferences.
+    @Published var providerReviewRequest: ProviderReviewRequest?
+
+    func automaticallyAssessCredentials(for id: String) -> Bool {
+        providerReviewRequest == nil && mode(for: id) != .off
+    }
+
     @Published var claudeCLIUpdatesEnabled: Bool {
         didSet { defaults.set(claudeCLIUpdatesEnabled, forKey: Keys.claudeCLIUpdatesEnabled) }
     }
@@ -131,6 +143,7 @@ final class SettingsStore: ObservableObject {
 
     private let defaults: UserDefaults
     private var modeCache: [String: ProviderMode] = [:]
+    private var providerPauseGenerations: [String: Int] = [:]
     private var menuBarCache: [String: Bool] = [:]
 
     static let refreshOptions: [(label: String, seconds: TimeInterval)] = [
@@ -263,10 +276,19 @@ final class SettingsStore: ObservableObject {
     }
 
     func setMode(_ mode: ProviderMode, for providerID: String) {
-        if mode == .off { resetAlerts.clearPendingRecovery(for: providerID) }
+        if mode == .off {
+            if self.mode(for: providerID) != .off {
+                providerPauseGenerations[providerID, default: 0] += 1
+            }
+            resetAlerts.clearPendingRecovery(for: providerID)
+        }
         modeCache[providerID] = mode
         defaults.set(mode.rawValue, forKey: Keys.mode(providerID))
         objectWillChange.send()
+    }
+
+    func pauseGeneration(for providerID: String) -> Int {
+        providerPauseGenerations[providerID, default: 0]
     }
 
     func showsInMenuBar(_ providerID: String) -> Bool {
