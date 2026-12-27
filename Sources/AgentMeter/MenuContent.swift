@@ -102,11 +102,7 @@ struct MenuContent: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                if let refreshed = store.lastRefreshed {
-                    Text(L("Updated \(refreshed.formatted(date: .omitted, time: .shortened))"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                RefreshStatusView(status: store.refreshStatus)
                 Spacer()
                 Button {
                     store.refresh(forceRefresh: true)
@@ -118,6 +114,7 @@ struct MenuContent: View {
                 .font(.caption)
                 .help(L("Refresh"))
                 .accessibilityLabel(L("Refresh"))
+                .fixedSize()
             }
             HStack {
                 Button {

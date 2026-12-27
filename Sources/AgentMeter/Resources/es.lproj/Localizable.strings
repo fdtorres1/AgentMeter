@@ -160,6 +160,8 @@
 	<string>Avisar cuando el uso alcance</string>
 	<key>Alerts</key>
 	<string>Alertas</string>
+	<key>All checks failed · %@</key>
+	<string>Fallaron todas las consultas · %@</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Permite las notificaciones de AgentMeter en Ajustes del Sistema → Notificaciones.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
@@ -230,6 +232,8 @@
 	<string>Consultado</string>
 	<key>Checking key…</key>
 	<string>Verificando clave…</string>
+	<key>Checking usage…</key>
+	<string>Consultando el uso…</string>
 	<key>Checkpoint detected</key>
 	<string>Punto de control detectado</string>
 	<key>Choose Folder</key>
@@ -518,6 +522,8 @@
 	<string>Total de la última solicitud</string>
 	<key>Last request total unavailable</key>
 	<string>Total de la última solicitud no disponible</string>
+	<key>Last successful check %@</key>
+	<string>Última consulta correcta %@</string>
 	<key>Launch at Login</key>
 	<string>Abrir al iniciar sesión</string>
 	<key>Likely cold</key>
@@ -586,6 +592,8 @@
 	<string>No se encontraron fuentes nuevas o se alcanzó el límite.</string>
 	<key>No providers enabled. Open Settings to turn some on.</key>
 	<string>No hay proveedores habilitados. Abre Ajustes para activar algunos.</string>
+	<key>No providers to check</key>
+	<string>Sin proveedores que consultar</string>
 	<key>No rate-limit data in recent sessions</key>
 	<string>No hay datos de límites en sesiones recientes</string>
 	<key>No request</key>
@@ -694,6 +702,8 @@
 	<string>Perfiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Los perfiles de cada grupo tienen el mismo correo de inicio de sesión y podrían compartir un límite de uso. Para ocultar un perfil, selecciona Desactivado en su modo.</string>
+	<key>Provider checked %@</key>
+	<string>Proveedor consultado %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>La investigación de endpoints se basa en CodexBar de Peter Steinberger.</string>
 	<key>Providers</key>
@@ -710,6 +720,8 @@
 	<string>Actualizar automáticamente con Claude Code</string>
 	<key>Refresh interval</key>
 	<string>Intervalo de actualización</string>
+	<key>Refresh status</key>
+	<string>Estado de la actualización</string>
 	<key>Reinstall Command-Line Tool…</key>
 	<string>Reinstalar herramienta de línea de comandos…</string>
 	<key>Relative</key>
@@ -810,6 +822,8 @@
 	<string>Muestra el contexto cuando la supervisión está activa. En el modo Solo icono, VoiceOver lee el contexto y el icono permanece igual.</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
+	<key>Some checks failed · %@</key>
+	<string>Fallaron algunas consultas · %@</string>
 	<key>Source</key>
 	<string>Fuente</string>
 	<key>Source check is stale</key>

@@ -1,6 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "No providers to check": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"No providers to check"}},"es":{"stringUnit":{"state":"translated","value":"Sin proveedores que consultar"}}}},
+    "Checking usage…": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Checking usage…"}},"es":{"stringUnit":{"state":"translated","value":"Consultando el uso…"}}}},
+    "Provider checked %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Provider checked %@"}},"es":{"stringUnit":{"state":"translated","value":"Proveedor consultado %@"}}}},
+    "Some checks failed · %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Some checks failed · %@"}},"es":{"stringUnit":{"state":"translated","value":"Fallaron algunas consultas · %@"}}}},
+    "All checks failed · %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"All checks failed · %@"}},"es":{"stringUnit":{"state":"translated","value":"Fallaron todas las consultas · %@"}}}},
+    "Refresh status": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Refresh status"}},"es":{"stringUnit":{"state":"translated","value":"Estado de la actualización"}}}},
+    "Last successful check %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Last successful check %@"}},"es":{"stringUnit":{"state":"translated","value":"Última consulta correcta %@"}}}},
     "resets in %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"resets in %@"}},"es":{"stringUnit":{"state":"translated","value":"se reinicia en %@"}}}},
     "<1m": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"<1m"}},"es":{"stringUnit":{"state":"translated","value":"<1 min"}}}},
     "What to use next": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"What to use next"}},"es":{"stringUnit":{"state":"translated","value":"Qué usar ahora"}}}},

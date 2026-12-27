@@ -86,19 +86,12 @@ enum AgentMeterCLI {
             return 3
         }
 
-        let previousGeneratedAt = currentSnapshotGeneratedAt()
-        openURL("agentmeter://refresh")
-
-        guard waitSeconds > 0 else { return 0 }
-
-        let deadline = Date().addingTimeInterval(TimeInterval(waitSeconds))
-        while Date() < deadline {
-            if let generatedAt = currentSnapshotGeneratedAt(),
-               generatedAt != previousGeneratedAt {
-                return 0
-            }
-            Thread.sleep(forTimeInterval: 0.25)
+        guard waitSeconds > 0 else {
+            openURL("agentmeter://refresh")
+            return 0
         }
+        if RefreshReceipt().requestAndWait(timeout: TimeInterval(waitSeconds), send: openURL),
+           currentSnapshotGeneratedAt() != nil { return 0 }
 
         fputs("error: timed out waiting for snapshot update\n", stderr)
         return 4
