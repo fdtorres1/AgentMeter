@@ -252,8 +252,12 @@ final class UsageStore: ObservableObject {
 
     /// Colored menu bar segments with per-provider severity.
     var menuBarEntries: [(text: String, severity: MenuBarSeverity)] {
+        let entries = menuBarProviderEntries
+        return entries.isEmpty && titleProviders.isEmpty ? [(L("AgentMeter"), .normal)] : entries
+    }
+
+    var menuBarProviderEntries: [(text: String, severity: MenuBarSeverity)] {
         let providers = titleProviders
-        guard !providers.isEmpty else { return [("AgentMeter", .normal)] }
 
         switch settings.menuBarStyle {
         case .full:

@@ -92,14 +92,30 @@ by this allowlist. Model effort and planning/execution changes are tracked.
 ## Menu and Usage Details
 
 The menu shows a session switcher and the measured context and age of the
-last completed request. A valid **User-configured capacity** in Advanced
-enables a meter that follows the Display setting for used or remaining.
+last completed request. In **Settings → Session Context → Advanced**, use
+**Set capacity…** next to an enrolled profile to configure its capacity in
+tokens. A capacity enables a meter that follows the Display setting for used or remaining.
 Used shows the measured token count and remaining shows capacity minus that
 count, floored at zero. The bar stops at full and a text notice gives the
-number of tokens over capacity. The capacity is shared across monitored
-sessions and no model limit is inferred. Enter zero to show the measured count
-alone. Missing counts or request times are identified when unavailable.
+number of tokens over capacity. **Clear capacity** restores the measured
+count by itself for that profile. AgentMeter uses only user-configured
+capacities for this source. An existing shared capacity transfers to each
+already enrolled profile on upgrade. If no profiles were enrolled when you
+set the shared capacity, it transfers to the first profile you approve for
+monitoring. Switching profiles switches the capacity as well. Missing counts or
+request times are identified when unavailable.
 An old source check is flagged separately from the age of the last request.
+
+**Pin session context in the menu bar** is off by default. Select it in
+**Settings → Session Context** to add the selected session to the closed menu
+bar in Full or Compact mode, on its own or alongside provider quotas. The
+pin shows a compact measured count (for example, `Ctx 84K`), or an explicitly
+labeled used or remaining percentage with a configured capacity. It flags
+overage, pauses, stale checks and unavailable readings. The freshness check
+uses the configured cache lifetime and updates while the menu is closed.
+Icon only mode includes context in the VoiceOver description and keeps the
+quota icon. Pinning does not start monitoring or give AgentMeter access to
+transcripts.
 
 **Details** opens Usage Details for the selected session, with exact token
 counts, measured reuse, technical model and phase, timestamps, capacity
