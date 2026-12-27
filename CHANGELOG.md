@@ -3,10 +3,34 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
-## [1.16.0] — 2026-12-27
+## [Unreleased]
 
-This is the first public release since 1.14.1. It includes the opt-in
-Session Context monitor described under 1.15.0.
+### Added
+
+- In Settings → Session Context, pin the selected session’s token count or
+  percentage to the menu bar. Each monitored profile has its own capacity.
+- Codex sessions are available alongside Antigravity sessions. Choose a
+  profile explicitly to see the most recent request, measured input reuse
+  and the context window reported by Codex when available.
+- **What to use next** ranks fresh, usable quotas by reset time and shows
+  overlapping limits. The menu shows up to two choices. Usage Details lists
+  all eligible choices. **Show next reset** in Display settings can replace
+  quota numbers in the menu bar.
+- Provider problems offer **Review**, **Retry** and **Pause**. Resume a
+  paused provider in Settings → Providers.
+- Antigravity shows AI Premium credits when its CLI reports them. The
+  optional credit count has its own timestamp in schema v1. The app
+  publishes quotas before it checks credits.
+
+### Fixed
+
+- The footer shows progress and distinguishes completed checks, partial
+  failures and failed checks. A cached measurement keeps its own timestamp.
+  The bundled CLI waits for the requested snapshot, even when checks overlap.
+
+## [1.16.0] — 2026-12-27 (unpublished candidate)
+
+Includes the opt-in Session Context monitor described under 1.15.0.
 
 ### Changed
 

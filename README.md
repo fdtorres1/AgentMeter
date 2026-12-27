@@ -7,6 +7,10 @@ Z.ai, and Venice — with a dropdown showing detailed meters, reset countdowns,
 and balances. Your coding agents can read the same numbers through a small
 read-only CLI.
 
+This guide describes the current source. See the
+[latest public release](https://github.com/fdtorres1/AgentMeter/releases/latest)
+for features available in the signed download.
+
 The menu bar shows the most constrained window per enabled provider, e.g.:
 
 ```
@@ -29,7 +33,7 @@ For the story behind AgentMeter, read my Field Note: [Building AgentMeter](https
 | **Claude** (`Cl`) | [Claude Code’s saved usage](#claude-code-usage) | Shows the five-hour, weekly and weekly Opus limits when available. Automatic requests to the CLI are optional. |
 | **Claude API** (`ClA`) | Anthropic organization Usage & Cost API | Paste an organization reporting key; shows current UTC calendar-month spending and input/output/cache tokens. Prepaid credits are unavailable via the public API; a link opens Console billing. |
 | **Gemini** (`Ge`) | Cloud Code quota API | Uses the Gemini CLI OAuth token (`~/.gemini/oauth_creds.json`); Pro/Flash/Flash-Lite daily quotas. |
-| **Antigravity** (`Ag`) | Antigravity CLI (`agy`) | Runs `agy -p /usage --output-format json` in an isolated subprocess; Gemini and Claude & GPT 5h/weekly quotas. |
+| **Antigravity** (`Ag`) | Antigravity CLI (`agy`) | Reads Gemini and Claude & GPT five-hour and weekly quotas with `/usage`. A separate `/credits` check reads AI Premium credits when supported. |
 | **OpenRouter** (`OR`) | `openrouter.ai/api/v1/credits` + `/api/v1/key` | Connect via OAuth (provisions a dedicated, revocable key) or paste a key; shows account credits when permitted, otherwise the key's limit/remaining balance or current-month spend. |
 | **DeepSeek** (`DS`) | `api.deepseek.com/user/balance` | Paste an API key; shows prepaid balance. |
 | **Kimi** (`Ki`) | `api.moonshot.ai/v1/users/me/balance` | Paste an API key; shows available balance. |
@@ -93,6 +97,19 @@ independently. Refresh runs every 30s/1m/5m (configurable); Codex also
 refreshes instantly after CLI activity via a file watcher, and the app
 refreshes on wake.
 
+The footer shows **Checking usage…** until the current checks finish. If
+some providers fail, you can see which ones need attention. **Review** opens
+that provider’s settings, **Retry** checks it again subject to its cooldown,
+and **Pause** turns it off after confirmation. Use **Resume** in
+**Settings → Providers** to turn it back on. Retrying Claude Code reads the
+saved usage record. Run `/usage` in Claude Code to update it manually.
+
+Antigravity checks credits in the background after publishing quotas. A zero
+balance means the CLI reported zero. **Unavailable** means AgentMeter has
+no credit reading to show. Credits are separate from time-based quotas and
+cash balances. See the [snapshot fields](docs/AGENT_INTERFACE.md#schema-v1)
+for the independent observation time.
+
 ## Highlights
 
 - **Reads well before it runs out** — count usage up ("80% used") or down
@@ -107,10 +124,11 @@ refreshes on wake.
   least-privileged key that works.
 - **Fits your menu bar** — full, compact (most constrained provider only), or
   icon-only styles, with color states at the same thresholds as the meters.
-- **Session Context** — choose an Antigravity or T3 profile to see the last
-  request’s token count and age. Set a capacity to show a used or remaining
-  meter. Open Usage Details for cache information. See the
-  [setup guide](docs/SESSION_CONTEXT.md).
+- **Session Context** — choose a Codex or Antigravity profile, including
+  T3-managed Antigravity, to see the last request’s size and age. Select
+  **Pin session context in the menu bar** in **Settings → Session Context**
+  to show the token count. With a reported or configured capacity the pin
+  shows a used or remaining percentage. See the [setup guide](docs/SESSION_CONTEXT.md).
 - **Accessible** — full VoiceOver support: the menu bar item speaks a
   per-provider summary, meters announce values and severity, and warning
   states show symbols, not just color.
@@ -126,6 +144,18 @@ refreshes on wake.
 - **Bilingual** — English and Spanish, following your macOS language.
 
 ### Before a quota reset
+
+**What to use next** shows up to two usable choices in the menu, ordered
+by the earliest reset. Open **Usage Details** to see all eligible choices.
+Readings must be less than five minutes old and have a known, future reset.
+Codex choices require a recent verified sign-in. Profiles with the same
+sign-in are grouped using the newest reading. AgentMeter never switches
+accounts or starts work for you.
+
+To see the next reset while the menu is closed, turn on
+**Settings → Display → Show next reset**. In Full or Compact mode it
+replaces quota numbers when a provider you show in the menu bar qualifies.
+You can use it alongside the session context pin. Both options start off.
 
 The menu and Usage Details show which limit resets first and which has
 the smaller percentage left. For example, a five-hour reset in 20 minutes
@@ -147,9 +177,10 @@ can still supply the meter.
 
 ## Privacy and trust
 
-Session Context is an optional local Antigravity/T3 monitor in Settings.
-Choose profiles explicitly to see measured context/cache reuse and separately
-labeled cache-warmth estimates. Capacity stays unknown unless configured.
+Session Context is an optional local monitor in Settings. Choose profiles
+explicitly to see measured context and cache reuse. Codex may report a
+context window for the selected request. Manual capacity is per profile
+and takes precedence. Only Antigravity sessions have cache-warmth estimates.
 It starts disabled and never exports session data through snapshots or the CLI.
 Transcript records can contain conversation text even though only allowlisted
 usage metadata is retained. See [setup and limitations](docs/SESSION_CONTEXT.md).

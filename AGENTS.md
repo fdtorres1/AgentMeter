@@ -3,8 +3,8 @@
 macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
-Public repo: https://github.com/fdtorres1/AgentMeter. Current release line:
-1.16.x (see CHANGELOG.md). Run the full suite with `swift test`.
+Public repo: https://github.com/fdtorres1/AgentMeter. Current development
+line is 1.17.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -24,15 +24,25 @@ announcement drafts, environment specifics) and complements this file.
   (`loading`/`ready`/`stale`/`error`), refresh timer, `DispatchSource` file
   watcher on the newest Codex session file, wake/credential-change observers,
   menu bar title/entries + spoken `menuBarAccessibilityDescription`, and the
-  post-refresh `StatusSnapshotWriter` call.
-- `SessionContextStore` is an independent, default-off Antigravity/T3 local
+  post-refresh `StatusSnapshotWriter` call. Only the current per-provider
+  check can publish results. `refresh --wait` receives a `RefreshReceipt`
+  signal after a successful primary write. Visibility changes and extra
+  credits writes cannot complete unrelated requests. `ProviderProblem`
+  classifies recovery actions. Use `setProviderMode` for visibility updates.
+  Injected provider arrays must remain isolated from default discovery.
+- `NextQuota` ranks fresh usable reset windows from `ResetGuidance` and
+  groups Codex profiles using recent verified identity. Both title options
+  are opt-in. Use the image label clock in `App.swift` for closed menu updates.
+- `SessionContextStore` is an independent, default-off Antigravity/T3 and Codex local
   transcript-metadata monitor. `SessionSourceDiscovery`, `SessionTranscriptReader`
   and `SessionSourceMonitor` bound discovery/reads and enforce selected profile
   scope; `AntigravitySessionParser` and `SessionCachePrediction` separate measured
   last-request reuse from estimated warmth. `SessionContextSummary` and
   `SessionContextDetails` share presentation and selection logic.
   `SessionContextSettings` handles bounded detection, explicit source opt-in
-  and manual TTL/capacity. No session data enters quota pace, alerts or snapshots.
+  and manual TTL/capacity. `CodexSessionParser` uses the last request and
+  reported window. Manual capacity overrides apply per profile. No session
+  data enters quota pace, alerts or snapshots.
   See `docs/SESSION_CONTEXT.md` for schema, privacy and live-validation limits.
 - `SettingsStore` (UserDefaults): per-provider visibility (`auto`/`on`/`off`;
   `auto` = show only when `isDetected`), refresh interval (30s/1m/5m),
@@ -167,6 +177,11 @@ announcement drafts, environment specifics) and complements this file.
   - Caching uses a 5-minute success cache, a 60-second failure cooldown, and
     in-flight coalescing; `forceRefresh: true` bypasses cached success and
     clears the cache on failure rather than falling back to stale success.
+  - After primary snapshot publication, a successful native `/usage` result
+    from the same executable revision permits an isolated `/credits` check.
+    `AntigravityCreditsCache` coalesces work with an independent 5-minute
+    success cache and 60-second failure cooldown. A missing observation
+    stays unavailable. Keep credits separate from quotas and cash balances.
 
 ## Ground rules (project's core promise — do not violate)
 
