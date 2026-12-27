@@ -53,12 +53,18 @@ struct MenuBarLabel: View {
 
     var body: some View {
         Group {
-            if settings.sessionContext.pinsContextInMenuBar {
+            if settings.sessionContext.pinsContextInMenuBar || (settings.showNextReset && settings.menuBarStyle != .icon) {
                 MenuBarClockLabel { now in
-                    let pin = sessionPin(now: now)
-                    label(pin: pin)
-                        .onChange(of: pin.status) { _, _ in
-                            AccessibilityNotification.Announcement(pin.accessibilityDescription).post()
+                    let pin = settings.sessionContext.pinsContextInMenuBar ? sessionPin(now: now) : nil
+                    let reset = nextReset(at: now)
+                    label(pin: pin, reset: reset, now: now)
+                        .onChange(of: pin?.status) { _, _ in
+                            if let pin { AccessibilityNotification.Announcement(pin.accessibilityDescription).post() }
+                        }
+                        .onChange(of: reset?.id) { _, _ in
+                            if let reset {
+                                AccessibilityNotification.Announcement(reset.pinAccessibilityDescription(at: now)).post()
+                            }
                         }
                 }
             } else {
@@ -84,18 +90,28 @@ struct MenuBarLabel: View {
         )
     }
 
-    private func label(pin: SessionContextMenuBarPin?) -> some View {
-        let rendered = image(pin: pin)
+    func nextReset(at now: Date) -> NextQuota.Choice? {
+        guard settings.showNextReset, settings.menuBarStyle != .icon else { return nil }
+        return NextQuota.rank(store.nextQuotaSources, at: now).choices.first {
+            settings.showsInMenuBar($0.reading.providerID)
+        }
+    }
+
+    private func label(pin: SessionContextMenuBarPin?, reset: NextQuota.Choice? = nil, now: Date = Date()) -> some View {
+        let rendered = image(pin: pin, reset: reset, now: now)
         return Image(nsImage: rendered).accessibilityLabel(rendered.accessibilityDescription ?? L("AgentMeter"))
     }
 
-    func image(pin: SessionContextMenuBarPin?) -> NSImage {
-        let description = [store.menuBarAccessibilityDescription, pin?.accessibilityDescription]
+    func image(pin: SessionContextMenuBarPin?, reset: NextQuota.Choice? = nil, now: Date = Date()) -> NSImage {
+        let summary = reset?.pinAccessibilityDescription(at: now) ?? store.menuBarAccessibilityDescription
+        let description = [summary, pin?.accessibilityDescription]
             .compactMap { $0 }.joined(separator: ". ")
         if settings.menuBarStyle == .icon {
             return MenuBarTitleRenderer.iconImage(severity: store.worstMenuBarSeverity, accessibilityDescription: description)
         }
-        var entries = store.menuBarProviderEntries
+        var entries: [(text: String, severity: MenuBarSeverity)] = reset.map {
+            [($0.pinTitle(at: now), .normal)]
+        } ?? store.menuBarProviderEntries
         if let pin { entries.append((pin.text, pin.severity)) }
         if entries.isEmpty { entries.append((L("AgentMeter"), .normal)) }
         return MenuBarTitleRenderer.image(entries: entries, accessibilityDescription: description)
