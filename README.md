@@ -107,6 +107,10 @@ refreshes on wake.
   least-privileged key that works.
 - **Fits your menu bar** — full, compact (most constrained provider only), or
   icon-only styles, with color states at the same thresholds as the meters.
+- **Session Context** — choose an Antigravity or T3 profile to see the last
+  request’s token count and age. Set a capacity to show a used or remaining
+  meter. Open Usage Details for cache information. See the
+  [setup guide](docs/SESSION_CONTEXT.md).
 - **Accessible** — full VoiceOver support: the menu bar item speaks a
   per-provider summary, meters announce values and severity, and warning
   states show symbols, not just color.
@@ -218,8 +222,10 @@ mkdir -p ~/.codex-work && CODEX_HOME=~/.codex-work codex login
 ```
 
 Each account becomes its own provider (`Codex — work`, menu bar `CxW`) with
-independent visibility and alerts. AgentMeter never performs the login or
-reads the resulting tokens; it only asks your Codex CLI for the numbers.
+independent visibility and alerts. If visible profiles recently reported
+the same email, **Settings → Providers → Codex accounts** lets you review
+the matches and hide a profile. AgentMeter leaves your sign-ins alone and
+asks the Codex CLI for usage without reading the login tokens.
 You can also record each subscription's renewal date and billing platform and
 get a reminder a few days before. Full guide:
 [docs/CODEX_ACCOUNTS.md](docs/CODEX_ACCOUNTS.md).

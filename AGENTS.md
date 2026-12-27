@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current release line:
-1.15.x (see CHANGELOG.md). Run the full suite with `swift test`.
+1.16.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -18,7 +18,7 @@ announcement drafts, environment specifics) and complements this file.
   `credentialHelpText`, `apiKeyPlaceholder`, `dashboardURL`). Built by
   `UsageStore.defaultProviders(extraAccounts:)` — the list is DYNAMIC: extra
   Codex accounts (`CodexProvider(accountConfig:)`, id `codex:<uuid>`) are
-  inserted after the primary `codex`, and `UsageStore.rebuildProviders()` runs
+  inserted after the primary `codex`, and `UsageStore.rebuildProviders(extraAccounts:)` runs
   when `SettingsStore.codexExtraAccounts` changes.
 - `UsageStore` (@MainActor ObservableObject): per-provider `ProviderState`
   (`loading`/`ready`/`stale`/`error`), refresh timer, `DispatchSource` file
@@ -51,9 +51,12 @@ announcement drafts, environment specifics) and complements this file.
 - Cross-cutting: `CredentialAssessment` (key-type detection + plain-language
   explainers), `UsageMeterSeverity` (shared 60/85% thresholds, symbols,
   spoken qualifiers), `NotificationManager` (`ThresholdTracker`,
-  `RenewalTracker`), `SubscriptionRenewal` (anniversary math; billing dates
+  `RenewalTracker`, `ResetAlertTracker`), `SubscriptionRenewal` (anniversary math; billing dates
   are NEVER merged with usage windows), `ErrorRedaction`, `Diagnostics`,
   `DebugLog` (`AGENTMETER_DEBUG=1` stderr tracing; never credentials).
+- `ResetGuidance` separates pools and requires valid, fresh measurements.
+  Upcoming reset and confirmed recovery alerts are independent opt-ins.
+  A reset date passing alone never establishes recovery.
 - Agent/CLI interface (v1.9.0): opt-in `status.json` snapshot in Application
   Support written by `StatusSnapshotWriter` after each refresh; shared schema
   lives in the `AgentMeterStatusKit` library target; `agentmeter-cli` is a
@@ -79,7 +82,10 @@ announcement drafts, environment specifics) and complements this file.
   all four lines up front is fine; skip lines without our ids. ~1 s round
   trip; process is terminated afterwards — never persistent. Polled at most
   every 5 min per account (`CodexAppServerClient.pollInterval`), cached in
-  `CodexAccountCache`. Extra accounts = `CodexAccountConfig` entries in
+  `CodexAccountCache`. Preserve its observation timestamp on cache hits.
+  A newer primary log can supersede the quota reading without refreshing
+  identity. Duplicate suggestions and reset reminders require a recent
+  app-server sign-in observation. Extra accounts = `CodexAccountConfig` entries in
   `SettingsStore.codexExtraAccounts`, each with its own `CODEX_HOME`; the
   user signs in via `mkdir -p <home> && CODEX_HOME=<home> codex login` (Codex refuses a nonexistent CODEX_HOME) — AgentMeter never logs
   in or reads auth.json. The protocol has NO account-switch method;

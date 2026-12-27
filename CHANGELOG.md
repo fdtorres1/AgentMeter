@@ -3,7 +3,10 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
-## [Unreleased]
+## [1.16.0] — 2026-12-27
+
+This is the first public release since 1.14.1. It includes the opt-in
+Session Context monitor described under 1.15.0.
 
 ### Changed
 
@@ -15,6 +18,9 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 
+- Cached Codex readings keep their original measurement time in the
+  menu, Usage Details and agent snapshot. A newer primary session reading
+  still takes precedence.
 - Limited-history guidance identifies the active blocker and clears after a
   fresh completed request establishes a cache estimate.
 - Claude Code usage checks no longer ask macOS for access to Claude Code’s
@@ -24,6 +30,12 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Added
 
+- The menu and Usage Details explain how overlapping quota limits affect
+  the next reset. In Settings → Alerts, you can turn on a reminder during
+  the last 30 minutes with quota remaining or a notification when a fresh
+  reading confirms recovery. Both start off.
+- Settings → Providers → Codex accounts lets you review visible profiles
+  that recently reported the same sign-in email. You choose which to hide.
 - **Refresh automatically with Claude Code** in Settings → Providers → Claude.
   This optional switch lets AgentMeter ask the installed CLI to update
   missing or stale limits at most once every five minutes. It defaults to off.
