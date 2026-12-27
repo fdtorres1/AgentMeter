@@ -4346,6 +4346,48 @@
         "es": { "stringUnit": { "state": "translated", "value": "ahora mismo" } }
       }
     },
+    "No providers to check": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No providers to check" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin proveedores que consultar" } }
+      }
+    },
+    "Checking usage…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checking usage…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Consultando el uso…" } }
+      }
+    },
+    "Provider checked %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Provider checked %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Proveedor consultado %@" } }
+      }
+    },
+    "Some checks failed · %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Some checks failed · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fallaron algunas consultas · %@" } }
+      }
+    },
+    "All checks failed · %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All checks failed · %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fallaron todas las consultas · %@" } }
+      }
+    },
+    "Refresh status": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh status" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estado de la actualización" } }
+      }
+    },
+    "Last successful check %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last successful check %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Última consulta correcta %@" } }
+      }
+    },
     "~%@ projected by reset": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "~%@ projected by reset" } },

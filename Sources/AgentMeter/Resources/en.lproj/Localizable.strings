@@ -88,6 +88,8 @@
 	<string>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</string>
 	<key>Ahead of pace</key>
 	<string>Ahead of pace</string>
+	<key>All checks failed · %@</key>
+	<string>All checks failed · %@</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Allow AgentMeter in System Settings → Notifications.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
@@ -146,6 +148,8 @@
 	<string>Checked</string>
 	<key>Checking key…</key>
 	<string>Checking key…</string>
+	<key>Checking usage…</key>
+	<string>Checking usage…</string>
 	<key>Checkpoint detected</key>
 	<string>Checkpoint detected</string>
 	<key>Choose Folder</key>
@@ -348,6 +352,8 @@
 	<string>Last request %@</string>
 	<key>Last request (time unavailable)</key>
 	<string>Last request (time unavailable)</string>
+	<key>Last successful check %@</key>
+	<string>Last successful check %@</string>
 	<key>Likely cold</key>
 	<string>Likely cold</string>
 	<key>Likely warm</key>
@@ -396,6 +402,8 @@
 	<string>No completed request available.</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No new sources found, or the source limit was reached.</string>
+	<key>No providers to check</key>
+	<string>No providers to check</string>
 	<key>No request</key>
 	<string>No request</string>
 	<key>No sessions found in this profile.</key>
@@ -472,6 +480,8 @@
 	<string>Profiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</string>
+	<key>Provider checked %@</key>
+	<string>Provider checked %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
 	<key>Reading session metadata…</key>
@@ -480,6 +490,8 @@
 	<string>Reads prepaid balance only.</string>
 	<key>Refresh automatically with Claude Code</key>
 	<string>Refresh automatically with Claude Code</string>
+	<key>Refresh status</key>
+	<string>Refresh status</string>
 	<key>Reinstall Command-Line Tool…</key>
 	<string>Reinstall Command-Line Tool…</string>
 	<key>Remind me</key>
@@ -546,6 +558,8 @@
 	<string>Show pace indicator</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Shows your 5-hour and token quotas.</string>
+	<key>Some checks failed · %@</key>
+	<string>Some checks failed · %@</string>
 	<key>Source</key>
 	<string>Source</string>
 	<key>Source check is stale</key>
