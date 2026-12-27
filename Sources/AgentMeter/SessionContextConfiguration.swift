@@ -4,7 +4,7 @@ import Darwin
 
 /// Local opt-in only. Paths and identity digests must never enter snapshots or diagnostics.
 struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
-    enum Kind: String, Codable, Sendable { case antigravity, t3Profile, antigravityCLI }
+    enum Kind: String, Codable, Sendable { case antigravity, t3Profile, antigravityCLI, codex }
     let id: String
     let kind: Kind
     private(set) var number: Int
@@ -13,8 +13,10 @@ struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
     var nickname: String? = nil
 
     init(rootURL: URL, kind: Kind, number: Int, isEnabled: Bool = false) {
-        let path = Self.canonicalPath(rootURL)
-        self.id = Self.digest(path)
+        // Codex candidates come from preferences. Don't probe or resolve a home
+        // before consent, or silently enroll the destination of a symlink.
+        let path = kind == .codex ? rootURL.path : Self.canonicalPath(rootURL)
+        self.id = Self.digest(kind == .codex ? "codex:" + path : path)
         self.kind = kind
         self.number = number
         self.rootPath = path
@@ -22,7 +24,7 @@ struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
     }
 
     var rootURL: URL { URL(fileURLWithPath: rootPath, isDirectory: true) }
-    var brainURL: URL { rootURL.appendingPathComponent("brain", isDirectory: true) }
+    var sessionsURL: URL { rootURL.appendingPathComponent(kind == .codex ? "sessions" : "brain", isDirectory: true) }
 
     var friendlyName: String? {
         guard let nickname else { return nil }
@@ -64,7 +66,7 @@ struct SessionContextConfiguration: Codable, Equatable, Sendable {
     /// nil follows the most recently modified transcript in the selected profile.
     var selectedSessionID: String?
     var cacheTTL: TimeInterval = 300
-    /// Only this explicit user value permits a percentage; no model-capacity guesses.
+    /// Manual capacity takes precedence over a window reported with the request.
     var contextCapacity: Int?
 
     var validatedTTL: TimeInterval {

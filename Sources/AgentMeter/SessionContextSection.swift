@@ -26,12 +26,18 @@ enum SessionContextPresentation {
 
     static func count(_ value: Int?) -> String { value.map { $0.formatted() } ?? L("Unavailable") }
 
-    static func source(_ source: SessionContextSource) -> String {
+    static func source(_ source: SessionContextSource, accounts: [CodexAccountConfig] = []) -> String {
         if let nickname = source.friendlyName { return nickname }
         switch source.kind {
         case .antigravity: return String(format: L("Antigravity %d"), source.number)
         case .t3Profile: return String(format: L("T3 profile %d"), source.number)
         case .antigravityCLI: return String(format: L("Antigravity CLI %d"), source.number)
+        case .codex:
+            if source.rootPath == CodexPath.defaultHome.path { return L("Codex · Default") }
+            let name = String(format: L("Codex profile %d"), source.number)
+            guard let account = accounts.first(where: { $0.expandedHomeURL().path == source.rootPath }),
+                  !account.label.isEmpty else { return name }
+            return String(format: L("%@ · %@"), name, String(account.label.prefix(40)))
         }
     }
 
@@ -48,6 +54,11 @@ enum SessionContextPresentation {
     static func requestRecency(_ observedAt: Date?, now: Date) -> String {
         recency(observedAt, now: now).map { String(format: L("Last request %@"), $0) }
             ?? L("Last request (time unavailable)")
+    }
+
+    static func usageRecency(_ observedAt: Date?, now: Date) -> String {
+        recency(observedAt, now: now).map { String(format: L("Reported %@"), $0) }
+            ?? L("Report time unavailable")
     }
 
     static func sourceNotice(checkedAt: Date?, now: Date, ttl: TimeInterval) -> String? {
@@ -105,7 +116,7 @@ enum SessionContextPresentation {
         case .modelChanged: return L("Model changed")
         case .effortChanged: return L("Effort changed")
         case .phaseChanged: return L("Phase changed")
-        case .priorTTL: return nil
+        case .priorTTL, .unsupported: return nil
         }
     }
 }
@@ -164,19 +175,32 @@ private struct SessionContextReadout: View {
         let request = store.transcript.lastRequest
         let count = request?.contextTokens
         let reading = SessionContextPresentation.CapacityReading(
-            contextTokens: count, capacity: store.configuration.validatedCapacity, direction: direction
+            contextTokens: count, capacity: store.effectiveCapacity, direction: direction
         )
         let label = reading?.label ?? L("Context tokens")
-        let tokens = reading?.counts ?? count.map { String(format: L("%@ context tokens"), $0.formatted()) }
-            ?? (request == nil ? L("No completed request available.") : L("Context tokens unavailable"))
+        let missing: String
+        if store.isCodex, store.transcript.invalidationReason == .checkpoint {
+            missing = L("Context reset. Waiting for new usage.")
+        } else if store.isCodex, store.transcript.invalidationReason == .modelChanged {
+            missing = L("Model changed. Waiting for new usage.")
+        } else if store.isCodex {
+            missing = L("Last request total unavailable")
+        } else {
+            missing = request == nil ? L("No completed request available.") : L("Context tokens unavailable")
+        }
+        let tokens = reading?.counts ?? count.map { String(format: L("%@ context tokens"), $0.formatted()) } ?? missing
         let observedAt = request?.observedAt.flatMap { observed -> Date? in
             guard store.transcript.invalidationReason != .clockInvalid,
                   let checkedAt = store.lastCheckedAt, observed <= checkedAt else { return nil }
             return observed
         }
-        let recency = request.map { _ in SessionContextPresentation.requestRecency(observedAt, now: now) }
+        let recency = request.map { _ in
+            store.isCodex ? SessionContextPresentation.usageRecency(observedAt, now: now)
+                : SessionContextPresentation.requestRecency(observedAt, now: now)
+        }
+        let partial = store.isCodex && store.hasIncompleteRecord ? L("A request record is incomplete.") : nil
         let notice = SessionContextPresentation.sourceNotice(checkedAt: store.lastCheckedAt, now: now,
-                                                              ttl: store.configuration.validatedTTL)
+                                                              ttl: store.isCodex ? 300 : store.configuration.validatedTTL)
         let overage = reading.flatMap { reading in
             reading.overage > 0 ? String(format: L("%@ tokens over capacity"), reading.overage.formatted()) : nil
         }
@@ -203,11 +227,15 @@ private struct SessionContextReadout: View {
                 Text(tokens).foregroundStyle(.secondary)
             }
             if let overage { Text(overage).foregroundStyle(.secondary) }
+            if let partial { Text(partial).foregroundStyle(.secondary) }
             if let notice { Text(notice).foregroundStyle(.secondary) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue([percent, tokens, recency, overage, notice].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityValue([percent, tokens, recency, overage, partial, notice].compactMap { $0 }.joined(separator: ". "))
+        .onChange(of: store.isCodex ? [tokens, partial] : []) { _, values in
+            if !values.isEmpty { AccessibilityNotification.Announcement(values.compactMap { $0 }.joined(separator: ". ")).post() }
+        }
         .onChange(of: notice) { _, message in
             if let message { AccessibilityNotification.Announcement(message).post() }
         }
@@ -229,7 +257,12 @@ struct SessionContextDetails: View {
                         Text(L("Follow latest update uses transcript file modification times."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    SessionContextEstimate(store: store, now: timeline.date)
+                    if store.isCodex {
+                        SessionContextReadout(store: store, direction: settings.countDirection, now: timeline.date)
+                            .font(.caption)
+                    } else {
+                        SessionContextEstimate(store: store, now: timeline.date)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -241,9 +274,13 @@ struct SessionContextDetails: View {
                 if store.historyLimited {
                     Text(L("Only recent history was read."))
                 }
-                Text(String(format: L("Estimate uses a %d-minute assumption and the last request time."),
-                            Int(settings.sessionContext.validatedTTL / 60)))
-                Text(L("Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost."))
+                if store.isCodex {
+                    Text(L("Context uses the last reported request total. Input includes cached tokens. Following uses file updates, not foreground focus."))
+                } else {
+                    Text(String(format: L("Estimate uses a %d-minute assumption and the last request time."),
+                                Int(settings.sessionContext.validatedTTL / 60)))
+                    Text(L("Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost."))
+                }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -256,19 +293,30 @@ struct SessionContextDetails: View {
     private var requestDetails: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(L("Last completed request")).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
-            if let request = store.transcript.lastRequest {
-                row(L("Context tokens"), SessionContextPresentation.count(request.contextTokens))
+            if let request = store.transcript.lastRequest, !store.isCodex || store.availability == .ready {
+                if let codex = request.codex {
+                    row(L("Last request total"), SessionContextPresentation.count(codex.totalTokens))
+                    row(L("Input tokens"), SessionContextPresentation.count(codex.inputTokens))
+                } else {
+                    row(L("Context tokens"), SessionContextPresentation.count(request.contextTokens))
+                }
                 row(L("New input tokens"), SessionContextPresentation.count(request.newInputTokens))
                 row(L("Cache read tokens"), SessionContextPresentation.count(request.cacheReadTokens))
                 row(L("Output tokens"), SessionContextPresentation.count(request.outputTokens))
                 row(L("Measured reuse"), request.reuseRatio.map(SessionContextPresentation.percent) ?? L("Unavailable"))
                 row(L("Model"), request.model ?? L("Unavailable"))
                 if let effort = request.effort { row(L("Effort"), effort) }
-                row(L("Phase"), phase(request.phase))
-                row(L("Observed"), request.observedAt.map { $0.formatted() } ?? L("Unavailable"))
-                if let capacity = settings.sessionContext.validatedCapacity {
-                    row(L("User-configured capacity"), capacity.formatted())
-                } else {
+                if !store.isCodex { row(L("Phase"), phase(request.phase)) }
+                let observed = request.observedAt.flatMap { date in
+                    !store.isCodex || date <= (store.lastCheckedAt ?? .distantPast) ? date.formatted() : nil
+                }
+                row(L("Observed"), observed ?? L("Unavailable"))
+                if let codex = request.codex {
+                    row(L("Reported context window"), SessionContextPresentation.count(codex.reportedCapacity))
+                }
+                if let capacity = store.configuration.validatedCapacity {
+                    row(store.isCodex ? L("Manual capacity in use") : L("User-configured capacity"), capacity.formatted())
+                } else if !store.isCodex {
                     row(L("Context capacity"), L("Unknown"))
                 }
             } else {
@@ -351,7 +399,7 @@ private struct SessionContextSwitcher: View {
                                 Text(L("Choose a monitored profile")).tag(nil as String?)
                             }
                             ForEach(enabledSources) { source in
-                                Text(SessionContextPresentation.source(source)).tag(Optional(source.id))
+                                Text(SessionContextPresentation.source(source, accounts: settings.codexExtraAccounts)).tag(Optional(source.id))
                             }
                         }
                         .pickerStyle(.inline)
@@ -395,6 +443,7 @@ private struct SessionContextSwitcher: View {
             mode = settings.sessionContext.selectedSessionID == nil
                 ? L("Follow latest update") : L("Pinned session unavailable")
         }
-        return String(format: L("%@ · %@"), SessionContextPresentation.source(source), mode)
+        let profile = SessionContextPresentation.source(source, accounts: settings.codexExtraAccounts)
+        return String(format: L("%@ · %@"), profile, mode)
     }
 }

@@ -17,7 +17,8 @@ struct SessionContextSettings: View {
     @State private var advanced = false
 
     private var profiles: [SessionContextSource] {
-        settings.sessionContext.profileCandidates(discovered: detected + manualCandidates).map { profile in
+        let codex = SessionSourceDiscovery.codexSources(accounts: settings.codexExtraAccounts)
+        return settings.sessionContext.profileCandidates(discovered: codex + detected + manualCandidates).map { profile in
             guard let nickname = candidateNicknames[profile.id] else { return profile }
             var renamed = profile
             renamed.nickname = nickname
@@ -34,15 +35,12 @@ struct SessionContextSettings: View {
     var body: some View {
         Form {
             Section {
-                if isDiscovering && profiles.isEmpty {
+                if isDiscovering {
                     ProgressView(L("Looking for profiles…")).controlSize(.small)
-                } else if profiles.isEmpty {
-                    Text(L("No supported profiles found. Add a folder in Advanced for a custom Antigravity layout."))
-                        .foregroundStyle(.secondary)
                 }
                 ForEach(profiles) { profile in
                     HStack {
-                        Toggle(SessionContextPresentation.source(profile), isOn: Binding(
+                        Toggle(profileName(profile), isOn: Binding(
                             get: { selected.contains(profile.id) },
                             set: { if $0 { selected.insert(profile.id) } else { selected.remove(profile.id) } }
                         ))
@@ -52,13 +50,16 @@ struct SessionContextSettings: View {
                             nickname = profile.friendlyName ?? ""
                             editingProfile = profile
                         }
-                        .accessibilityLabel(String(format: L("Rename %@"), SessionContextPresentation.source(profile)))
+                        .accessibilityLabel(String(format: L("Rename %@"), profileName(profile)))
                     }
                 }
             } header: {
                 Text(L("Profiles")).accessibilityAddTraits(.isHeader)
             } footer: {
                 if !profiles.isEmpty {
+                    Text(L("Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring."))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(L("Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -122,10 +123,10 @@ struct SessionContextSettings: View {
             if let discoveryMessage { Text(discoveryMessage).font(.caption).foregroundStyle(.secondary) }
             ForEach(settings.sessionContext.sources) { source in
                 HStack {
-                    Text(SessionContextPresentation.source(source))
+                    Text(profileName(source))
                     Spacer()
                     Button(L("Remove")) { remove(source) }
-                        .accessibilityLabel(String(format: L("Remove %@"), SessionContextPresentation.source(source)))
+                        .accessibilityLabel(String(format: L("Remove %@"), profileName(source)))
                 }
             }
             Divider()
@@ -133,7 +134,7 @@ struct SessionContextSettings: View {
                 get: { Int(settings.sessionContext.validatedTTL / 60) },
                 set: { var value = settings.sessionContext; value.cacheTTL = Double($0 * 60); settings.sessionContext = value }
             ), in: 1...60) {
-                Text(String(format: L("Assumed cache lifetime: %d minutes"), Int(settings.sessionContext.validatedTTL / 60)))
+                Text(String(format: L("Antigravity cache lifetime: %d minutes"), Int(settings.sessionContext.validatedTTL / 60)))
             }
             HStack {
                 Text(L("User-configured capacity"))
@@ -144,10 +145,14 @@ struct SessionContextSettings: View {
                 .frame(width: 100)
                 .accessibilityLabel(L("User-configured capacity"))
             }
-            Text(L("Enter 0 for unknown. No model capacity is inferred."))
+            Text(L("Enter 0 to use the reported Codex window when available. Otherwise capacity is unknown."))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(.top, 8)
+    }
+
+    private func profileName(_ source: SessionContextSource) -> String {
+        SessionContextPresentation.source(source, accounts: settings.codexExtraAccounts)
     }
 
     private func confirmSelection() {
