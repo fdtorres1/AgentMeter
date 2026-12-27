@@ -3,6 +3,7 @@ import SwiftUI
 struct ProviderUsageSections: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         let visible = store.visibleProviders
@@ -16,7 +17,16 @@ struct ProviderUsageSections: View {
                 ProviderSection(
                     provider: provider,
                     state: store.state(for: provider.id),
-                    settings: settings
+                    settings: settings,
+                    isRefreshing: store.isRefreshing(provider.id),
+                    review: {
+                        settings.providerReviewRequest = .init(providerID: provider.id)
+                        MenuContent.closeMenuBarWindow()
+                        openSettings()
+                        NSApp.activate(ignoringOtherApps: true)
+                    },
+                    retry: { store.retryProvider(provider.id) },
+                    pause: { store.setProviderMode(.off, for: provider.id) }
                 )
             }
         }
@@ -27,12 +37,28 @@ struct ProviderSection: View {
     let provider: any UsageProvider
     let state: ProviderState
     @ObservedObject var settings: SettingsStore
+    let isRefreshing: Bool
+    let review: () -> Void
+    let retry: () -> Bool
+    let pause: () -> Void
+    @State private var retryRequested = false
 
     var body: some View {
         sectionContent
             .accessibilityElement(children: .contain)
             .accessibilityLabel(provider.displayName)
             .modifier(ProviderSectionAccessibilityValue(value: sectionAccessibilityValue))
+            .onChange(of: isRefreshing) { _, refreshing in
+                guard !refreshing, retryRequested else { return }
+                retryRequested = false
+                let message: String
+                if case .ready = state {
+                    message = L("\(provider.displayName) usage updated.")
+                } else {
+                    message = L("\(provider.displayName) still needs attention.")
+                }
+                AccessibilityNotification.Announcement(message).post()
+            }
     }
 
     @ViewBuilder
@@ -74,9 +100,7 @@ struct ProviderSection: View {
             case .loading:
                 Text(L("Loading…")).font(.caption).foregroundStyle(.secondary)
             case .error(let message):
-                Label(message, systemImage: "exclamationmark.triangle")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                problemRow(message)
             case .ready(let usage):
                 UsageMetersView(
                     providerName: provider.displayName,
@@ -89,20 +113,37 @@ struct ProviderSection: View {
                 UsageMetersView(
                     providerName: provider.displayName,
                     usage: usage,
-                    settings: settings
+                    settings: settings,
+                    includeObservationDate: true
                 )
                 .opacity(0.55)
                 subscriptionRenewalRow
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Stale since \(since.formatted(date: .omitted, time: .shortened))"))
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                    Text(error)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+                Text(L("Stale since \(since.formatted(date: .abbreviated, time: .shortened))"))
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                problemRow(error)
             }
         }
+    }
+
+    private func problemRow(_ message: String) -> some View {
+        ProviderProblemRow(
+            providerName: provider.displayName,
+            message: message,
+            isRefreshing: isRefreshing,
+            review: review,
+            retry: {
+                guard retry() else { return }
+                retryRequested = true
+                AccessibilityNotification.Announcement(L("Retrying \(provider.displayName)…")).post()
+            },
+            pause: {
+                pause()
+                AccessibilityNotification.Announcement(
+                    L("\(provider.displayName) paused. Resume in Settings under Providers.")
+                ).post()
+            }
+        )
     }
 
     @ViewBuilder
@@ -206,6 +247,7 @@ struct UsageMetersView: View {
     let providerName: String
     let usage: ProviderUsage
     @ObservedObject var settings: SettingsStore
+    var includeObservationDate = false
 
     var body: some View {
         Group {
@@ -229,9 +271,10 @@ struct UsageMetersView: View {
                 )
             }
             if let asOf = usage.asOf {
+                let measured = asOf.formatted(date: includeObservationDate ? .abbreviated : .omitted, time: .shortened)
                 Text(usage.apiUsage == nil
-                     ? L("Data as of \(asOf.formatted(date: .omitted, time: .shortened))")
-                     : L("Last checked \(asOf.formatted(date: .omitted, time: .shortened))"))
+                     ? L("Data as of \(measured)")
+                     : L("Last checked \(measured)"))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }

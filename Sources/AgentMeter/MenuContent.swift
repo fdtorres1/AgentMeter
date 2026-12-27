@@ -174,7 +174,7 @@ struct MenuContent: View {
 
     /// MenuBarExtra's window doesn't auto-dismiss when another window opens;
     /// close it explicitly so Settings doesn't appear behind the dropdown.
-    private static func closeMenuBarWindow() {
+    static func closeMenuBarWindow() {
         for window in NSApp.windows where window.className.contains("MenuBarExtraWindow") {
             window.close()
         }

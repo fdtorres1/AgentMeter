@@ -16,6 +16,8 @@
 	<string>Alerta de saldo de %@</string>
 	<key>%@ context tokens</key>
 	<string>%@ tokens de contexto</string>
+	<key>%@ paused. Resume in Settings under Providers.</key>
+	<string>Se pausó %@. Puedes reactivarlo en Configuración, en la pestaña Proveedores.</string>
 	<key>%@ quota available again</key>
 	<string>Cuota de %@ disponible de nuevo</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -24,14 +26,20 @@
 	<string>%@ se renueva el %@ a través de %@.</string>
 	<key>%@ reset coming up</key>
 	<string>Próximo reinicio de %@</string>
+	<key>%@ resumed.</key>
+	<string>Se reactivó %@.</string>
 	<key>%@ stays tighter · %@ until %@</key>
 	<string>%@ sigue siendo más restrictivo · %@ hasta %@</string>
 	<key>%@ still applies · %@</key>
 	<string>%@ sigue vigente · %@</string>
+	<key>%@ still needs attention.</key>
+	<string>%@ todavía requiere atención.</string>
 	<key>%@ tokens over capacity</key>
 	<string>%@ tokens por encima de la capacidad</string>
 	<key>%@ usage alert</key>
 	<string>Alerta de uso de %@</string>
+	<key>%@ usage updated.</key>
+	<string>Se actualizó el uso de %@.</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
 	<key>%@ · %@ recovered</key>
@@ -134,6 +142,8 @@
 	<string>Avisar cuando el uso alcance</string>
 	<key>Alerts</key>
 	<string>Alertas</string>
+	<key>All Providers</key>
+	<string>Todos los proveedores</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Permite las notificaciones de AgentMeter en Ajustes del Sistema → Notificaciones.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
@@ -198,6 +208,8 @@
 	<string>ChatGPT</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
+	<key>Check key</key>
+	<string>Comprobar la clave</string>
 	<key>Checked</key>
 	<string>Consultado</string>
 	<key>Checking key…</key>
@@ -226,12 +238,18 @@
 	<string>Claude y GPT (5 h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
 	<string>Claude y GPT (semanal)</string>
+	<key>Claude API rejected the reporting key. Review the key in Settings.</key>
+	<string>La API de Claude rechazó la clave de informes. Revisa la clave en Configuración.</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
 	<string>Acceso a informes de Claude API denegado (HTTP 403); comprueba el alcance de la clave y los requisitos de la cuenta</string>
+	<key>Claude API reporting is temporarily rate limited. Try again shortly.</key>
+	<string>Se alcanzó temporalmente el límite de solicitudes de informes de la API de Claude. Inténtalo de nuevo en breve.</string>
 	<key>Claude API reporting key rejected (HTTP 401)</key>
 	<string>Clave de informes de Claude API rechazada (HTTP 401)</string>
 	<key>Claude API reporting rate limited (HTTP 429)</key>
 	<string>Límite de solicitudes de informes de Claude API alcanzado (HTTP 429)</string>
+	<key>Claude API reporting requires an eligible Claude Console organization and key with reporting access.</key>
+	<string>Los informes de la API de Claude requieren una organización apta en Claude Console y una clave con acceso a los informes.</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Los informes de Claude API devolvieron HTTP %@</string>
 	<key>Codex</key>
@@ -500,6 +518,8 @@
 	<string>Faltan datos de uso</string>
 	<key>Mode</key>
 	<string>Modo</string>
+	<key>Mode for %@</key>
+	<string>Modo de %@</string>
 	<key>Model</key>
 	<string>Modelo</string>
 	<key>Model changed</key>
@@ -606,6 +626,12 @@
 	<string>Otro</string>
 	<key>Output tokens</key>
 	<string>Tokens de salida</string>
+	<key>Pause</key>
+	<string>Pausar</string>
+	<key>Pause %@</key>
+	<string>Pausar %@</string>
+	<key>Pause %@?</key>
+	<string>¿Pausar %@?</string>
 	<key>Pause monitoring</key>
 	<string>Pausar supervisión</string>
 	<key>Personal cap</key>
@@ -684,6 +710,22 @@
 	<string>Reiniciada</string>
 	<key>Reset times</key>
 	<string>Tiempos de restablecimiento</string>
+	<key>Resume</key>
+	<string>Reactivar</string>
+	<key>Resume %@</key>
+	<string>Reactivar %@</string>
+	<key>Retry</key>
+	<string>Reintentar</string>
+	<key>Retry %@</key>
+	<string>Reintentar con %@</string>
+	<key>Retrying %@…</key>
+	<string>Reintentando con %@…</string>
+	<key>Retrying…</key>
+	<string>Reintentando…</string>
+	<key>Review</key>
+	<string>Revisar</string>
+	<key>Review %@ settings</key>
+	<string>Revisar la configuración de %@</string>
 	<key>Review possible duplicate Codex profiles</key>
 	<string>Revisar posibles perfiles duplicados de Codex</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
@@ -724,6 +766,8 @@
 	<string>Mostrar indicador de ritmo</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
+	<key>Sign in to this account in the Codex CLI.</key>
+	<string>Inicia sesión en esta cuenta desde la CLI de Codex.</string>
 	<key>Source</key>
 	<string>Fuente</string>
 	<key>Source check is stale</key>
@@ -776,6 +820,8 @@
 	<string>Esta clave permite que las apps llamen modelos de DeepSeek usando tu saldo prepagado. AgentMeter solo lee cuánto saldo queda; no puede gastar dinero ni cambiar tu cuenta.</string>
 	<key>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
 	<string>Esta clave permite que las apps llamen modelos de Kimi usando tu saldo prepagado. AgentMeter solo lee cuánto saldo queda; no puede gastar dinero ni cambiar tu cuenta.</string>
+	<key>This turns the provider off. Resume it in Settings under Providers.</key>
+	<string>Esto desactiva el proveedor. Puedes reactivarlo en Configuración, en la pestaña Proveedores.</string>
 	<key>Time quota</key>
 	<string>Cuota de tiempo</string>
 	<key>Today's totals are not yet fully reported by Anthropic.</key>
@@ -820,6 +866,8 @@
 	<string>Detalles de uso</string>
 	<key>Usage and balance alerts</key>
 	<string>Alertas de uso y saldo</string>
+	<key>Usage is temporarily unavailable. Try again shortly.</key>
+	<string>Los datos de uso no están disponibles temporalmente. Inténtalo de nuevo en breve.</string>
 	<key>User-configured capacity</key>
 	<string>Capacidad configurada por el usuario</string>
 	<key>Valid key</key>
@@ -876,6 +924,8 @@
 	<string>El monitoreo de Z.ai solo admite planes GLM Coding. La facturación y el saldo de la API estándar no están disponibles mediante una API.</string>
 	<key>Z.ai returned HTTP %lld</key>
 	<string>Z.ai devolvió HTTP %lld</string>
+	<key>Z.ai usage requires an active GLM Coding Plan on this account.</key>
+	<string>Para ver el uso de Z.ai, esta cuenta necesita un GLM Coding Plan activo.</string>
 	<key>cursor.com returned HTTP %lld</key>
 	<string>cursor.com devolvió HTTP %lld</string>
 	<key>data is stale</key>

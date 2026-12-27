@@ -31,11 +31,15 @@ protocol UsageProvider: Sendable {
     func fetch() async throws -> ProviderUsage
     /// Explicit user refresh. Providers without a cache can use the default.
     func fetch(forceRefresh: Bool) async throws -> ProviderUsage
+    /// Retry from a problem row, respecting the provider's cooldown and without
+    /// starting an interactive sign-in or credential prompt.
+    func retryUsage() async throws -> ProviderUsage
     var dashboardURL: URL? { get }
 }
 
 extension UsageProvider {
     func fetch(forceRefresh: Bool) async throws -> ProviderUsage { try await fetch() }
+    func retryUsage() async throws -> ProviderUsage { try await fetch(forceRefresh: true) }
 
     var authKind: ProviderAuthKind { .localCredentials }
 

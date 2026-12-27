@@ -8,6 +8,8 @@
 	<string>%@ balance</string>
 	<key>%@ context tokens</key>
 	<string>%@ context tokens</string>
+	<key>%@ paused. Resume in Settings under Providers.</key>
+	<string>%@ paused. Resume in Settings under Providers.</string>
 	<key>%@ quota available again</key>
 	<string>%@ quota available again</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -16,12 +18,18 @@
 	<string>%@ renews %@ via %@.</string>
 	<key>%@ reset coming up</key>
 	<string>%@ reset coming up</string>
+	<key>%@ resumed.</key>
+	<string>%@ resumed.</string>
 	<key>%@ stays tighter · %@ until %@</key>
 	<string>%@ stays tighter · %@ until %@</string>
 	<key>%@ still applies · %@</key>
 	<string>%@ still applies · %@</string>
+	<key>%@ still needs attention.</key>
+	<string>%@ still needs attention.</string>
 	<key>%@ tokens over capacity</key>
 	<string>%@ tokens over capacity</string>
+	<key>%@ usage updated.</key>
+	<string>%@ usage updated.</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
 	<key>%@ · %@ recovered</key>
@@ -88,6 +96,8 @@
 	<string>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</string>
 	<key>Ahead of pace</key>
 	<string>Ahead of pace</string>
+	<key>All Providers</key>
+	<string>All Providers</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Allow AgentMeter in System Settings → Notifications.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
@@ -142,6 +152,8 @@
 	<string>Cancel</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
+	<key>Check key</key>
+	<string>Check key</string>
 	<key>Checked</key>
 	<string>Checked</string>
 	<key>Checking key…</key>
@@ -170,12 +182,18 @@
 	<string>Claude &amp; GPT (5h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
 	<string>Claude &amp; GPT (weekly)</string>
+	<key>Claude API rejected the reporting key. Review the key in Settings.</key>
+	<string>Claude API rejected the reporting key. Review the key in Settings.</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
 	<string>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</string>
+	<key>Claude API reporting is temporarily rate limited. Try again shortly.</key>
+	<string>Claude API reporting is temporarily rate limited. Try again shortly.</string>
 	<key>Claude API reporting key rejected (HTTP 401)</key>
 	<string>Claude API reporting key rejected (HTTP 401)</string>
 	<key>Claude API reporting rate limited (HTTP 429)</key>
 	<string>Claude API reporting rate limited (HTTP 429)</string>
+	<key>Claude API reporting requires an eligible Claude Console organization and key with reporting access.</key>
+	<string>Claude API reporting requires an eligible Claude Console organization and key with reporting access.</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Claude API reporting returned HTTP %@</string>
 	<key>Codex</key>
@@ -376,6 +394,8 @@
 	<string>Missing model or request time</string>
 	<key>Missing telemetry</key>
 	<string>Missing telemetry</string>
+	<key>Mode for %@</key>
+	<string>Mode for %@</string>
 	<key>Model</key>
 	<string>Model</string>
 	<key>Model changed</key>
@@ -450,6 +470,12 @@
 	<string>Other</string>
 	<key>Output tokens</key>
 	<string>Output tokens</string>
+	<key>Pause</key>
+	<string>Pause</string>
+	<key>Pause %@</key>
+	<string>Pause %@</string>
+	<key>Pause %@?</key>
+	<string>Pause %@?</string>
 	<key>Pause monitoring</key>
 	<string>Pause monitoring</string>
 	<key>Phase</key>
@@ -512,6 +538,22 @@
 	<string>Request token counts are unavailable.</string>
 	<key>Reset</key>
 	<string>Reset</string>
+	<key>Resume</key>
+	<string>Resume</string>
+	<key>Resume %@</key>
+	<string>Resume %@</string>
+	<key>Retry</key>
+	<string>Retry</string>
+	<key>Retry %@</key>
+	<string>Retry %@</string>
+	<key>Retrying %@…</key>
+	<string>Retrying %@…</string>
+	<key>Retrying…</key>
+	<string>Retrying…</string>
+	<key>Review</key>
+	<string>Review</string>
+	<key>Review %@ settings</key>
+	<string>Review %@ settings</string>
 	<key>Review possible duplicate Codex profiles</key>
 	<string>Review possible duplicate Codex profiles</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
@@ -546,6 +588,8 @@
 	<string>Show pace indicator</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Shows your 5-hour and token quotas.</string>
+	<key>Sign in to this account in the Codex CLI.</key>
+	<string>Sign in to this account in the Codex CLI.</string>
 	<key>Source</key>
 	<string>Source</string>
 	<key>Source check is stale</key>
@@ -590,6 +634,8 @@
 	<string>This key lets apps call DeepSeek models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</string>
 	<key>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
 	<string>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</string>
+	<key>This turns the provider off. Resume it in Settings under Providers.</key>
+	<string>This turns the provider off. Resume it in Settings under Providers.</string>
 	<key>Today's totals are not yet fully reported by Anthropic.</key>
 	<string>Today's totals are not yet fully reported by Anthropic.</string>
 	<key>Track renewal date</key>
@@ -614,6 +660,8 @@
 	<string>Usage Details</string>
 	<key>Usage and balance alerts</key>
 	<string>Usage and balance alerts</string>
+	<key>Usage is temporarily unavailable. Try again shortly.</key>
+	<string>Usage is temporarily unavailable. Try again shortly.</string>
 	<key>User-configured capacity</key>
 	<string>User-configured capacity</string>
 	<key>Valid key</key>
@@ -656,6 +704,8 @@
 	<string>Z.ai key is valid, but this account has no GLM Coding Plan</string>
 	<key>Z.ai monitoring supports GLM Coding Plans only. Standard API billing and balance are not available through an API.</key>
 	<string>Z.ai monitoring supports GLM Coding Plans only. Standard API billing and balance are not available through an API.</string>
+	<key>Z.ai usage requires an active GLM Coding Plan on this account.</key>
+	<string>Z.ai usage requires an active GLM Coding Plan on this account.</string>
 	<key>data is stale</key>
 	<string>data is stale</string>
 	<key>error</key>

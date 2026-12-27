@@ -72,8 +72,10 @@ struct ZaiProvider: UsageProvider {
     nonisolated static func responseError(_ response: QuotaResponse) -> ZaiError? {
         guard let code = response.code, code != 200 else { return nil }
         let message = response.msg ?? ""
-        if message.localizedCaseInsensitiveContains("coding plan")
-            || message.contains("不存在coding plan") {
+        let normalized = message.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        if normalized.contains("不存在coding plan") || normalized.contains("不存在 coding plan")
+            || normalized.contains("no coding plan") || normalized.contains("no glm coding plan")
+            || normalized.contains("does not have a coding plan") || normalized.contains("coding plan not found") {
             return .noCodingPlan
         }
         return .apiError(code, message)

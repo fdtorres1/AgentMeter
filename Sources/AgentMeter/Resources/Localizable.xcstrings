@@ -4346,6 +4346,156 @@
         "es": { "stringUnit": { "state": "translated", "value": "ahora mismo" } }
       }
     },
+    "Claude API rejected the reporting key. Review the key in Settings.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Claude API rejected the reporting key. Review the key in Settings." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La API de Claude rechazó la clave de informes. Revisa la clave en Configuración." } }
+      }
+    },
+    "Claude API reporting requires an eligible Claude Console organization and key with reporting access.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Claude API reporting requires an eligible Claude Console organization and key with reporting access." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los informes de la API de Claude requieren una organización apta en Claude Console y una clave con acceso a los informes." } }
+      }
+    },
+    "Claude API reporting is temporarily rate limited. Try again shortly.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Claude API reporting is temporarily rate limited. Try again shortly." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se alcanzó temporalmente el límite de solicitudes de informes de la API de Claude. Inténtalo de nuevo en breve." } }
+      }
+    },
+    "Z.ai usage requires an active GLM Coding Plan on this account.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Z.ai usage requires an active GLM Coding Plan on this account." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Para ver el uso de Z.ai, esta cuenta necesita un GLM Coding Plan activo." } }
+      }
+    },
+    "Usage is temporarily unavailable. Try again shortly.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Usage is temporarily unavailable. Try again shortly." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Los datos de uso no están disponibles temporalmente. Inténtalo de nuevo en breve." } }
+      }
+    },
+    "Sign in to this account in the Codex CLI.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sign in to this account in the Codex CLI." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Inicia sesión en esta cuenta desde la CLI de Codex." } }
+      }
+    },
+    "Review": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Review" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Revisar" } }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentar" } }
+      }
+    },
+    "Retrying…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retrying…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentando…" } }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pause" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pausar" } }
+      }
+    },
+    "Pause %@?": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pause %@?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Pausar %@?" } }
+      }
+    },
+    "This turns the provider off. Resume it in Settings under Providers.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This turns the provider off. Resume it in Settings under Providers." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Esto desactiva el proveedor. Puedes reactivarlo en Configuración, en la pestaña Proveedores." } }
+      }
+    },
+    "Review %@ settings": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Review %@ settings" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Revisar la configuración de %@" } }
+      }
+    },
+    "Retry %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentar con %@" } }
+      }
+    },
+    "Retrying %@…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retrying %@…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reintentando con %@…" } }
+      }
+    },
+    "Pause %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pause %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pausar %@" } }
+      }
+    },
+    "%@ usage updated.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ usage updated." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se actualizó el uso de %@." } }
+      }
+    },
+    "%@ still needs attention.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ still needs attention." } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ todavía requiere atención." } }
+      }
+    },
+    "%@ paused. Resume in Settings under Providers.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ paused. Resume in Settings under Providers." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se pausó %@. Puedes reactivarlo en Configuración, en la pestaña Proveedores." } }
+      }
+    },
+    "All Providers": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All Providers" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Todos los proveedores" } }
+      }
+    },
+    "Mode for %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mode for %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Modo de %@" } }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Resume" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reactivar" } }
+      }
+    },
+    "Resume %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Resume %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reactivar %@" } }
+      }
+    },
+    "%@ resumed.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ resumed." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se reactivó %@." } }
+      }
+    },
+    "Check key": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check key" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Comprobar la clave" } }
+      }
+    },
     "~%@ projected by reset": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "~%@ projected by reset" } },
