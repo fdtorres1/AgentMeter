@@ -251,6 +251,49 @@ final class ResetGuidanceTests: XCTestCase {
     }
 
     @MainActor
+    func testCodexSessionFallbackCannotSendAnAccountReminder() async throws {
+        let settings = SettingsStore(defaults: defaults)
+        settings.notificationsEnabled = true
+        settings.thresholdAlertsEnabled = false
+        settings.approachingResetEnabled = true
+        var sent: [UNNotificationRequest] = []
+        let manager = NotificationManager(status: { .authorized }, sendReset: { sent.append($0) })
+        let provider = CodexProvider()
+        var usage = try await ResetFixture().fetch()
+        await manager.notifyIfNeeded(provider: provider, usage: usage, settings: settings) { true }
+        XCTAssertTrue(sent.isEmpty)
+        usage.codexAccountIdentity = CodexAccountIdentity(email: "alex@example.com", observedAt: Date())
+        await manager.notifyIfNeeded(provider: provider, usage: usage, settings: settings) { true }
+        XCTAssertEqual(sent.count, 1)
+    }
+
+    @MainActor
+    func testCodexRecoveryCannotCrossAnObservedAccountChange() async throws {
+        let settings = SettingsStore(defaults: defaults)
+        settings.notificationsEnabled = true
+        settings.thresholdAlertsEnabled = false
+        settings.quotaRecoveryEnabled = true
+        var sent: [UNNotificationRequest] = []
+        let manager = NotificationManager(status: { .authorized }, sendReset: { sent.append($0) })
+        let provider = CodexProvider()
+        let earlier = Date().addingTimeInterval(-90)
+        let previous = CodexAccountIdentity(email: "alex@example.com", observedAt: earlier)
+        let exhausted = ProviderUsage(planName: nil, windows: [
+            UsageWindow(label: "Short", usedPercent: 100, resetsAt: earlier.addingTimeInterval(60),
+                        windowDuration: 18000)
+        ], asOf: earlier)
+        let reading = try XCTUnwrap(ResetGuidance.readings(providerID: provider.id, usage: exhausted, now: earlier).first)
+        var current = try await ResetFixture().fetch()
+        for email in ["other@example.com", "Alex@example.com"] {
+            XCTAssertNil(tracker.event(for: reading, now: earlier, approaching: false, recovery: true))
+            current.codexAccountIdentity = CodexAccountIdentity(email: email, observedAt: Date())
+            await manager.notifyIfNeeded(provider: provider, usage: current, settings: settings,
+                                         previousCodexIdentity: previous) { true }
+            XCTAssertEqual(sent.count, email == "other@example.com" ? 0 : 1)
+        }
+    }
+
+    @MainActor
     func testSmallNativeMenuAndAlertSettingsFit() async throws {
         _ = NSApplication.shared
         let settings = SettingsStore(defaults: defaults)

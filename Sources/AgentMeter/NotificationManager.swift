@@ -171,8 +171,16 @@ final class NotificationManager {
         provider: any UsageProvider,
         usage: ProviderUsage,
         settings: SettingsStore,
+        previousCodexIdentity: CodexAccountIdentity? = nil,
         isCurrent: () -> Bool
     ) async {
+        // A profile can switch logins without changing its provider ID. Do not
+        // carry exhaustion from the previous login into the new account.
+        if provider is CodexProvider, settings.quotaRecoveryEnabled,
+           usage.codexAccountIdentity == nil || (previousCodexIdentity != nil &&
+               previousCodexIdentity?.comparisonEmail != usage.codexAccountIdentity?.comparisonEmail) {
+            settings.resetAlerts.clearPendingRecovery(for: provider.id)
+        }
         guard settings.notificationsEnabled, await canDeliver(),
               settings.notificationsEnabled, isCurrent() else { return }
 
@@ -210,6 +218,10 @@ final class NotificationManager {
 
         guard settings.approachingResetEnabled || settings.quotaRecoveryEnabled else { return }
         let now = Date()
+        // A recent session log can still supply the meter after sign-out.
+        if provider is CodexProvider, CodexAccountIdentity.current(in: .ready(usage), at: now) == nil {
+            return
+        }
         for reading in ResetGuidance.readings(providerID: provider.id, usage: usage, now: now) {
             guard let event = settings.resetAlerts.event(
                 for: reading, now: now, approaching: settings.approachingResetEnabled,

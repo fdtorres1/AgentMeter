@@ -2,6 +2,55 @@ import XCTest
 @testable import AgentMeter
 
 final class SessionSourceDiscoveryTests: XCTestCase {
+    func testStandardSourcesOnlyKnownLayoutsAndStableDisabledIdentity() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let hashA = String(repeating: "a", count: 64)
+        let hashB = String(repeating: "b", count: 64)
+        let paths = [".gemini/antigravity/brain", ".gemini/antigravity-cli/brain",
+                     ".t3/userdata/providers/antigravity/\(hashA)/antigravity-acp/brain",
+                     ".t3/userdata/providers/antigravity/\(hashB)/antigravity-acp/brain",
+                     ".t3/userdata/providers/antigravity/not-a-hash/antigravity-acp/brain",
+                     ".t3/userdata/providers/antigravity/\(String(repeating: "z", count: 64))/antigravity-acp/brain",
+                     ".t3/userdata/providers/antigravity/\(String(repeating: "c", count: 64))/other/brain",
+                     ".gemini/other/brain", "nested/.gemini/antigravity/brain"]
+        for path in paths {
+            try FileManager.default.createDirectory(at: home.appendingPathComponent(path), withIntermediateDirectories: true)
+        }
+        let sources = SessionSourceDiscovery.standardSources(home: home)
+        XCTAssertEqual(sources.count, 4)
+        XCTAssertEqual(sources.map(\.kind), [.antigravity, .antigravityCLI, .t3Profile, .t3Profile])
+        XCTAssertEqual(sources.map(\.number), [1, 1, 1, 2])
+        XCTAssertTrue(sources.allSatisfy { !$0.isEnabled })
+        XCTAssertEqual(sources, SessionSourceDiscovery.standardSources(home: home))
+        XCTAssertEqual(Set(sources.map(\.id)).count, 4)
+        XCTAssertEqual(sources[0].id, SessionContextSource(rootURL: home.appendingPathComponent(".gemini/antigravity"), kind: .antigravity, number: 99).id)
+    }
+
+    func testStandardSourcesRejectsSymlinksRootAndExcessProfiles() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let outside = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let link = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: home)
+            try? FileManager.default.removeItem(at: outside)
+            try? FileManager.default.removeItem(at: link)
+        }
+        try FileManager.default.createDirectory(at: home.appendingPathComponent(".gemini"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: outside.appendingPathComponent("brain"), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: home.appendingPathComponent(".gemini/antigravity"), withDestinationURL: outside)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: home)
+        XCTAssertTrue(SessionSourceDiscovery.standardSources(home: home).isEmpty)
+        XCTAssertTrue(SessionSourceDiscovery.standardSources(home: link).isEmpty)
+        XCTAssertTrue(SessionSourceDiscovery.standardSources(home: URL(fileURLWithPath: "/")).isEmpty)
+        let profiles = home.appendingPathComponent(".t3/userdata/providers/antigravity")
+        for index in 0..<(SessionSourceDiscovery.maximumProfiles + 10) {
+            let name = String(format: "%064x", index)
+            try FileManager.default.createDirectory(at: profiles.appendingPathComponent("\(name)/antigravity-acp/brain"), withIntermediateDirectories: true)
+        }
+        XCTAssertLessThanOrEqual(SessionSourceDiscovery.standardSources(home: home).count, SessionSourceDiscovery.maximumProfiles)
+    }
+
     func testExplicitProfileParentDiscoveryUsesDirectoryMetadataAndSafeIdentities() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

@@ -381,10 +381,7 @@ enum CodexAppServerClient {
         let email = accountInfo?.email
         let planType = accountInfo?.planType ?? rateLimits?.planType
 
-        if email == nil && rateLimits == nil {
-            throw CodexAppServerError.notSignedIn
-        }
-        if email == nil && rateLimitsAuthRequired && rateLimits == nil {
+        if rateLimitsAuthRequired || (email == nil && rateLimits == nil) {
             throw CodexAppServerError.notSignedIn
         }
 

@@ -75,8 +75,23 @@ folder.
 Each account is a separate provider: it has its own visibility setting
 (Auto/On/Off), its own menu bar toggle, and its own threshold notifications.
 
-If your default `~/.codex` login is the same account as one of your extra
-homes, set the duplicate to **Off** in Settings → Providers.
+### Reviewing possible duplicates
+
+In **Settings → Providers → Codex accounts**, expand **Review possible
+duplicate Codex profiles** when it appears. Each group lists visible profiles
+whose most recent Codex app-server readings reported the same sign-in email.
+For example, the default home and `~/.codex-work` could both report
+`alex@example.com`. These profiles may share a usage limit. Check the home
+paths and use the mode picker beside a profile to set it to **Off** if you
+want to hide it. You can turn it back on in its provider section.
+
+AgentMeter compares emails locally using the existing readings. The suggestion
+clears when either profile is hidden or a fresh app-server identity is missing,
+such as after a sign-out, an account switch to a different email, or when an
+app-server failure leaves the default meter with only a session log. A newer
+session log can update the default meter while a successful app-server check
+still supplies identity for the home. Cached identity can be used for up to
+five minutes after it was observed.
 
 ## Tracking subscription renewal dates
 
@@ -114,5 +129,5 @@ the snapshot's `renewal` field (see [AGENT_INTERFACE.md](AGENT_INTERFACE.md)).
 | Account shows "Not signed in" | The home has no `auth.json`. Run the login command for that home. |
 | Account shows "Codex CLI not found" | AgentMeter could not find `codex`. Install it via Homebrew or make sure it is in `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, or your login shell's PATH. |
 | Numbers seem stale | Live polling happens every 5 minutes. Open the dropdown and press Refresh, or run `agentmeter refresh --wait 15`. |
-| Two sections show the same email | Your default `~/.codex` and an extra home are the same account. Turn one Off in Settings → Providers. |
+| Two sections show the same email | Review possible duplicates in Settings → Providers → Codex accounts and turn one Off if it represents the same usage limit. |
 | Nothing found under "Codex accounts" after logging in | Discovery only lists folders named `~/.codex-*` that contain `auth.json`. For other locations use **Add account…** and enter the path. |

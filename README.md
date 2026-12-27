@@ -138,6 +138,8 @@ if all applicable limits have room. The other waits for a fresh reading
 after an observed exhaustion and its scheduled reset, with room in that
 window and any overlapping limit.
 Reminders run on refresh and remember previous alerts across restarts.
+Codex reset reminders require a recent sign-in check. A session log alone
+can still supply the meter.
 
 ## Privacy and trust
 
