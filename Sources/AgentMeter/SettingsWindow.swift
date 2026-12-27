@@ -237,7 +237,11 @@ private struct ProvidersSettingsTab: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    ProviderCredentialSection(provider: provider, store: store, automaticallyAssess: reviewedProvider == nil)
+                    ProviderCredentialSection(
+                        provider: provider,
+                        store: store,
+                        automaticallyAssess: settings.automaticallyAssessCredentials(for: provider.id)
+                    )
 
                     if provider.id == "codex", reviewedProvider == nil {
                         CodexAccountsSection(store: store, settings: settings)
@@ -677,6 +681,7 @@ private struct ProviderCredentialSection: View {
                         automaticallyAssess: automaticallyAssess
                     )
                     .id(assessmentGeneration)
+                    .id(automaticallyAssess)
                 } else {
                     SecureField(provider.apiKeyPlaceholder, text: $draftKey)
                     HStack {
@@ -705,6 +710,7 @@ private struct ProviderCredentialSection: View {
                         automaticallyAssess: automaticallyAssess
                     )
                     .id(assessmentGeneration)
+                    .id(automaticallyAssess)
                 } else {
                     HStack {
                         Button(L("Connect…")) { OpenRouterAuthFlow.shared.start() }
@@ -804,6 +810,7 @@ private struct CredentialAssessmentView: View {
     @State private var assessment: CredentialAssessment?
     @State private var isAssessing = false
     @State private var explicitChecks = 0
+    @State private var handledChecks = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -860,7 +867,8 @@ private struct CredentialAssessmentView: View {
             }
         }
         .task(id: explicitChecks) {
-            guard automaticallyAssess || explicitChecks > 0 else { return }
+            guard automaticallyAssess || explicitChecks != handledChecks else { return }
+            handledChecks = explicitChecks
             isAssessing = true
             assessment = await provider.assessCredential()
             isAssessing = false

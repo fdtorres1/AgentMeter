@@ -5,6 +5,22 @@ import XCTest
 
 final class ProviderActionTests: XCTestCase {
     @MainActor
+    func testKeyChecksStayManualDuringReviewAndWhenPaused() {
+        let settings = SettingsStore(defaults: makeDefaults())
+        let id = "reporting-fixture"
+        XCTAssertTrue(settings.automaticallyAssessCredentials(for: id))
+        settings.providerReviewRequest = .init(providerID: id)
+        XCTAssertFalse(settings.automaticallyAssessCredentials(for: id))
+        XCTAssertFalse(settings.automaticallyAssessCredentials(for: "another-fixture"))
+        settings.setMode(.off, for: id)
+        settings.providerReviewRequest = nil
+        XCTAssertFalse(settings.automaticallyAssessCredentials(for: id))
+        XCTAssertTrue(settings.automaticallyAssessCredentials(for: "another-fixture"))
+        settings.setMode(.on, for: id)
+        XCTAssertTrue(settings.automaticallyAssessCredentials(for: id))
+    }
+
+    @MainActor
     func testClaudeAuthorizationAndRetryRespectReportingCooldown() async throws {
         let now = Date(timeIntervalSince1970: 1_784_800_000)
         let cases: [(Int, ProviderProblem)] = [(401, .claudeAPIKeyRejected), (403, .claudeAPIReportingDenied)]

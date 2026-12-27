@@ -39,6 +39,10 @@ final class SettingsStore: ObservableObject {
     /// In-memory navigation only. Opening Settings does not change preferences.
     @Published var providerReviewRequest: ProviderReviewRequest?
 
+    func automaticallyAssessCredentials(for id: String) -> Bool {
+        providerReviewRequest == nil && mode(for: id) != .off
+    }
+
     @Published var claudeCLIUpdatesEnabled: Bool {
         didSet { defaults.set(claudeCLIUpdatesEnabled, forKey: Keys.claudeCLIUpdatesEnabled) }
     }

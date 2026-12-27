@@ -251,6 +251,31 @@ final class RefreshStatusTests: XCTestCase {
     }
 
     @MainActor
+    func testPausingOneOfTwoProvidersWritesWithoutSendingReceipt() async throws {
+        let a = ControlledProvider(id: "a")
+        let b = ControlledProvider(id: "b")
+        let settings = settings(access: true)
+        var writes = 0
+        let store = UsageStore(settings: settings, providers: [a, b]) { _, _ in
+            writes += 1
+            return true
+        }
+        // Both requests are reserved, but no asynchronous work can finish
+        // during this synchronous part of the main actor turn.
+        let early = RefreshReceipt().requestAndWait(timeout: 0.05) { url in
+            XCTAssertTrue(AgentMeterURLRouter.handle(URL(string: url)!, settings: settings))
+            store.setProviderMode(.off, for: a.id)
+        }
+        XCTAssertFalse(early)
+        XCTAssertEqual(writes, 1)
+        try await waitUntil { b.calls == [true] }
+        XCTAssertTrue(a.calls.isEmpty)
+        b.succeed(0, measured: Date())
+        try await waitUntil { !store.isRefreshing(b.id) }
+        XCTAssertEqual(writes, 2)
+    }
+
+    @MainActor
     func testPauseAndResumeDuringCLIRefreshCannotAcknowledgeAnIntermediateWrite() async throws {
         let a = ControlledProvider(id: "pause")
         let b = ControlledProvider(id: "slow")
