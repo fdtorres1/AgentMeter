@@ -138,13 +138,16 @@ final class SessionSourceDiscoveryTests: XCTestCase {
         let settings = SettingsStore(defaults: defaults)
         XCTAssertFalse(settings.sessionContext.isEnabled)
         XCTAssertTrue(settings.sessionContext.sources.isEmpty)
-        XCTAssertNil(settings.sessionContext.validatedCapacity)
+        XCTAssertNil(settings.sessionContext.effectiveCapacity(for: nil))
         settings.sessionContext.cacheTTL = .infinity
         XCTAssertEqual(settings.sessionContext.validatedTTL, 300)
         settings.sessionContext.cacheTTL = 600
-        settings.sessionContext.contextCapacity = 100_000
+        let source = SessionContextSource(rootURL: FileManager.default.temporaryDirectory
+            .appendingPathComponent(suite), kind: .antigravity, number: 1)
+        settings.sessionContext.sources = [source]
+        settings.sessionContext.setCapacity(100_000, for: source)
         let reloaded = SettingsStore(defaults: defaults)
-        XCTAssertEqual(reloaded.sessionContext.validatedCapacity, 100_000)
+        XCTAssertEqual(reloaded.sessionContext.effectiveCapacity(for: source), 100_000)
         XCTAssertEqual(reloaded.sessionContext.validatedTTL, 600)
     }
 }

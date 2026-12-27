@@ -163,8 +163,9 @@ enum StatusSnapshotWriter {
     }
 
     @MainActor
-    static func writeIfEnabled(store: UsageStore, settings: SettingsStore) {
-        guard settings.agentAccessEnabled else { return }
+    @discardableResult
+    static func writeIfEnabled(store: UsageStore, settings: SettingsStore) -> Bool {
+        guard settings.agentAccessEnabled else { return false }
 
         let providers = store.visibleProviders.map { provider in
             let codexMeta = codexSnapshotMetadata(for: provider)
@@ -184,8 +185,10 @@ enum StatusSnapshotWriter {
 
         do {
             try write(snapshot)
+            return true
         } catch {
             // Snapshot failures must never affect the menu bar app.
+            return false
         }
     }
 

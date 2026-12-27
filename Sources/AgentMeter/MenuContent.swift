@@ -39,6 +39,7 @@ struct MenuContent: View {
                             openUsageDetails()
                         }
                     }
+                    NextQuotaSummary(sources: store.nextQuotaSources)
                     ProviderUsageSections(store: store, settings: settings)
                 }
                 .background {
@@ -101,11 +102,7 @@ struct MenuContent: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                if let refreshed = store.lastRefreshed {
-                    Text(L("Updated \(refreshed.formatted(date: .omitted, time: .shortened))"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                RefreshStatusView(status: store.refreshStatus)
                 Spacer()
                 Button {
                     store.refresh(forceRefresh: true)
@@ -117,6 +114,7 @@ struct MenuContent: View {
                 .font(.caption)
                 .help(L("Refresh"))
                 .accessibilityLabel(L("Refresh"))
+                .fixedSize()
             }
             HStack {
                 Button {
@@ -174,7 +172,7 @@ struct MenuContent: View {
 
     /// MenuBarExtra's window doesn't auto-dismiss when another window opens;
     /// close it explicitly so Settings doesn't appear behind the dropdown.
-    private static func closeMenuBarWindow() {
+    static func closeMenuBarWindow() {
         for window in NSApp.windows where window.className.contains("MenuBarExtraWindow") {
             window.close()
         }

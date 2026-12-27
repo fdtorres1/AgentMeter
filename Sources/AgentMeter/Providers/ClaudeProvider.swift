@@ -33,10 +33,18 @@ struct ClaudeProvider: UsageProvider {
     }
 
     func fetch() async throws -> ProviderUsage {
+        try await readUsage(allowCLIUpdate: true)
+    }
+
+    func retryUsage() async throws -> ProviderUsage {
+        try await readUsage(allowCLIUpdate: false)
+    }
+
+    private func readUsage(allowCLIUpdate: Bool) async throws -> ProviderUsage {
         guard let configURL else { throw ClaudeError.invalidRecord }
         var now = clock()
         var record = try ClaudeUsageRecord.read(from: configURL, now: now)
-        if !Self.isFresh(record.usage, at: now), await updatesEnabled() {
+        if allowCLIUpdate, !Self.isFresh(record.usage, at: now), await updatesEnabled() {
             try Task.checkCancellation()
             await updater.requestUpdate()
             try Task.checkCancellation()

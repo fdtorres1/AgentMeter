@@ -129,11 +129,11 @@ actor AntigravityCreditsCache {
         return await task.value
     }
 
-    func reset() {
+    func reset(keepCooldown: Bool = false) {
         generation += 1
         inFlight?.cancel()
         inFlight = nil
         cached = nil
-        failedAt = nil
+        if !keepCooldown { failedAt = nil }
     }
 }

@@ -89,7 +89,8 @@ enum SessionSourceDiscovery {
     }
 
     static func sessions(in source: SessionContextSource) -> Catalog {
-        let listing = childDirectories(source.brainURL, limit: maximumSessions + 1)
+        if source.kind == .codex { return CodexSessionCatalog.load(source) }
+        let listing = childDirectories(source.sessionsURL, limit: maximumSessions + 1)
         let directories = listing.urls
         var found: [(String, URL, Date)] = []
         for directory in directories.prefix(maximumSessions) {
@@ -106,12 +107,16 @@ enum SessionSourceDiscovery {
                 break
             }
         }
+        return catalog(found, wasLimited: listing.wasLimited || directories.count > maximumSessions)
+    }
+
+    static func catalog(_ found: [(String, URL, Date)], wasLimited: Bool) -> Catalog {
         // Numbers are assigned by identity, rather than title, folder name or changing recency.
         let numbers = Dictionary(uniqueKeysWithValues: found.map(\.0).sorted().enumerated().map { ($1, $0 + 1) })
         let entries = found.map { SessionContextEntry(id: $0.0, number: numbers[$0.0]!, modifiedAt: $0.2) }
             .sorted { $0.modifiedAt == $1.modifiedAt ? $0.id < $1.id : $0.modifiedAt > $1.modifiedAt }
         return Catalog(entries: entries, transcriptURLs: Dictionary(uniqueKeysWithValues: found.map { ($0.0, $0.1) }),
-                       wasLimited: listing.wasLimited || directories.count > maximumSessions)
+                       wasLimited: wasLimited)
     }
 
     private static func isDirectory(_ url: URL) -> Bool {

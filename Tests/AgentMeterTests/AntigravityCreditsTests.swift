@@ -211,8 +211,16 @@ final class AntigravityCreditsTests: XCTestCase {
             return 0
         }
         let settings = SettingsStore(defaults: try XCTUnwrap(UserDefaults(suiteName: "CreditsTests.\(UUID())")))
-        let store = UsageStore(settings: settings, providers: [provider])
+        settings.agentAccessEnabled = true
+        var snapshots: [Double?] = []
+        let store = UsageStore(settings: settings, providers: [provider], clock: { clock.now }) { current, _ in
+            snapshots.append(current.state(for: provider.id).usage?.antigravityCredits?.remaining)
+            return true
+        }
         await fulfillment(of: [requested], timeout: 3)
+        XCTAssertEqual(store.refreshStatus, .checked(t0))
+        XCTAssertFalse(store.isRefreshing(provider.id))
+        XCTAssertEqual(snapshots, [nil])
         let published = expectation(description: "credits published")
         let observation = store.$states.dropFirst().first(where: {
             $0[provider.id]?.usage?.antigravityCredits != nil
@@ -225,6 +233,53 @@ final class AntigravityCreditsTests: XCTestCase {
         XCTAssertEqual(usage.asOf, t0)
         XCTAssertEqual(usage.windows.first?.usedPercent, 25)
         XCTAssertEqual(usage.antigravityCredits, AntigravityCredits(remaining: 0, asOf: t0.addingTimeInterval(12)))
+        XCTAssertEqual(snapshots, [nil, 0])
+        XCTAssertEqual(store.refreshStatus, .checked(t0))
+        XCTAssertEqual(store.lastSuccessfulChecks[provider.id], t0)
+    }
+
+    @MainActor
+    func testResumeDoesNotReuseInFlightCreditsFromBeforePause() async throws {
+        let first = expectation(description: "first credits request")
+        let gate = CreditsTestGate()
+        let clock = CreditsTestClock(now: t0)
+        let load = CreditsTestLoader([.success(100), .success(7)])
+        let provider = try makeProvider(clock: clock) {
+            let amount = try await load.fetch()
+            if amount == 100 {
+                first.fulfill()
+                await gate.wait()
+            }
+            return amount
+        }
+        let suite = "CreditsTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = SettingsStore(defaults: defaults)
+        settings.agentAccessEnabled = true
+        var snapshots: [Double?] = []
+        let store = UsageStore(settings: settings, providers: [provider], clock: { clock.now }) { current, _ in
+            snapshots.append(current.state(for: provider.id).usage?.antigravityCredits?.remaining)
+            return true
+        }
+        await fulfillment(of: [first], timeout: 3)
+        store.setProviderMode(.off, for: provider.id)
+        XCTAssertEqual(store.refreshStatus, .empty)
+        let resumed = expectation(description: "new credits arrived before old command finished")
+        let observation = store.$states.dropFirst().first(where: {
+            $0[provider.id]?.usage?.antigravityCredits?.remaining == 7
+        }).sink { _ in resumed.fulfill() }
+        defer { observation.cancel() }
+        clock.set(t0.addingTimeInterval(3))
+        store.setProviderMode(.on, for: provider.id)
+        await fulfillment(of: [resumed], timeout: 3)
+        await gate.release()
+        for _ in 0..<20 { await Task.yield() }
+        let cached = await provider.refreshCredits(forceRefresh: false)
+        XCTAssertEqual(cached?.remaining, 7)
+        XCTAssertEqual(snapshots, [nil, nil, nil, 7])
+        XCTAssertEqual(store.state(for: provider.id).usage?.antigravityCredits?.remaining, 7)
+        XCTAssertEqual(store.refreshStatus, .checked(t0.addingTimeInterval(3)))
     }
 
     func testMenuBarSpeechAndSnapshotDistinguishZeroPositiveAndUnavailable() throws {
@@ -272,7 +327,10 @@ final class AntigravityCreditsTests: XCTestCase {
             for count in counts {
                 var usage = ProviderUsage(planName: nil, windows: [UsageWindow(label: "Gemini (5h)", usedPercent: 25, resetsAt: nil)], asOf: t0)
                 usage.antigravityCredits = count.map { AntigravityCredits(remaining: $0, asOf: t0, upgrade: .googleOne) }
-                let section = ProviderSection(provider: provider, state: .ready(usage), settings: settings)
+                let section = ProviderSection(
+                    provider: provider, state: .ready(usage), lastSuccessfulCheck: t0, settings: settings,
+                    isRefreshing: false, review: {}, retry: { false }, pause: {}
+                )
                 let host = NSHostingView(rootView: section.frame(width: width))
                 host.setFrameSize(host.fittingSize)
                 host.layoutSubtreeIfNeeded()

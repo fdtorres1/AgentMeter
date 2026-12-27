@@ -4,31 +4,45 @@ import ServiceManagement
 struct SettingsRootView: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
+    @State private var selectedTab = Tab.general
+
+    private enum Tab { case general, providers, display, alerts, sessionContext }
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             GeneralSettingsTab(store: store, settings: settings)
                 .tabItem {
                     Label(L("General"), systemImage: "gearshape")
                 }
+                .tag(Tab.general)
             ProvidersSettingsTab(store: store, settings: settings)
                 .tabItem {
                     Label(L("Providers"), systemImage: "list.bullet")
                 }
+                .tag(Tab.providers)
             DisplaySettingsTab(settings: settings)
                 .tabItem {
                     Label(L("Display"), systemImage: "eye")
                 }
+                .tag(Tab.display)
             AlertsSettingsTab(store: store, settings: settings)
                 .tabItem {
                     Label(L("Alerts"), systemImage: "bell")
                 }
+                .tag(Tab.alerts)
             SessionContextSettings(settings: settings)
                 .tabItem {
                     Label(L("Session Context"), systemImage: "text.bubble")
                 }
+                .tag(Tab.sessionContext)
         }
         .frame(width: 500, height: 420)
+        .onChange(of: settings.providerReviewRequest, initial: true) { _, request in
+            if request != nil { selectedTab = .providers }
+        }
+        .onChange(of: selectedTab) { _, tab in
+            if tab != .providers { settings.providerReviewRequest = nil }
+        }
     }
 }
 
@@ -182,35 +196,74 @@ private struct GeneralSettingsTab: View {
 private struct ProvidersSettingsTab: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
+    @FocusState private var focusedProvider: String?
+    @AccessibilityFocusState private var spokenProvider: String?
+
+    private var reviewedProvider: (any UsageProvider)? {
+        guard let request = settings.providerReviewRequest else { return nil }
+        return store.providers.first { $0.id == request.providerID }
+    }
 
     var body: some View {
+        let reviewedProvider = reviewedProvider
         Form {
-            ForEach(store.providers, id: \.id) { provider in
+            if reviewedProvider != nil {
+                Button(L("All Providers")) { settings.providerReviewRequest = nil }
+            }
+            ForEach(reviewedProvider.map { [$0] } ?? store.providers, id: \.id) { provider in
                 Section {
                     ProviderVisibilityPicker(providerID: provider.id, store: store, settings: settings)
                         .pickerStyle(.segmented)
+                        .focused($focusedProvider, equals: provider.id)
+                        .accessibilityLabel(L("Mode for \(provider.displayName)"))
 
-                    if settings.mode(for: provider.id) != .off {
+                    if settings.mode(for: provider.id) == .off {
+                        Button(L("Resume")) {
+                            store.setProviderMode(.on, for: provider.id)
+                            AccessibilityNotification.Announcement(L("\(provider.displayName) resumed.")).post()
+                        }
+                        .accessibilityLabel(L("Resume \(provider.displayName)"))
+                    } else {
                         Toggle(L("Show in menu bar"), isOn: Binding(
                             get: { settings.showsInMenuBar(provider.id) },
                             set: { settings.setShowsInMenuBar($0, for: provider.id) }
                         ))
                     }
 
-                    ProviderCredentialSection(provider: provider, store: store)
+                    if reviewedProvider != nil, let problem = store.problems[provider.id] {
+                        Text(problem.message)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
-                    if provider.id == "codex" {
+                    ProviderCredentialSection(
+                        provider: provider,
+                        store: store,
+                        automaticallyAssess: settings.automaticallyAssessCredentials(for: provider.id)
+                    )
+
+                    if provider.id == "codex", reviewedProvider == nil {
                         CodexAccountsSection(store: store, settings: settings)
                     }
                 } header: {
                     HStack(spacing: 6) {
                         ProviderBadge(provider: provider, size: 18)
                         Text(provider.displayName)
+                            .accessibilityFocused($spokenProvider, equals: provider.id)
                     }
                 }
             }
         }
         .formStyle(.grouped)
+        .id(reviewedProvider?.id)
+        .task(id: settings.providerReviewRequest) {
+            guard let id = reviewedProvider?.id else { return }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            focusedProvider = id
+            spokenProvider = id
+        }
     }
 }
 
@@ -577,15 +630,17 @@ private struct CodexSubscriptionSettings: View {
 private struct ProviderCredentialSection: View {
     let provider: any UsageProvider
     @ObservedObject var store: UsageStore
+    let automaticallyAssess: Bool
     @ObservedObject private var openRouterAuth = OpenRouterAuthFlow.shared
     @State private var draftKey = ""
     @State private var hasKey: Bool
     @State private var assessmentGeneration = 0
     @State private var credentialError: String?
 
-    init(provider: any UsageProvider, store: UsageStore) {
+    init(provider: any UsageProvider, store: UsageStore, automaticallyAssess: Bool) {
         self.provider = provider
         self.store = store
+        self.automaticallyAssess = automaticallyAssess
         switch provider.authKind {
         case .localUsage, .localCredentials:
             _hasKey = State(initialValue: false)
@@ -623,8 +678,10 @@ private struct ProviderCredentialSection: View {
                     }
                     CredentialAssessmentView(
                         provider: provider,
-                        assessmentGeneration: assessmentGeneration
+                        automaticallyAssess: automaticallyAssess
                     )
+                    .id(assessmentGeneration)
+                    .id(automaticallyAssess)
                 } else {
                     SecureField(provider.apiKeyPlaceholder, text: $draftKey)
                     HStack {
@@ -650,8 +707,10 @@ private struct ProviderCredentialSection: View {
                     }
                     CredentialAssessmentView(
                         provider: provider,
-                        assessmentGeneration: assessmentGeneration
+                        automaticallyAssess: automaticallyAssess
                     )
+                    .id(assessmentGeneration)
+                    .id(automaticallyAssess)
                 } else {
                     HStack {
                         Button(L("Connect…")) { OpenRouterAuthFlow.shared.start() }
@@ -747,9 +806,11 @@ private struct ClaudeUsageSettings: View {
 
 private struct CredentialAssessmentView: View {
     let provider: any UsageProvider
-    let assessmentGeneration: Int
+    let automaticallyAssess: Bool
     @State private var assessment: CredentialAssessment?
     @State private var isAssessing = false
+    @State private var explicitChecks = 0
+    @State private var handledChecks = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -801,9 +862,13 @@ private struct CredentialAssessmentView: View {
                     .padding(.top, 4)
                 }
                 .font(.caption)
+            } else if !automaticallyAssess {
+                Button(L("Check key")) { explicitChecks += 1 }
             }
         }
-        .task(id: assessmentGeneration) {
+        .task(id: explicitChecks) {
+            guard automaticallyAssess || explicitChecks != handledChecks else { return }
+            handledChecks = explicitChecks
             isAssessing = true
             assessment = await provider.assessCredential()
             isAssessing = false
@@ -837,6 +902,11 @@ private struct DisplaySettingsTab: View {
                 .pickerStyle(.segmented)
 
                 Toggle(L("Show pace indicator"), isOn: $settings.showPaceIndicator)
+                Toggle(isOn: $settings.showNextReset) {
+                    Text(L("Show next reset"))
+                    Text(L("Replace quota numbers with the soonest usable reset among providers pinned to the menu bar."))
+                }
+                .disabled(settings.menuBarStyle == .icon)
             }
         }
         .formStyle(.grouped)

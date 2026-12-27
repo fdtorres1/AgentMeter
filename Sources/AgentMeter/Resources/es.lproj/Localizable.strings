@@ -8,6 +8,8 @@
 	<string>% usado</string>
 	<key>%@ / %@ tokens</key>
 	<string>%@ / %@ tokens</string>
+	<key>%@ also applies, %@</key>
+	<string>%@ también se aplica, %@</string>
 	<key>%@ at %@%%</key>
 	<string>%@ al %@%%</string>
 	<key>%@ balance</key>
@@ -16,6 +18,14 @@
 	<string>Alerta de saldo de %@</string>
 	<key>%@ context tokens</key>
 	<string>%@ tokens de contexto</string>
+	<key>%@ is tighter, %@</key>
+	<string>%@ es más restrictivo, %@</string>
+	<key>%@ left</key>
+	<string>%@ libre</string>
+	<key>%@ left (over)</key>
+	<string>%@ libre (exceso)</string>
+	<key>%@ paused. Resume in Settings under Providers.</key>
+	<string>Se pausó %@. Puedes reactivarlo en Configuración, en la pestaña Proveedores.</string>
 	<key>%@ quota available again</key>
 	<string>Cuota de %@ disponible de nuevo</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -26,22 +36,34 @@
 	<string>%@ se renueva el %@ a través de %@.</string>
 	<key>%@ reset coming up</key>
 	<string>Próximo reinicio de %@</string>
+	<key>%@ resumed.</key>
+	<string>Se reactivó %@.</string>
 	<key>%@ stays tighter · %@ until %@</key>
 	<string>%@ sigue siendo más restrictivo · %@ hasta %@</string>
 	<key>%@ still applies · %@</key>
 	<string>%@ sigue vigente · %@</string>
+	<key>%@ still needs attention.</key>
+	<string>%@ todavía requiere atención.</string>
 	<key>%@ tokens over capacity</key>
 	<string>%@ tokens por encima de la capacidad</string>
 	<key>%@ usage alert</key>
 	<string>Alerta de uso de %@</string>
+	<key>%@ usage updated.</key>
+	<string>Se actualizó el uso de %@.</string>
+	<key>%@ used</key>
+	<string>%@ usado</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
 	<key>%@ · %@ recovered</key>
 	<string>%@ · %@ disponible de nuevo</string>
 	<key>%@ · %@ until %@</key>
 	<string>%@ · %@ hasta %@</string>
+	<key>%@ · %@ · resets in %@</key>
+	<string>%@ · %@ · se reinicia en %@</string>
 	<key>%@ · updated %@</key>
 	<string>%1$@ · se actualizó %2$@</string>
+	<key>%@ ↻ %@</key>
+	<string>%@ ↻ %@</string>
 	<key>%@%@ left</key>
 	<string>%@%@ restante</string>
 	<key>%@%@ remaining</key>
@@ -50,10 +72,14 @@
 	<string>%@%@ usado</string>
 	<key>%@%@ used all-time</key>
 	<string>%@%@ usados en total</string>
+	<key>%@+ used</key>
+	<string>%@+ usado</string>
 	<key>%@, %@</key>
 	<string>%@, %@</string>
 	<key>%@, %@, %@</key>
 	<string>%@, %@, %@</string>
+	<key>%@, %@, resets in %@</key>
+	<string>%@, %@, se reinicia en %@</string>
 	<key>%@: %@</key>
 	<string>%@: %@</string>
 	<key>%lld%%</key>
@@ -86,10 +112,18 @@
 	<string>Límite de 30 días</string>
 	<key>5 minutes</key>
 	<string>5 minutos</string>
+	<key>5-hour limit</key>
+	<string>Límite de 5 horas</string>
 	<key>5h limit</key>
 	<string>Límite de 5 h</string>
 	<key>7 days before</key>
 	<string>7 días antes</string>
+	<key>&lt;%@</key>
+	<string>&lt;%@</string>
+	<key>&lt;1m</key>
+	<string>&lt;1 min</string>
+	<key>&gt;%@</key>
+	<string>&gt;%@</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
 	<string>Una lectura reciente debe mostrar cuota disponible en cada límite aplicable.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
@@ -138,6 +172,10 @@
 	<string>Avisar cuando el uso alcance</string>
 	<key>Alerts</key>
 	<string>Alertas</string>
+	<key>All Providers</key>
+	<string>Todos los proveedores</string>
+	<key>All checks failed · %@</key>
+	<string>Fallaron todas las consultas · %@</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Permite las notificaciones de AgentMeter en Ajustes del Sistema → Notificaciones.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
@@ -160,6 +198,8 @@
 	<string>La CLI de Antigravity está desactualizada — actualiza agy a 1.1.11 o superior</string>
 	<key>Antigravity CLI timed out</key>
 	<string>La CLI de Antigravity agotó el tiempo de espera</string>
+	<key>Antigravity cache lifetime: %d minutes</key>
+	<string>Duración de la caché de Antigravity: %d minutos</string>
 	<key>Apple</key>
 	<string>Apple</string>
 	<key>Approximately %d seconds remaining</key>
@@ -202,10 +242,14 @@
 	<string>ChatGPT</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
+	<key>Check key</key>
+	<string>Comprobar la clave</string>
 	<key>Checked</key>
 	<string>Consultado</string>
 	<key>Checking key…</key>
 	<string>Verificando clave…</string>
+	<key>Checking usage…</key>
+	<string>Consultando el uso…</string>
 	<key>Checkpoint detected</key>
 	<string>Punto de control detectado</string>
 	<key>Choose Folder</key>
@@ -230,14 +274,24 @@
 	<string>Claude y GPT (5 h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
 	<string>Claude y GPT (semanal)</string>
+	<key>Claude API rejected the reporting key. Review the key in Settings.</key>
+	<string>La API de Claude rechazó la clave de informes. Revisa la clave en Configuración.</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
 	<string>Acceso a informes de Claude API denegado (HTTP 403); comprueba el alcance de la clave y los requisitos de la cuenta</string>
+	<key>Claude API reporting is temporarily rate limited. Try again shortly.</key>
+	<string>Se alcanzó temporalmente el límite de solicitudes de informes de la API de Claude. Inténtalo de nuevo en breve.</string>
 	<key>Claude API reporting key rejected (HTTP 401)</key>
 	<string>Clave de informes de Claude API rechazada (HTTP 401)</string>
 	<key>Claude API reporting rate limited (HTTP 429)</key>
 	<string>Límite de solicitudes de informes de Claude API alcanzado (HTTP 429)</string>
+	<key>Claude API reporting requires an eligible Claude Console organization and key with reporting access.</key>
+	<string>Los informes de la API de Claude requieren una organización apta en Claude Console y una clave con acceso a los informes.</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Los informes de Claude API devolvieron HTTP %@</string>
+	<key>Clear a manual capacity to use the window reported by Codex when available.</key>
+	<string>Borra la capacidad manual para usar la ventana que indique Codex cuando esté disponible.</string>
+	<key>Clear capacity</key>
+	<string>Borrar capacidad</string>
 	<key>Codex</key>
 	<string>Codex</string>
 	<key>Codex (extra account)</key>
@@ -250,10 +304,18 @@
 	<string>El app-server de Codex se cerró inesperadamente</string>
 	<key>Codex app-server timed out</key>
 	<string>Se agotó el tiempo de espera del servidor de Codex</string>
+	<key>Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.</key>
+	<string>Codex muestra el perfil predeterminado y las cuentas configuradas, aunque no haya sesiones. Mostrar las cuotas no activa la supervisión.</string>
+	<key>Codex profile %d</key>
+	<string>Perfil de Codex %d</string>
+	<key>Codex profiles with the same recent sign-in are grouped.</key>
+	<string>Se agrupan los perfiles de Codex con el mismo inicio de sesión reciente.</string>
 	<key>Codex protocol error</key>
 	<string>Error de protocolo de Codex</string>
 	<key>Codex sign-in unverified</key>
 	<string>Inicio de sesión de Codex sin verificar</string>
+	<key>Codex · Default</key>
+	<string>Codex · Predeterminado</string>
 	<key>Command-line tool installed at %@</key>
 	<string>Herramienta de línea de comandos instalada en %@</string>
 	<key>Command-line tool not on your PATH.</key>
@@ -270,14 +332,20 @@
 	<string>Conectar…</string>
 	<key>Context capacity</key>
 	<string>Capacidad de contexto</string>
+	<key>Context capacity: %@</key>
+	<string>Capacidad de contexto: %@</string>
 	<key>Context remaining</key>
 	<string>Contexto restante</string>
+	<key>Context reset. Waiting for new usage.</key>
+	<string>Contexto restablecido. A la espera de nuevos datos de uso.</string>
 	<key>Context tokens</key>
 	<string>Tokens de contexto</string>
 	<key>Context tokens unavailable</key>
 	<string>Tokens de contexto no disponibles</string>
 	<key>Context used</key>
 	<string>Contexto usado</string>
+	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
+	<string>El contexto usa el total de la última solicitud registrada. La entrada incluye los tokens en caché. El seguimiento se basa en los cambios de archivos, sin detectar la ventana activa.</string>
 	<key>Copied</key>
 	<string>Copiado</string>
 	<key>Copies redacted troubleshooting info to the clipboard — never includes keys or tokens.</key>
@@ -306,6 +374,8 @@
 	<string>Dirección del conteo</string>
 	<key>Credits</key>
 	<string>Créditos</string>
+	<key>Ctx %@</key>
+	<string>Ctx %@</string>
 	<key>Cursor session expired — sign in to Cursor again</key>
 	<string>La sesión de Cursor expiró — inicia sesión en Cursor de nuevo</string>
 	<key>Cursor session token has an unexpected format</key>
@@ -352,6 +422,8 @@
 	<string>Activa las notificaciones para cambiar esto.</string>
 	<key>Enter 0 for unknown. No model capacity is inferred.</key>
 	<string>Introduce 0 si se desconoce. No se infiere la capacidad del modelo.</string>
+	<key>Enter a whole number of tokens from 1 to 1 billion, without separators.</key>
+	<string>Escribe un número entero de tokens entre 1 y mil millones, sin separadores.</string>
 	<key>Estimate uses a %d-minute assumption and the last request time.</key>
 	<string>La estimación usa una suposición de %d minutos y la hora de la última solicitud.</string>
 	<key>Estimated cache warmth</key>
@@ -468,6 +540,12 @@
 	<string>Última solicitud %@</string>
 	<key>Last request (time unavailable)</key>
 	<string>Última solicitud (hora no disponible)</string>
+	<key>Last request total</key>
+	<string>Total de la última solicitud</string>
+	<key>Last request total unavailable</key>
+	<string>Total de la última solicitud no disponible</string>
+	<key>Last successful check %@</key>
+	<string>Última consulta correcta %@</string>
 	<key>Launch at Login</key>
 	<string>Abrir al iniciar sesión</string>
 	<key>Likely cold</key>
@@ -490,6 +568,8 @@
 	<string>Administrar claves</string>
 	<key>Management key</key>
 	<string>Clave de administración</string>
+	<key>Manual capacity in use</key>
+	<string>Capacidad manual en uso</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marca hoy como la fecha en que verificaste esta renovación en tu plataforma de facturación.</string>
 	<key>Measured reuse</key>
@@ -504,10 +584,14 @@
 	<string>Faltan datos de uso</string>
 	<key>Mode</key>
 	<string>Modo</string>
+	<key>Mode for %@</key>
+	<string>Modo de %@</string>
 	<key>Model</key>
 	<string>Modelo</string>
 	<key>Model changed</key>
 	<string>Cambió el modelo</string>
+	<key>Model changed. Waiting for new usage.</key>
+	<string>El modelo cambió. A la espera de nuevos datos de uso.</string>
 	<key>Monitor selected profiles</key>
 	<string>Supervisar perfiles seleccionados</string>
 	<key>Month to date (UTC)</key>
@@ -526,10 +610,14 @@
 	<string>No se encontraron registros de sesión de Codex</string>
 	<key>No completed request available.</key>
 	<string>No hay una solicitud completada disponible.</string>
+	<key>No fresh usable quota with a known reset.</key>
+	<string>No hay cuota disponible con datos recientes y un reinicio previsto.</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No se encontraron fuentes nuevas o se alcanzó el límite.</string>
 	<key>No providers enabled. Open Settings to turn some on.</key>
 	<string>No hay proveedores habilitados. Abre Ajustes para activar algunos.</string>
+	<key>No providers to check</key>
+	<string>Sin proveedores que consultar</string>
 	<key>No rate-limit data in recent sessions</key>
 	<string>No hay datos de límites en sesiones recientes</string>
 	<key>No request</key>
@@ -610,6 +698,12 @@
 	<string>Otro</string>
 	<key>Output tokens</key>
 	<string>Tokens de salida</string>
+	<key>Pause</key>
+	<string>Pausar</string>
+	<key>Pause %@</key>
+	<string>Pausar %@</string>
+	<key>Pause %@?</key>
+	<string>¿Pausar %@?</string>
 	<key>Pause monitoring</key>
 	<string>Pausar supervisión</string>
 	<key>Personal cap</key>
@@ -618,6 +712,8 @@
 	<string>Fase</string>
 	<key>Phase changed</key>
 	<string>Cambió la fase</string>
+	<key>Pin session context in the menu bar</key>
+	<string>Fijar el contexto de sesión en la barra de menús</string>
 	<key>Pinned %@</key>
 	<string>%@ fijada</string>
 	<key>Pinned session unavailable</key>
@@ -636,6 +732,8 @@
 	<string>Perfiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Los perfiles de cada grupo tienen el mismo correo de inicio de sesión y podrían compartir un límite de uso. Para ocultar un perfil, selecciona Desactivado en su modo.</string>
+	<key>Provider checked %@</key>
+	<string>Proveedor consultado %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>La investigación de endpoints se basa en CodexBar de Peter Steinberger.</string>
 	<key>Providers</key>
@@ -652,6 +750,8 @@
 	<string>Actualizar automáticamente con Claude Code</string>
 	<key>Refresh interval</key>
 	<string>Intervalo de actualización</string>
+	<key>Refresh status</key>
+	<string>Estado de la actualización</string>
 	<key>Reinstall Command-Line Tool…</key>
 	<string>Reinstalar herramienta de línea de comandos…</string>
 	<key>Relative</key>
@@ -674,8 +774,18 @@
 	<string>Se renueva el %@</string>
 	<key>Renews on</key>
 	<string>Se renueva el</string>
+	<key>Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.</key>
+	<string>Sustituye las cuotas por el próximo reinicio con cuota disponible entre los proveedores fijados en la barra de menús.</string>
 	<key>Report an issue</key>
 	<string>Reportar un problema</string>
+	<key>Report time unavailable</key>
+	<string>Hora del registro no disponible</string>
+	<key>Reported %@</key>
+	<string>Registrado %@</string>
+	<key>Reported by Codex when available</key>
+	<string>La que indique Codex si está disponible</string>
+	<key>Reported context window</key>
+	<string>Ventana de contexto indicada</string>
 	<key>Reporting may be delayed. Priority Tier costs excluded.</key>
 	<string>Los informes pueden demorarse. No incluyen los costos de Priority Tier.</string>
 	<key>Reporting may lag the Anthropic website. Priority Tier costs excluded.</key>
@@ -688,6 +798,22 @@
 	<string>Reiniciada</string>
 	<key>Reset times</key>
 	<string>Tiempos de restablecimiento</string>
+	<key>Resume</key>
+	<string>Reactivar</string>
+	<key>Resume %@</key>
+	<string>Reactivar %@</string>
+	<key>Retry</key>
+	<string>Reintentar</string>
+	<key>Retry %@</key>
+	<string>Reintentar con %@</string>
+	<key>Retrying %@…</key>
+	<string>Reintentando con %@…</string>
+	<key>Retrying…</key>
+	<string>Reintentando…</string>
+	<key>Review</key>
+	<string>Revisar</string>
+	<key>Review %@ settings</key>
+	<string>Revisar la configuración de %@</string>
 	<key>Review possible duplicate Codex profiles</key>
 	<string>Revisar posibles perfiles duplicados de Codex</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
@@ -720,14 +846,32 @@
 	<string>Contexto de sesión listo</string>
 	<key>Session history is incomplete; estimates are unavailable.</key>
 	<string>El historial de sesión está incompleto; las estimaciones no están disponibles.</string>
+	<key>Session monitoring is paused</key>
+	<string>La supervisión de sesiones está en pausa</string>
+	<key>Session timestamps are unavailable or invalid</key>
+	<string>Las marcas de tiempo de la sesión no están disponibles o no son válidas</string>
+	<key>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</key>
+	<string>Fija una capacidad en tokens para cada perfil registrado. AgentMeter muestra el recuento medido cuando la capacidad se desconoce.</string>
+	<key>Set capacity…</key>
+	<string>Fijar capacidad…</string>
+	<key>Set context capacity for %@</key>
+	<string>Fijar la capacidad de contexto de %@</string>
 	<key>Settings…</key>
 	<string>Ajustes…</string>
 	<key>Show in menu bar</key>
 	<string>Mostrar en la barra de menús</string>
+	<key>Show next reset</key>
+	<string>Mostrar el próximo reinicio</string>
 	<key>Show pace indicator</key>
 	<string>Mostrar indicador de ritmo</string>
+	<key>Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.</key>
+	<string>Muestra el contexto cuando la supervisión está activa. En el modo Solo icono, VoiceOver lee el contexto y el icono permanece igual.</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
+	<key>Sign in to this account in the Codex CLI.</key>
+	<string>Inicia sesión en esta cuenta desde la CLI de Codex.</string>
+	<key>Some checks failed · %@</key>
+	<string>Fallaron algunas consultas · %@</string>
 	<key>Source</key>
 	<string>Fuente</string>
 	<key>Source check is stale</key>
@@ -780,6 +924,8 @@
 	<string>Esta clave permite que las apps llamen modelos de DeepSeek usando tu saldo prepagado. AgentMeter solo lee cuánto saldo queda; no puede gastar dinero ni cambiar tu cuenta.</string>
 	<key>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
 	<string>Esta clave permite que las apps llamen modelos de Kimi usando tu saldo prepagado. AgentMeter solo lee cuánto saldo queda; no puede gastar dinero ni cambiar tu cuenta.</string>
+	<key>This turns the provider off. Resume it in Settings under Providers.</key>
+	<string>Esto desactiva el proveedor. Puedes reactivarlo en Configuración, en la pestaña Proveedores.</string>
 	<key>Time quota</key>
 	<string>Cuota de tiempo</string>
 	<key>Today's totals are not yet fully reported by Anthropic.</key>
@@ -824,6 +970,8 @@
 	<string>Detalles de uso</string>
 	<key>Usage and balance alerts</key>
 	<string>Alertas de uso y saldo</string>
+	<key>Usage is temporarily unavailable. Try again shortly.</key>
+	<string>Los datos de uso no están disponibles temporalmente. Inténtalo de nuevo en breve.</string>
 	<key>User-configured capacity</key>
 	<string>Capacidad configurada por el usuario</string>
 	<key>Valid key</key>
@@ -860,6 +1008,8 @@
 	<string>Semanal (Opus)</string>
 	<key>Weekly limit</key>
 	<string>Límite semanal</string>
+	<key>What to use next</key>
+	<string>Qué usar ahora</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>Si faltan datos de uso o están desactualizados, AgentMeter puede pedir una actualización a la CLI como máximo una vez cada cinco minutos. Claude Code puede solicitar acceso al llavero.</string>
 	<key>Window</key>
@@ -882,6 +1032,8 @@
 	<string>El monitoreo de Z.ai solo admite planes GLM Coding. La facturación y el saldo de la API estándar no están disponibles mediante una API.</string>
 	<key>Z.ai returned HTTP %lld</key>
 	<string>Z.ai devolvió HTTP %lld</string>
+	<key>Z.ai usage requires an active GLM Coding Plan on this account.</key>
+	<string>Para ver el uso de Z.ai, esta cuenta necesita un GLM Coding Plan activo.</string>
 	<key>cursor.com returned HTTP %lld</key>
 	<string>cursor.com devolvió HTTP %lld</string>
 	<key>data is stale</key>
@@ -916,10 +1068,14 @@
 	<string>falta el código</string>
 	<key>nearly used up</key>
 	<string>casi agotado</string>
+	<key>paused</key>
+	<string>en pausa</string>
 	<key>resets %@</key>
 	<string>se restablece %@</string>
 	<key>resets %@ (%@)</key>
 	<string>se restablece %@ (%@)</string>
+	<key>resets in %@</key>
+	<string>se reinicia en %@</string>
 	<key>resets in %@d %@h</key>
 	<string>se restablece en %@d %@h</string>
 	<key>resets in %@h %@m</key>
@@ -928,6 +1084,8 @@
 	<string>se restablece en %@m</string>
 	<key>resets soon</key>
 	<string>se restablece pronto</string>
+	<key>stale</key>
+	<string>sin actualizar</string>
 	<key>under 1% left</key>
 	<string>queda menos del 1%</string>
 	<key>~%@ projected by reset</key>

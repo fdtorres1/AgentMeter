@@ -65,6 +65,10 @@ struct AntigravityProvider: UsageProvider {
     func refreshCredits(forceRefresh: Bool) async -> AntigravityCredits? {
         await creditsCache.fetch(clock: clock, forceRefresh: forceRefresh, load: creditsFetcher)
     }
+
+    func discardCredits() async {
+        await creditsCache.reset(keepCooldown: true)
+    }
 }
 
 actor AntigravityUsageCache {

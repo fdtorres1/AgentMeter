@@ -8,10 +8,7 @@ struct ProviderVisibilityPicker: View {
     var body: some View {
         Picker(L("Mode"), selection: Binding(
             get: { settings.mode(for: providerID) },
-            set: { mode in
-                settings.setMode(mode, for: providerID)
-                store.refresh()
-            }
+            set: { store.setProviderMode($0, for: providerID) }
         )) {
             ForEach(ProviderMode.allCases) { mode in
                 Text(mode.label).tag(mode)

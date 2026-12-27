@@ -4,10 +4,20 @@
 <dict>
 	<key>%@ / %@ tokens</key>
 	<string>%@ / %@ tokens</string>
+	<key>%@ also applies, %@</key>
+	<string>%@ also applies, %@</string>
 	<key>%@ balance</key>
 	<string>%@ balance</string>
 	<key>%@ context tokens</key>
 	<string>%@ context tokens</string>
+	<key>%@ is tighter, %@</key>
+	<string>%@ is tighter, %@</string>
+	<key>%@ left</key>
+	<string>%@ left</string>
+	<key>%@ left (over)</key>
+	<string>%@ left (over)</string>
+	<key>%@ paused. Resume in Settings under Providers.</key>
+	<string>%@ paused. Resume in Settings under Providers.</string>
 	<key>%@ quota available again</key>
 	<string>%@ quota available again</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -18,26 +28,42 @@
 	<string>%@ renews %@ via %@.</string>
 	<key>%@ reset coming up</key>
 	<string>%@ reset coming up</string>
+	<key>%@ resumed.</key>
+	<string>%@ resumed.</string>
 	<key>%@ stays tighter · %@ until %@</key>
 	<string>%@ stays tighter · %@ until %@</string>
 	<key>%@ still applies · %@</key>
 	<string>%@ still applies · %@</string>
+	<key>%@ still needs attention.</key>
+	<string>%@ still needs attention.</string>
 	<key>%@ tokens over capacity</key>
 	<string>%@ tokens over capacity</string>
+	<key>%@ usage updated.</key>
+	<string>%@ usage updated.</string>
+	<key>%@ used</key>
+	<string>%@ used</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
 	<key>%@ · %@ recovered</key>
 	<string>%@ · %@ recovered</string>
 	<key>%@ · %@ until %@</key>
 	<string>%@ · %@ until %@</string>
+	<key>%@ · %@ · resets in %@</key>
+	<string>%@ · %@ · resets in %@</string>
 	<key>%@ · updated %@</key>
 	<string>%@ · updated %@</string>
+	<key>%@ ↻ %@</key>
+	<string>%@ ↻ %@</string>
 	<key>%@%@ used</key>
 	<string>%@%@ used</string>
+	<key>%@+ used</key>
+	<string>%@+ used</string>
 	<key>%@, %@</key>
 	<string>%@, %@</string>
 	<key>%@, %@, %@</key>
 	<string>%@, %@, %@</string>
+	<key>%@, %@, resets in %@</key>
+	<string>%@, %@, resets in %@</string>
 	<key>%@: %@</key>
 	<string>%@: %@</string>
 	<key>%lld%% remaining</key>
@@ -54,8 +80,16 @@
 	<string>3 days before</string>
 	<key>30-day limit</key>
 	<string>30-day limit</string>
+	<key>5-hour limit</key>
+	<string>5-hour limit</string>
 	<key>7 days before</key>
 	<string>7 days before</string>
+	<key>&lt;%@</key>
+	<string>&lt;%@</string>
+	<key>&lt;1m</key>
+	<string>&lt;1m</string>
+	<key>&gt;%@</key>
+	<string>&gt;%@</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
 	<string>A fresh reading must show room in each applicable limit.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
@@ -92,6 +126,10 @@
 	<string>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</string>
 	<key>Ahead of pace</key>
 	<string>Ahead of pace</string>
+	<key>All Providers</key>
+	<string>All Providers</string>
+	<key>All checks failed · %@</key>
+	<string>All checks failed · %@</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Allow AgentMeter in System Settings → Notifications.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
@@ -114,6 +152,8 @@
 	<string>Antigravity CLI is outdated — update agy to 1.1.11 or newer</string>
 	<key>Antigravity CLI timed out</key>
 	<string>Antigravity CLI timed out</string>
+	<key>Antigravity cache lifetime: %d minutes</key>
+	<string>Antigravity cache lifetime: %d minutes</string>
 	<key>Apple</key>
 	<string>Apple</string>
 	<key>Approximately %d seconds remaining</key>
@@ -146,10 +186,14 @@
 	<string>Cancel</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
+	<key>Check key</key>
+	<string>Check key</string>
 	<key>Checked</key>
 	<string>Checked</string>
 	<key>Checking key…</key>
 	<string>Checking key…</string>
+	<key>Checking usage…</key>
+	<string>Checking usage…</string>
 	<key>Checkpoint detected</key>
 	<string>Checkpoint detected</string>
 	<key>Choose Folder</key>
@@ -174,14 +218,24 @@
 	<string>Claude &amp; GPT (5h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
 	<string>Claude &amp; GPT (weekly)</string>
+	<key>Claude API rejected the reporting key. Review the key in Settings.</key>
+	<string>Claude API rejected the reporting key. Review the key in Settings.</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
 	<string>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</string>
+	<key>Claude API reporting is temporarily rate limited. Try again shortly.</key>
+	<string>Claude API reporting is temporarily rate limited. Try again shortly.</string>
 	<key>Claude API reporting key rejected (HTTP 401)</key>
 	<string>Claude API reporting key rejected (HTTP 401)</string>
 	<key>Claude API reporting rate limited (HTTP 429)</key>
 	<string>Claude API reporting rate limited (HTTP 429)</string>
+	<key>Claude API reporting requires an eligible Claude Console organization and key with reporting access.</key>
+	<string>Claude API reporting requires an eligible Claude Console organization and key with reporting access.</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Claude API reporting returned HTTP %@</string>
+	<key>Clear a manual capacity to use the window reported by Codex when available.</key>
+	<string>Clear a manual capacity to use the window reported by Codex when available.</string>
+	<key>Clear capacity</key>
+	<string>Clear capacity</string>
 	<key>Codex</key>
 	<string>Codex</string>
 	<key>Codex (extra account)</key>
@@ -194,10 +248,18 @@
 	<string>Codex app-server exited unexpectedly</string>
 	<key>Codex app-server timed out</key>
 	<string>Codex app-server timed out</string>
+	<key>Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.</key>
+	<string>Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.</string>
+	<key>Codex profile %d</key>
+	<string>Codex profile %d</string>
+	<key>Codex profiles with the same recent sign-in are grouped.</key>
+	<string>Codex profiles with the same recent sign-in are grouped.</string>
 	<key>Codex protocol error</key>
 	<string>Codex protocol error</string>
 	<key>Codex sign-in unverified</key>
 	<string>Codex sign-in unverified</string>
+	<key>Codex · Default</key>
+	<string>Codex · Default</string>
 	<key>Command-line tool installed at %@</key>
 	<string>Command-line tool installed at %@</string>
 	<key>Command-line tool not on your PATH.</key>
@@ -206,14 +268,20 @@
 	<string>Connection failed</string>
 	<key>Context capacity</key>
 	<string>Context capacity</string>
+	<key>Context capacity: %@</key>
+	<string>Context capacity: %@</string>
 	<key>Context remaining</key>
 	<string>Context remaining</string>
+	<key>Context reset. Waiting for new usage.</key>
+	<string>Context reset. Waiting for new usage.</string>
 	<key>Context tokens</key>
 	<string>Context tokens</string>
 	<key>Context tokens unavailable</key>
 	<string>Context tokens unavailable</string>
 	<key>Context used</key>
 	<string>Context used</string>
+	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
+	<string>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy login command</key>
@@ -230,6 +298,8 @@
 	<string>Couldn't install the command-line tool: %@</string>
 	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
 	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
+	<key>Ctx %@</key>
+	<string>Ctx %@</string>
 	<key>Default (~/.codex)</key>
 	<string>Default (~/.codex)</string>
 	<key>Default Codex account, %@</key>
@@ -258,6 +328,8 @@
 	<string>Enable notifications to change this.</string>
 	<key>Enter 0 for unknown. No model capacity is inferred.</key>
 	<string>Enter 0 for unknown. No model capacity is inferred.</string>
+	<key>Enter a whole number of tokens from 1 to 1 billion, without separators.</key>
+	<string>Enter a whole number of tokens from 1 to 1 billion, without separators.</string>
 	<key>Estimate uses a %d-minute assumption and the last request time.</key>
 	<string>Estimate uses a %d-minute assumption and the last request time.</string>
 	<key>Estimated cache warmth</key>
@@ -352,6 +424,12 @@
 	<string>Last request %@</string>
 	<key>Last request (time unavailable)</key>
 	<string>Last request (time unavailable)</string>
+	<key>Last request total</key>
+	<string>Last request total</string>
+	<key>Last request total unavailable</key>
+	<string>Last request total unavailable</string>
+	<key>Last successful check %@</key>
+	<string>Last successful check %@</string>
 	<key>Likely cold</key>
 	<string>Likely cold</string>
 	<key>Likely warm</key>
@@ -370,6 +448,8 @@
 	<string>Manage keys</string>
 	<key>Management key</key>
 	<string>Management key</string>
+	<key>Manual capacity in use</key>
+	<string>Manual capacity in use</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marks today as the date you verified this renewal on your billing platform.</string>
 	<key>Measured reuse</key>
@@ -380,10 +460,14 @@
 	<string>Missing model or request time</string>
 	<key>Missing telemetry</key>
 	<string>Missing telemetry</string>
+	<key>Mode for %@</key>
+	<string>Mode for %@</string>
 	<key>Model</key>
 	<string>Model</string>
 	<key>Model changed</key>
 	<string>Model changed</string>
+	<key>Model changed. Waiting for new usage.</key>
+	<string>Model changed. Waiting for new usage.</string>
 	<key>Monitor selected profiles</key>
 	<string>Monitor selected profiles</string>
 	<key>Month to date (UTC)</key>
@@ -398,8 +482,12 @@
 	<string>New sources are disabled until individually enabled. Up to 64 sources can be added.</string>
 	<key>No completed request available.</key>
 	<string>No completed request available.</string>
+	<key>No fresh usable quota with a known reset.</key>
+	<string>No fresh usable quota with a known reset.</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No new sources found, or the source limit was reached.</string>
+	<key>No providers to check</key>
+	<string>No providers to check</string>
 	<key>No request</key>
 	<string>No request</string>
 	<key>No sessions found in this profile.</key>
@@ -454,12 +542,20 @@
 	<string>Other</string>
 	<key>Output tokens</key>
 	<string>Output tokens</string>
+	<key>Pause</key>
+	<string>Pause</string>
+	<key>Pause %@</key>
+	<string>Pause %@</string>
+	<key>Pause %@?</key>
+	<string>Pause %@?</string>
 	<key>Pause monitoring</key>
 	<string>Pause monitoring</string>
 	<key>Phase</key>
 	<string>Phase</string>
 	<key>Phase changed</key>
 	<string>Phase changed</string>
+	<key>Pin session context in the menu bar</key>
+	<string>Pin session context in the menu bar</string>
 	<key>Pinned %@</key>
 	<string>Pinned %@</string>
 	<key>Pinned session unavailable</key>
@@ -476,6 +572,8 @@
 	<string>Profiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</string>
+	<key>Provider checked %@</key>
+	<string>Provider checked %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
 	<key>Reading session metadata…</key>
@@ -484,6 +582,8 @@
 	<string>Reads prepaid balance only.</string>
 	<key>Refresh automatically with Claude Code</key>
 	<string>Refresh automatically with Claude Code</string>
+	<key>Refresh status</key>
+	<string>Refresh status</string>
 	<key>Reinstall Command-Line Tool…</key>
 	<string>Reinstall Command-Line Tool…</string>
 	<key>Remind me</key>
@@ -504,8 +604,18 @@
 	<string>Renews %@</string>
 	<key>Renews on</key>
 	<string>Renews on</string>
+	<key>Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.</key>
+	<string>Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.</string>
 	<key>Report an issue</key>
 	<string>Report an issue</string>
+	<key>Report time unavailable</key>
+	<string>Report time unavailable</string>
+	<key>Reported %@</key>
+	<string>Reported %@</string>
+	<key>Reported by Codex when available</key>
+	<string>Reported by Codex when available</string>
+	<key>Reported context window</key>
+	<string>Reported context window</string>
 	<key>Reporting may be delayed. Priority Tier costs excluded.</key>
 	<string>Reporting may be delayed. Priority Tier costs excluded.</string>
 	<key>Reporting may lag the Anthropic website. Priority Tier costs excluded.</key>
@@ -516,6 +626,22 @@
 	<string>Request token counts are unavailable.</string>
 	<key>Reset</key>
 	<string>Reset</string>
+	<key>Resume</key>
+	<string>Resume</string>
+	<key>Resume %@</key>
+	<string>Resume %@</string>
+	<key>Retry</key>
+	<string>Retry</string>
+	<key>Retry %@</key>
+	<string>Retry %@</string>
+	<key>Retrying %@…</key>
+	<string>Retrying %@…</string>
+	<key>Retrying…</key>
+	<string>Retrying…</string>
+	<key>Review</key>
+	<string>Review</string>
+	<key>Review %@ settings</key>
+	<string>Review %@ settings</string>
 	<key>Review possible duplicate Codex profiles</key>
 	<string>Review possible duplicate Codex profiles</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
@@ -546,10 +672,28 @@
 	<string>Session context ready</string>
 	<key>Session history is incomplete; estimates are unavailable.</key>
 	<string>Session history is incomplete; estimates are unavailable.</string>
+	<key>Session monitoring is paused</key>
+	<string>Session monitoring is paused</string>
+	<key>Session timestamps are unavailable or invalid</key>
+	<string>Session timestamps are unavailable or invalid</string>
+	<key>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</key>
+	<string>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</string>
+	<key>Set capacity…</key>
+	<string>Set capacity…</string>
+	<key>Set context capacity for %@</key>
+	<string>Set context capacity for %@</string>
+	<key>Show next reset</key>
+	<string>Show next reset</string>
 	<key>Show pace indicator</key>
 	<string>Show pace indicator</string>
+	<key>Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.</key>
+	<string>Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Shows your 5-hour and token quotas.</string>
+	<key>Sign in to this account in the Codex CLI.</key>
+	<string>Sign in to this account in the Codex CLI.</string>
+	<key>Some checks failed · %@</key>
+	<string>Some checks failed · %@</string>
 	<key>Source</key>
 	<string>Source</string>
 	<key>Source check is stale</key>
@@ -594,6 +738,8 @@
 	<string>This key lets apps call DeepSeek models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</string>
 	<key>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
 	<string>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</string>
+	<key>This turns the provider off. Resume it in Settings under Providers.</key>
+	<string>This turns the provider off. Resume it in Settings under Providers.</string>
 	<key>Today's totals are not yet fully reported by Anthropic.</key>
 	<string>Today's totals are not yet fully reported by Anthropic.</string>
 	<key>Track renewal date</key>
@@ -618,6 +764,8 @@
 	<string>Usage Details</string>
 	<key>Usage and balance alerts</key>
 	<string>Usage and balance alerts</string>
+	<key>Usage is temporarily unavailable. Try again shortly.</key>
+	<string>Usage is temporarily unavailable. Try again shortly.</string>
 	<key>User-configured capacity</key>
 	<string>User-configured capacity</string>
 	<key>Valid key</key>
@@ -646,6 +794,8 @@
 	<string>Waiting for browser authorization…</string>
 	<key>Website &amp; source code</key>
 	<string>Website &amp; source code</string>
+	<key>What to use next</key>
+	<string>What to use next</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</string>
 	<key>Works for usage monitoring.</key>
@@ -662,6 +812,8 @@
 	<string>Z.ai key is valid, but this account has no GLM Coding Plan</string>
 	<key>Z.ai monitoring supports GLM Coding Plans only. Standard API billing and balance are not available through an API.</key>
 	<string>Z.ai monitoring supports GLM Coding Plans only. Standard API billing and balance are not available through an API.</string>
+	<key>Z.ai usage requires an active GLM Coding Plan on this account.</key>
+	<string>Z.ai usage requires an active GLM Coding Plan on this account.</string>
 	<key>data is stale</key>
 	<string>data is stale</string>
 	<key>error</key>
@@ -676,6 +828,12 @@
 	<string>low balance</string>
 	<key>nearly used up</key>
 	<string>nearly used up</string>
+	<key>paused</key>
+	<string>paused</string>
+	<key>resets in %@</key>
+	<string>resets in %@</string>
+	<key>stale</key>
+	<string>stale</string>
 	<key>under 1% left</key>
 	<string>under 1% left</string>
 	<key>~%@ projected by reset</key>
