@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 @main
@@ -20,7 +21,7 @@ struct AgentMeterApp: App {
         MenuBarExtra {
             MenuContent(store: store, settings: settings, sessionStore: sessionStore)
         } label: {
-            MenuBarLabel(store: store, settings: settings)
+            MenuBarLabel(store: store, settings: settings, sessionStore: sessionStore)
         }
         .menuBarExtraStyle(.window)
 
@@ -44,31 +45,30 @@ struct AgentMeterApp: App {
 /// The menu bar label is the only view guaranteed to exist for the app's whole
 /// lifetime, so it also hosts the observer that opens the Usage Details window
 /// for agentmeter://details (MenuContent only exists while the dropdown is open).
-private struct MenuBarLabel: View {
+struct MenuBarLabel: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
+    @ObservedObject var sessionStore: SessionContextStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Group {
-            if settings.menuBarStyle == .icon {
-                Image(nsImage: MenuBarTitleRenderer.iconImage(
-                    severity: store.worstMenuBarSeverity,
-                    accessibilityDescription: store.menuBarAccessibilityDescription
-                ))
-            } else if settings.showNextReset {
-                NextQuotaClock(sources: store.nextQuotaSources) { ranking, now in
-                    if let choice = ranking.choices.first(where: { settings.showsInMenuBar($0.reading.providerID) }) {
-                        Image(nsImage: MenuBarTitleRenderer.image(
-                            entries: [(choice.pinTitle(at: now), .normal)],
-                            accessibilityDescription: choice.pinAccessibilityDescription(at: now)
-                        ))
-                    } else {
-                        providerTitle
-                    }
+            if settings.sessionContext.pinsContextInMenuBar || (settings.showNextReset && settings.menuBarStyle != .icon) {
+                MenuBarClockLabel { now in
+                    let pin = settings.sessionContext.pinsContextInMenuBar ? sessionPin(now: now) : nil
+                    let reset = nextReset(at: now)
+                    label(pin: pin, reset: reset, now: now)
+                        .onChange(of: pin?.status) { _, _ in
+                            if let pin { AccessibilityNotification.Announcement(pin.accessibilityDescription).post() }
+                        }
+                        .onChange(of: reset?.id) { _, _ in
+                            if let reset {
+                                AccessibilityNotification.Announcement(reset.pinAccessibilityDescription(at: now)).post()
+                            }
+                        }
                 }
             } else {
-                providerTitle
+                label(pin: nil)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .agentMeterOpenUsageDetails)) { _ in
@@ -77,12 +77,72 @@ private struct MenuBarLabel: View {
         }
     }
 
-    private var providerTitle: some View {
-        Image(nsImage: MenuBarTitleRenderer.image(
-            entries: store.menuBarEntries,
-            accessibilityDescription: store.menuBarAccessibilityDescription
-        ))
+    func sessionPin(now: Date) -> SessionContextMenuBarPin {
+        SessionContextMenuBarPin(
+            availability: sessionStore.availability,
+            hasApprovedProfiles: sessionStore.configuration.sources.contains(where: \.isEnabled),
+            transcript: sessionStore.transcript,
+            capacity: sessionStore.effectiveCapacity,
+            direction: settings.countDirection,
+            checkedAt: sessionStore.lastCheckedAt,
+            now: now,
+            ttl: sessionStore.sourceCheckLifetime
+        )
     }
+
+    func nextReset(at now: Date) -> NextQuota.Choice? {
+        guard settings.showNextReset, settings.menuBarStyle != .icon else { return nil }
+        return NextQuota.rank(store.nextQuotaSources, at: now).choices.first {
+            settings.showsInMenuBar($0.reading.providerID)
+        }
+    }
+
+    private func label(pin: SessionContextMenuBarPin?, reset: NextQuota.Choice? = nil, now: Date = Date()) -> some View {
+        let rendered = image(pin: pin, reset: reset, now: now)
+        return Image(nsImage: rendered).accessibilityLabel(rendered.accessibilityDescription ?? L("AgentMeter"))
+    }
+
+    func image(pin: SessionContextMenuBarPin?, reset: NextQuota.Choice? = nil, now: Date = Date()) -> NSImage {
+        let summary = reset?.pinAccessibilityDescription(at: now) ?? store.menuBarAccessibilityDescription
+        let description = [summary, pin?.accessibilityDescription]
+            .compactMap { $0 }.joined(separator: ". ")
+        if settings.menuBarStyle == .icon {
+            return MenuBarTitleRenderer.iconImage(severity: store.worstMenuBarSeverity, accessibilityDescription: description)
+        }
+        var entries: [(text: String, severity: MenuBarSeverity)] = reset.map {
+            [($0.pinTitle(at: now), .normal)]
+        } ?? store.menuBarProviderEntries
+        if let pin { entries.append((pin.text, pin.severity)) }
+        if entries.isEmpty { entries.append((L("AgentMeter"), .normal)) }
+        return MenuBarTitleRenderer.image(entries: entries, accessibilityDescription: description)
+    }
+}
+
+/// MenuBarExtra extracts a status image from its label. A TimelineView in
+/// that label can stall AppKit when the pin is toggled while the menu is
+/// closed. Keep the label as an image and invalidate only its presentation.
+struct MenuBarClockLabel<Content: View>: View {
+    @ViewBuilder let content: (Date) -> Content
+    @StateObject private var clock = MenuBarClock()
+
+    var body: some View {
+        content(clock.now)
+            .onReceive(Timer.publish(every: 5, tolerance: 1, on: .main, in: .common).autoconnect()) { _ in
+                clock.objectWillChange.send()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSSystemClockDidChange).receive(on: RunLoop.main)) { _ in
+                clock.objectWillChange.send()
+            }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in
+                clock.objectWillChange.send()
+            }
+    }
+}
+
+private final class MenuBarClock: ObservableObject {
+    let objectWillChange = ObservableObjectPublisher()
+    // Always use wall time, including when a source update arrives between ticks.
+    var now: Date { Date() }
 }
 
 extension Notification.Name {

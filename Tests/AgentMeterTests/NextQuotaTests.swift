@@ -165,6 +165,57 @@ final class NextQuotaTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testResetAndContextPinsShareTheTitleAndRespectVisibility() async throws {
+        _ = NSApplication.shared
+        let suite = "NextQuotaPins.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = SettingsStore(defaults: defaults)
+        let sessions = SessionContextStore(settings: settings, pollInterval: nil)
+        defer { sessions.stop() }
+        let sources = [source("claude", pair(14, 42, reset: 900)),
+                       source("antigravity", pair(21, 23, reset: 240, pool: .gemini))]
+        let providers = sources.map { PinReading(source: $0) }
+        let store = UsageStore(settings: settings, providers: providers)
+        let menu = MenuBarLabel(store: store, settings: settings, sessionStore: sessions)
+        for _ in 0..<150 {
+            if sources.allSatisfy({ store.state(for: $0.id).usage != nil }) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertNil(menu.nextReset(at: now))
+        settings.showNextReset = true
+        settings.setShowsInMenuBar(true, for: "antigravity")
+        settings.setShowsInMenuBar(true, for: "claude")
+        XCTAssertEqual(menu.nextReset(at: now)?.reading.providerID, "antigravity")
+        settings.setShowsInMenuBar(false, for: "antigravity")
+        let reset = try XCTUnwrap(menu.nextReset(at: now))
+        XCTAssertEqual(reset.reading.providerID, "claude")
+        let context = menu.sessionPin(now: now)
+        let image = menu.image(pin: context, reset: reset, now: now)
+        let spoken = try XCTUnwrap(image.accessibilityDescription)
+        XCTAssertTrue(spoken.contains(context.accessibilityDescription))
+        XCTAssertTrue(spoken.contains(reset.pinAccessibilityDescription(at: now)))
+        XCTAssertFalse(spoken.contains("example.test"))
+        XCTAssertLessThanOrEqual(image.size.height, 22)
+        XCTAssertLessThan(image.size.width, 260)
+        XCTAssertNil(menu.nextReset(at: now.addingTimeInterval(300)))
+        settings.menuBarStyle = .icon
+        XCTAssertNil(menu.nextReset(at: now))
+        settings.menuBarStyle = .compact
+        settings.setShowsInMenuBar(false, for: "claude")
+        XCTAssertNil(menu.nextReset(at: now))
+    }
+
+    private struct PinReading: UsageProvider {
+        let source: NextQuota.Source
+        var id: String { source.id }
+        let displayName = "name@example.test"
+        let shortCode = "Fx"
+        let isDetected = true
+        func fetch() async throws -> ProviderUsage { try XCTUnwrap(source.state.usage) }
+    }
+
     private func window(_ used: Double, _ kind: ResetGuidance.Window = .short,
                         reset: TimeInterval? = 1_440, pool: UsageWindow.Pool = .shared) -> UsageWindow {
         UsageWindow(label: "Fixture", usedPercent: used, resetsAt: reset.map(now.addingTimeInterval),

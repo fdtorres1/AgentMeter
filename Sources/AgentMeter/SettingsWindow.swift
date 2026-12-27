@@ -839,7 +839,7 @@ private struct DisplaySettingsTab: View {
                 Toggle(L("Show pace indicator"), isOn: $settings.showPaceIndicator)
                 Toggle(isOn: $settings.showNextReset) {
                     Text(L("Show next reset"))
-                    Text(L("Use the earliest reset with usable quota among providers shown in the menu bar."))
+                    Text(L("Replace quota numbers with the soonest usable reset among providers pinned to the menu bar."))
                 }
                 .disabled(settings.menuBarStyle == .icon)
             }

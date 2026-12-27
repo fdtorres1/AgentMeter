@@ -11,13 +11,16 @@ struct SessionContextSettings: View {
     @State private var selected: Set<String> = []
     @State private var candidateNicknames: [String: String] = [:]
     @State private var editingProfile: SessionContextSource?
+    @State private var editingCapacity: SessionContextSource?
+    @State private var capacityText = ""
     @State private var nickname = ""
     @State private var isDiscovering = true
     @State private var discoveryMessage: String?
     @State private var advanced = false
 
     private var profiles: [SessionContextSource] {
-        settings.sessionContext.profileCandidates(discovered: detected + manualCandidates).map { profile in
+        let codex = SessionSourceDiscovery.codexSources(accounts: settings.codexExtraAccounts)
+        return settings.sessionContext.profileCandidates(discovered: codex + detected + manualCandidates).map { profile in
             guard let nickname = candidateNicknames[profile.id] else { return profile }
             var renamed = profile
             renamed.nickname = nickname
@@ -34,15 +37,20 @@ struct SessionContextSettings: View {
     var body: some View {
         Form {
             Section {
-                if isDiscovering && profiles.isEmpty {
+                Toggle(L("Pin session context in the menu bar"), isOn: $settings.sessionContext.pinsContextInMenuBar)
+            } footer: {
+                Text(L("Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                if isDiscovering {
                     ProgressView(L("Looking for profiles…")).controlSize(.small)
-                } else if profiles.isEmpty {
-                    Text(L("No supported profiles found. Add a folder in Advanced for a custom Antigravity layout."))
-                        .foregroundStyle(.secondary)
                 }
                 ForEach(profiles) { profile in
                     HStack {
-                        Toggle(SessionContextPresentation.source(profile), isOn: Binding(
+                        Toggle(profileName(profile), isOn: Binding(
                             get: { selected.contains(profile.id) },
                             set: { if $0 { selected.insert(profile.id) } else { selected.remove(profile.id) } }
                         ))
@@ -52,13 +60,16 @@ struct SessionContextSettings: View {
                             nickname = profile.friendlyName ?? ""
                             editingProfile = profile
                         }
-                        .accessibilityLabel(String(format: L("Rename %@"), SessionContextPresentation.source(profile)))
+                        .accessibilityLabel(String(format: L("Rename %@"), profileName(profile)))
                     }
                 }
             } header: {
                 Text(L("Profiles")).accessibilityAddTraits(.isHeader)
             } footer: {
                 if !profiles.isEmpty {
+                    Text(L("Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring."))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(L("Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -113,6 +124,9 @@ struct SessionContextSettings: View {
             .padding(20)
             .frame(width: 320)
         }
+        .sheet(item: $editingCapacity) { profile in
+            capacityEditor(for: profile)
+        }
     }
 
     private var advancedOptions: some View {
@@ -122,10 +136,22 @@ struct SessionContextSettings: View {
             if let discoveryMessage { Text(discoveryMessage).font(.caption).foregroundStyle(.secondary) }
             ForEach(settings.sessionContext.sources) { source in
                 HStack {
-                    Text(SessionContextPresentation.source(source))
+                    VStack(alignment: .leading) {
+                        Text(profileName(source))
+                        let capacity = settings.sessionContext.effectiveCapacity(for: source)
+                        let fallback = source.kind == .codex ? L("Reported by Codex when available") : L("Unknown")
+                        Text(String(format: L("Context capacity: %@"), capacity?.formatted() ?? fallback))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Spacer()
+                    Button(L("Set capacity…")) {
+                        capacityText = settings.sessionContext.effectiveCapacity(for: source).map(String.init) ?? ""
+                        editingCapacity = source
+                    }
+                    .accessibilityLabel(String(format: L("Set context capacity for %@"), profileName(source)))
                     Button(L("Remove")) { remove(source) }
-                        .accessibilityLabel(String(format: L("Remove %@"), SessionContextPresentation.source(source)))
+                        .accessibilityLabel(String(format: L("Remove %@"), profileName(source)))
                 }
             }
             Divider()
@@ -133,21 +159,48 @@ struct SessionContextSettings: View {
                 get: { Int(settings.sessionContext.validatedTTL / 60) },
                 set: { var value = settings.sessionContext; value.cacheTTL = Double($0 * 60); settings.sessionContext = value }
             ), in: 1...60) {
-                Text(String(format: L("Assumed cache lifetime: %d minutes"), Int(settings.sessionContext.validatedTTL / 60)))
+                Text(String(format: L("Antigravity cache lifetime: %d minutes"), Int(settings.sessionContext.validatedTTL / 60)))
             }
-            HStack {
-                Text(L("User-configured capacity"))
-                TextField(L("Off / unknown"), value: Binding(
-                    get: { settings.sessionContext.contextCapacity ?? 0 },
-                    set: { var value = settings.sessionContext; value.contextCapacity = $0 > 0 ? min($0, 1_000_000_000) : nil; settings.sessionContext = value }
-                ), format: .number)
-                .frame(width: 100)
-                .accessibilityLabel(L("User-configured capacity"))
-            }
-            Text(L("Enter 0 for unknown. No model capacity is inferred."))
+            Text(L("Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown."))
+                .font(.caption).foregroundStyle(.secondary)
+            Text(L("Clear a manual capacity to use the window reported by Codex when available."))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(.top, 8)
+    }
+
+    private func profileName(_ source: SessionContextSource) -> String {
+        SessionContextPresentation.source(source, accounts: settings.codexExtraAccounts)
+    }
+
+    private func capacityEditor(for profile: SessionContextSource) -> some View {
+        let capacity = Int(capacityText.trimmingCharacters(in: .whitespacesAndNewlines))
+        let canSave = capacity.map(SessionContextConfiguration.capacityRange.contains) ?? false
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(String(format: L("Set context capacity for %@"), profileName(profile)))
+                .font(.headline)
+            TextField(L("User-configured capacity"), text: $capacityText)
+                .accessibilityLabel(L("User-configured capacity"))
+            Text(L("Enter a whole number of tokens from 1 to 1 billion, without separators."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack {
+                Button(L("Clear capacity")) { saveCapacity(nil, for: profile) }
+                    .disabled(settings.sessionContext.effectiveCapacity(for: profile) == nil)
+                Spacer()
+                Button(L("Cancel")) { editingCapacity = nil }.keyboardShortcut(.cancelAction)
+                Button(L("Save")) { saveCapacity(capacity, for: profile) }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canSave)
+            }
+        }
+        .padding(20)
+        .frame(width: 340)
+    }
+
+    private func saveCapacity(_ capacity: Int?, for profile: SessionContextSource) {
+        settings.sessionContext.setCapacity(capacity, for: profile)
+        editingCapacity = nil
     }
 
     private func confirmSelection() {

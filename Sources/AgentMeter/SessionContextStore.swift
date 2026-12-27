@@ -16,7 +16,7 @@ final class SessionContextStore: ObservableObject {
     @Published private(set) var historyLimited = false
     @Published private(set) var catalogLimited = false
     @Published private(set) var detailsFocusRequest: UInt = 0
-    private var hasIncompleteRecord = false
+    private(set) var hasIncompleteRecord = false
     private var predictionHistoryLimited = false
     private var caughtUp = false
 
@@ -27,7 +27,7 @@ final class SessionContextStore: ObservableObject {
     private let makeRead: (SessionContextSource) -> Read
     private let pollInterval: TimeInterval?
     private var read: Read
-    private var parser = AntigravitySessionParser()
+    private var parser: any SessionMetadataParser = AntigravitySessionParser()
     private var observedURL: URL?
     private var generation: UInt64 = 0
     private var task: Task<Void, Never>?
@@ -68,7 +68,16 @@ final class SessionContextStore: ObservableObject {
         timer?.invalidate()
     }
 
+    var isCodex: Bool { selectedSource?.kind == .codex }
+    var sourceCheckLifetime: TimeInterval { isCodex ? 300 : configuration.validatedTTL }
+
+    /// The same manual override and reported window drive all three surfaces.
+    var effectiveCapacity: Int? {
+        configuration.effectiveCapacity(for: selectedSource) ?? transcript.lastRequest?.codex?.reportedCapacity
+    }
+
     func prediction(now: Date) -> SessionCachePrediction {
+        guard !isCodex else { return .init(kind: .unknown, remainingSeconds: nil, reason: .unsupported) }
         var state = transcript
         if hasIncompleteRecord { state.invalidationReason = .incompleteRequest }
         else if predictionHistoryLimited, state.invalidationReason == nil || state.invalidationReason == .missingTelemetry {
@@ -155,6 +164,9 @@ final class SessionContextStore: ObservableObject {
             self.hasIncompleteRecord = result.hasIncompleteRecord
             if result.isAvailable {
                 let previousRequest = self.parser.state.lastRequest
+                // One pass is at most one record limit, so an oversized
+                // record always starts in a prior pass and precedes all lines.
+                if result.didDropRecord { self.parser.lostRecord() }
                 for line in result.lines { self.parser.consume(line: line) }
                 if self.caughtUp, !newHistoryGap, self.parser.state.lastRequest != previousRequest,
                    self.parser.state.invalidationReason == nil, !result.hasIncompleteRecord {
@@ -209,6 +221,17 @@ final class SessionContextStore: ObservableObject {
         guard value.isEnabled else { availability = .disabled; return }
         selectedSource = Self.activeSource(in: value)
         guard let source = selectedSource else { availability = .noSource; return }
+        if source.kind == .codex {
+            let allowed = SessionSourceDiscovery.codexSources(accounts: settings.codexExtraAccounts)
+            guard allowed.contains(where: { $0.id == source.id && $0.rootPath == source.rootPath }) else {
+                selectedSource = nil
+                availability = .noSource
+                return
+            }
+            parser = CodexSessionParser()
+        } else {
+            parser = AntigravitySessionParser()
+        }
         read = makeRead(source)
         availability = .loading
         installMonitor(source: source, transcriptURL: nil)
@@ -223,7 +246,8 @@ final class SessionContextStore: ObservableObject {
     private func updateConfiguration(_ value: SessionContextConfiguration) {
         let source = Self.activeSource(in: value)
         if configuration.isEnabled != value.isEnabled || selectedSource?.id != source?.id ||
-            selectedSource?.rootPath != source?.rootPath || configuration.selectedSessionID != value.selectedSessionID {
+            selectedSource?.rootPath != source?.rootPath || selectedSource?.kind != source?.kind ||
+            configuration.selectedSessionID != value.selectedSessionID {
             configure(value)
         } else {
             configuration = value
@@ -241,7 +265,7 @@ final class SessionContextStore: ObservableObject {
     private func installMonitor(source: SessionContextSource, transcriptURL: URL?) {
         monitor?.cancel()
         let ticket = generation
-        let urls = [source.brainURL] + (transcriptURL.map { [$0, $0.deletingLastPathComponent()] } ?? [])
+        let urls = [source.sessionsURL] + (transcriptURL.map { [$0, $0.deletingLastPathComponent()] } ?? [])
         monitor = SessionSourceMonitor(urls: urls) { [weak self] in
             Task { @MainActor in
                 guard let self, self.generation == ticket else { return }

@@ -4,17 +4,20 @@ import Darwin
 
 /// Local opt-in only. Paths and identity digests must never enter snapshots or diagnostics.
 struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
-    enum Kind: String, Codable, Sendable { case antigravity, t3Profile, antigravityCLI }
+    enum Kind: String, Codable, Sendable { case antigravity, t3Profile, antigravityCLI, codex }
     let id: String
     let kind: Kind
     private(set) var number: Int
     let rootPath: String
     var isEnabled: Bool
     var nickname: String? = nil
+    var contextCapacity: Int? = nil
 
     init(rootURL: URL, kind: Kind, number: Int, isEnabled: Bool = false) {
-        let path = Self.canonicalPath(rootURL)
-        self.id = Self.digest(path)
+        // Codex candidates come from preferences. Don't probe or resolve a home
+        // before consent, or silently enroll the destination of a symlink.
+        let path = kind == .codex ? rootURL.path : Self.canonicalPath(rootURL)
+        self.id = Self.digest(kind == .codex ? "codex:" + path : path)
         self.kind = kind
         self.number = number
         self.rootPath = path
@@ -22,7 +25,7 @@ struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
     }
 
     var rootURL: URL { URL(fileURLWithPath: rootPath, isDirectory: true) }
-    var brainURL: URL { rootURL.appendingPathComponent("brain", isDirectory: true) }
+    var sessionsURL: URL { rootURL.appendingPathComponent(kind == .codex ? "sessions" : "brain", isDirectory: true) }
 
     var friendlyName: String? {
         guard let nickname else { return nil }
@@ -58,21 +61,36 @@ struct SessionContextSource: Identifiable, Codable, Equatable, Sendable {
 }
 
 struct SessionContextConfiguration: Codable, Equatable, Sendable {
+    static let capacityRange = 1...1_000_000_000
+
     var isEnabled = false
     var sources: [SessionContextSource] = []
     var selectedSourceID: String?
     /// nil follows the most recently modified transcript in the selected profile.
     var selectedSessionID: String?
     var cacheTTL: TimeInterval = 300
-    /// Only this explicit user value permits a percentage; no model-capacity guesses.
-    var contextCapacity: Int?
+    var pinsContextInMenuBar = false
+    /// A legacy capacity set before any profiles were enrolled.
+    private(set) var unassignedLegacyCapacity: Int?
+
+    private enum CodingKeys: String, CodingKey {
+        case isEnabled, sources, selectedSourceID, selectedSessionID, cacheTTL, pinsContextInMenuBar
+        case unassignedLegacyCapacity = "contextCapacity"
+    }
 
     var validatedTTL: TimeInterval {
         cacheTTL.isFinite && (60...3600).contains(cacheTTL) ? cacheTTL : 300
     }
-    var validatedCapacity: Int? {
-        guard let contextCapacity, (1...1_000_000_000).contains(contextCapacity) else { return nil }
-        return contextCapacity
+    func effectiveCapacity(for source: SessionContextSource?) -> Int? {
+        guard let source, let capacity = sources.first(where: { $0.id == source.id })?.contextCapacity,
+              Self.capacityRange.contains(capacity) else { return nil }
+        return capacity
+    }
+
+    mutating func setCapacity(_ capacity: Int?, for source: SessionContextSource) {
+        guard let index = sources.firstIndex(where: { $0.id == source.id }),
+              capacity.map(Self.capacityRange.contains) ?? true else { return }
+        sources[index].contextCapacity = capacity
     }
 
     /// Confirmation enrolls only checked candidates. Previously enrolled sources stay
@@ -91,6 +109,10 @@ struct SessionContextConfiguration: Codable, Equatable, Sendable {
         }
         selectedSourceID = previouslySelected ?? sources.first(where: \.isEnabled)?.id
         isEnabled = sources.contains(where: \.isEnabled)
+        if let capacity = unassignedLegacyCapacity, let source = sources.first(where: \.isEnabled) {
+            setCapacity(capacity, for: source)
+            unassignedLegacyCapacity = nil
+        }
     }
 
     /// Combined display list; unchecked discoveries remain in memory until confirmed.
@@ -105,6 +127,28 @@ struct SessionContextConfiguration: Codable, Equatable, Sendable {
             profiles.append(detected.numbered(number))
         }
         return profiles
+    }
+}
+
+extension SessionContextConfiguration {
+    init(from decoder: Decoder) throws {
+        let data = try decoder.container(keyedBy: CodingKeys.self)
+        isEnabled = try data.decode(Bool.self, forKey: .isEnabled)
+        sources = try data.decode([SessionContextSource].self, forKey: .sources)
+        selectedSourceID = try data.decodeIfPresent(String.self, forKey: .selectedSourceID)
+        selectedSessionID = try data.decodeIfPresent(String.self, forKey: .selectedSessionID)
+        cacheTTL = try data.decode(TimeInterval.self, forKey: .cacheTTL)
+        pinsContextInMenuBar = try data.decodeIfPresent(Bool.self, forKey: .pinsContextInMenuBar) ?? false
+        if let capacity = try data.decodeIfPresent(Int.self, forKey: .unassignedLegacyCapacity),
+           Self.capacityRange.contains(capacity) {
+            if sources.isEmpty {
+                unassignedLegacyCapacity = capacity
+            } else {
+                for index in sources.indices where sources[index].contextCapacity == nil {
+                    sources[index].contextCapacity = capacity
+                }
+            }
+        }
     }
 }
 

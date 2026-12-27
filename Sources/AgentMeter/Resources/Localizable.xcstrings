@@ -1,6 +1,32 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "What to use next": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"What to use next"}},"es":{"stringUnit":{"state":"translated","value":"Qué usar ahora"}}}},
+    "5-hour limit": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"5-hour limit"}},"es":{"stringUnit":{"state":"translated","value":"Límite de 5 horas"}}}},
+    "No fresh usable quota with a known reset.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"No fresh usable quota with a known reset."}},"es":{"stringUnit":{"state":"translated","value":"No hay cuota disponible con datos recientes y un reinicio previsto."}}}},
+    "Codex profiles with the same recent sign-in are grouped.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Codex profiles with the same recent sign-in are grouped."}},"es":{"stringUnit":{"state":"translated","value":"Se agrupan los perfiles de Codex con el mismo inicio de sesión reciente."}}}},
+    "%@ · %@ · resets in %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ · %@ · resets in %@"}},"es":{"stringUnit":{"state":"translated","value":"%@ · %@ · se reinicia en %@"}}}},
+    "%@, %@, resets in %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@, %@, resets in %@"}},"es":{"stringUnit":{"state":"translated","value":"%@, %@, se reinicia en %@"}}}},
+    "%@ is tighter, %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ is tighter, %@"}},"es":{"stringUnit":{"state":"translated","value":"%@ es más restrictivo, %@"}}}},
+    "%@ also applies, %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ also applies, %@"}},"es":{"stringUnit":{"state":"translated","value":"%@ también se aplica, %@"}}}},
+    "%@ ↻ %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ ↻ %@"}},"es":{"stringUnit":{"state":"translated","value":"%@ ↻ %@"}}}},
+    "Show next reset": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Show next reset"}},"es":{"stringUnit":{"state":"translated","value":"Mostrar el próximo reinicio"}}}},
+    "Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Replace quota numbers with the soonest usable reset among providers pinned to the menu bar."}},"es":{"stringUnit":{"state":"translated","value":"Sustituye las cuotas por el próximo reinicio con cuota disponible entre los proveedores fijados en la barra de menús."}}}},
+    "Reported by Codex when available": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reported by Codex when available"}},"es":{"stringUnit":{"state":"translated","value":"La que indique Codex si está disponible"}}}},
+    "Codex · Default": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Codex · Default"}},"es":{"stringUnit":{"state":"translated","value":"Codex · Predeterminado"}}}},
+    "Codex profile %d": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Codex profile %d"}},"es":{"stringUnit":{"state":"translated","value":"Perfil de Codex %d"}}}},
+    "Reported %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reported %@"}},"es":{"stringUnit":{"state":"translated","value":"Registrado %@"}}}},
+    "Report time unavailable": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Report time unavailable"}},"es":{"stringUnit":{"state":"translated","value":"Hora del registro no disponible"}}}},
+    "Context reset. Waiting for new usage.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Context reset. Waiting for new usage."}},"es":{"stringUnit":{"state":"translated","value":"Contexto restablecido. A la espera de nuevos datos de uso."}}}},
+    "Model changed. Waiting for new usage.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Model changed. Waiting for new usage."}},"es":{"stringUnit":{"state":"translated","value":"El modelo cambió. A la espera de nuevos datos de uso."}}}},
+    "Last request total unavailable": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Last request total unavailable"}},"es":{"stringUnit":{"state":"translated","value":"Total de la última solicitud no disponible"}}}},
+    "Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions."}},"es":{"stringUnit":{"state":"translated","value":"El contexto usa el total de la última solicitud registrada. La entrada incluye los tokens en caché. El seguimiento se basa en los cambios de archivos, sin detectar la ventana activa."}}}},
+    "Last request total": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Last request total"}},"es":{"stringUnit":{"state":"translated","value":"Total de la última solicitud"}}}},
+    "Reported context window": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Reported context window"}},"es":{"stringUnit":{"state":"translated","value":"Ventana de contexto indicada"}}}},
+    "Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring."}},"es":{"stringUnit":{"state":"translated","value":"Codex muestra el perfil predeterminado y las cuentas configuradas, aunque no haya sesiones. Mostrar las cuotas no activa la supervisión."}}}},
+    "Antigravity cache lifetime: %d minutes": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Antigravity cache lifetime: %d minutes"}},"es":{"stringUnit":{"state":"translated","value":"Duración de la caché de Antigravity: %d minutos"}}}},
+    "Clear a manual capacity to use the window reported by Codex when available.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Clear a manual capacity to use the window reported by Codex when available."}},"es":{"stringUnit":{"state":"translated","value":"Borra la capacidad manual para usar la ventana que indique Codex cuando esté disponible."}}}},
+    "Manual capacity in use": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Manual capacity in use"}},"es":{"stringUnit":{"state":"translated","value":"Capacidad manual en uso"}}}},
     "under 1% left": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"under 1% left"}},"es":{"stringUnit":{"state":"translated","value":"queda menos del 1%"}}}},
     "Gemini": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Gemini"}},"es":{"stringUnit":{"state":"translated","value":"Gemini"}}}},
     "Claude & GPT": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Claude & GPT"}},"es":{"stringUnit":{"state":"translated","value":"Claude y GPT"}}}},
@@ -4346,70 +4372,108 @@
         "es": { "stringUnit": { "state": "translated", "value": "ahora mismo" } }
       }
     },
-    "What to use next": {
+    "Pin session context in the menu bar": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "What to use next" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Qué usar ahora" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Pin session context in the menu bar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar el contexto de sesión en la barra de menús" } }
       }
     },
-    "5-hour limit": {
+    "Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "5-hour limit" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Límite de 5 horas" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Muestra el contexto cuando la supervisión está activa. En el modo Solo icono, VoiceOver lee el contexto y el icono permanece igual." } }
       }
     },
-    "No fresh usable quota with a known reset.": {
+    "Context capacity: %@": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No fresh usable quota with a known reset." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No hay cuota disponible con datos recientes y un reinicio previsto." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Context capacity: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Capacidad de contexto: %@" } }
       }
     },
-    "Codex profiles with the same recent sign-in are grouped.": {
+    "Set capacity…": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Codex profiles with the same recent sign-in are grouped." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Se agrupan los perfiles de Codex con el mismo inicio de sesión reciente." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Set capacity…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar capacidad…" } }
       }
     },
-    "%@ · %@ · resets in %@": {
+    "Set context capacity for %@": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@ · resets in %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@ · se reinicia en %@" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Set context capacity for %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar la capacidad de contexto de %@" } }
       }
     },
-    "%@, %@, resets in %@": {
+    "Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@, %@, resets in %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@, %@, se reinicia en %@" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fija una capacidad en tokens para cada perfil registrado. AgentMeter muestra el recuento medido cuando la capacidad se desconoce." } }
       }
     },
-    "%@ is tighter, %@": {
+    "Enter a whole number of tokens from 1 to 1 billion, without separators.": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ is tighter, %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ es más restrictivo, %@" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a whole number of tokens from 1 to 1 billion, without separators." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Escribe un número entero de tokens entre 1 y mil millones, sin separadores." } }
       }
     },
-    "%@ also applies, %@": {
+    "Clear capacity": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ also applies, %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ también se aplica, %@" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Clear capacity" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Borrar capacidad" } }
       }
     },
-    "%@ ↻ %@": {
+    "<%@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"<%@"}},"es":{"stringUnit":{"state":"translated","value":"<%@"}}}},
+    ">%@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":">%@"}},"es":{"stringUnit":{"state":"translated","value":">%@"}}}},
+    "Ctx %@": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ ↻ %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ ↻ %@" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Ctx %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ctx %@" } }
       }
     },
-    "Show next reset": {
+    "paused": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Show next reset" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mostrar el próximo reinicio" } }
+        "en": { "stringUnit": { "state": "translated", "value": "paused" } },
+        "es": { "stringUnit": { "state": "translated", "value": "en pausa" } }
       }
     },
-    "Use the earliest reset with usable quota among providers shown in the menu bar.": {
+    "Session monitoring is paused": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Use the earliest reset with usable quota among providers shown in the menu bar." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Muestra el reinicio más próximo con cuota disponible entre los proveedores visibles en la barra de menús." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Session monitoring is paused" } },
+        "es": { "stringUnit": { "state": "translated", "value": "La supervisión de sesiones está en pausa" } }
+      }
+    },
+    "Session timestamps are unavailable or invalid": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Session timestamps are unavailable or invalid" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las marcas de tiempo de la sesión no están disponibles o no son válidas" } }
+      }
+    },
+    "stale": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "stale" } },
+        "es": { "stringUnit": { "state": "translated", "value": "sin actualizar" } }
+      }
+    },
+    "%@ used": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ used" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ usado" } }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ libre" } }
+      }
+    },
+    "%@+ used": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@+ used" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@+ usado" } }
+      }
+    },
+    "%@ left (over)": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left (over)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ libre (exceso)" } }
       }
     },
     "~%@ projected by reset": {

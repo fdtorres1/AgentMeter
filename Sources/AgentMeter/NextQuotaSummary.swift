@@ -2,7 +2,7 @@ import AppKit
 import Combine
 import SwiftUI
 
-/// Keeps the open views and the opt-in closed title on the same wall clock.
+/// Recalculate the open menu and details at countdown and freshness boundaries.
 struct NextQuotaClock<Content: View>: View {
     let sources: [NextQuota.Source]
     @ViewBuilder let content: (NextQuota.Ranking, Date) -> Content

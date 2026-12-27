@@ -1,6 +1,6 @@
 # Session Context
 
-Session Context is an optional local Antigravity transcript-metadata monitor
+Session Context is an optional local Antigravity and Codex metadata monitor
 in the menu and Usage Details. It is **off by default**, independent of
 account quota windows, pace, billing, spending and alerts. Agent snapshot
 access does not enable it. Session data stays out of `status.json`, the CLI
@@ -9,7 +9,10 @@ and copied diagnostics.
 ## Setup and selection
 
 1. Open **Settings → Session Context** to see available profiles. Newly
-   detected profiles are unchecked.
+   detected profiles are unchecked. Codex offers the default home and the
+   extra homes configured in AgentMeter, even when they have no sessions.
+   The list uses preferences alone. Quota visibility, account detection and
+   agent access never select a session profile or start monitoring.
 2. Check the profiles you intend to use and click **Monitor selected
    profiles**. Consent applies per profile. AgentMeter catalogs one selected
    profile and opens its selected transcript. **Pause monitoring** stops
@@ -23,7 +26,7 @@ and copied diagnostics.
    `brain`. **Choose T3 profiles folder…** searches only within the folder you
    select, using the bounded legacy directory probes for custom layouts.
 
-Automatic discovery checks for a `brain` directory at these app-data roots:
+Antigravity discovery checks for a `brain` directory at these app-data roots:
 
 | Source | Default app-data root |
 | --- | --- |
@@ -43,17 +46,69 @@ that its transcript telemetry works with the parser.
 Use **Rename…** to supply an optional local profile nickname. The session list
 uses generated labels and relative file activity. Technical model names appear
 in Usage Details after a session has been selected and observed.
-Internal identities digest canonical profile and session directories,
+Internal identities digest profile and session paths,
 keeping pins stable and separating profiles, parent sessions and child
 sessions. Approved paths and digests stay in local preferences and readers.
 
 **Follow latest update** uses the newest transcript modification among the
 checked sessions in the selected profile. It does not track foreground
-activity. Catalogs check up to 256 session directories and 2,048 directory
+activity. Antigravity checks up to 256 session directories and 2,048 directory
 entries per pass. Usage Details shows a notice when the session chooser uses a
 bounded subset. Up to 64 profiles can be enrolled.
 
-## Schema and measurements
+## Codex schema and measurements
+
+Only the selected and approved home is scanned. The default is `~/.codex`.
+Configured extra homes use absolute paths or `~/` paths. Removing or moving
+an extra home revokes its enrollment. The monitor never searches for other
+homes, signs in, launches a CLI or contacts a provider.
+
+Supported files are `sessions/YYYY/MM/DD/rollout-*.jsonl` under the selected
+home. The catalog visits newer date directories first with a shared budget
+of 2,048 entries across the tree. It offers up to 256 files by modification
+time within that scan. An older folder with new activity can be missed, and
+a pin outside the bounded catalog stays unavailable. The profile and full
+relative filename distinguish sessions, even across matching filenames.
+Symlinks are rejected at directory traversal and file open.
+
+The adapter follows OpenAI's [Codex protocol](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/protocol.rs)
+(`TokenCountEvent`, `TokenUsageInfo`, `TokenUsage::tokens_in_context_window`
+and `non_cached_input`). A synthetic pair of records follows.
+
+```jsonl
+{"type":"turn_context","payload":{"model":"example-model"}}
+{"timestamp":"2026-12-04T12:00:00Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":9000},"last_token_usage":{"input_tokens":1000,"cached_input_tokens":800,"output_tokens":50,"total_tokens":1050},"model_context_window":200000}}}
+```
+
+The meter uses the **raw last request total** of 1,050. Input of 1,000
+already includes the 800 cached tokens, giving 200 new tokens and 80%
+measured reuse. Output of 50 includes any reasoning output. The meter
+requires positive input and a reported total consistent with input plus
+nonnegative output. Missing or invalid components remain unavailable.
+An absent or incompatible cache count hides reuse and new input only.
+The reported window applies to that observation. A manual capacity takes
+precedence. This raw ratio can differ from the Codex CLI percentage,
+which adjusts for a baseline. It does not predict the next prompt size.
+
+The cumulative total is used only to distinguish otherwise identical usage
+snapshots. It never contributes tokens to the reading. Repeated snapshots and quota-only
+events cannot advance the displayed report time. Identical consecutive
+requests can be indistinguishable without a changing cumulative marker.
+Timestamps refer to the observed usage event. Old reports keep their age
+even after a successful file check. A source check older than five minutes
+is flagged separately. Missing, reversed and future times are unavailable.
+There is no Codex cache warmth prediction.
+
+The parser accepts a bounded technical model name from `turn_context`.
+A model transition, `compacted`, `context_compacted`, `thread_rolled_back`,
+invalid telemetry or a dropped record clears the preceding measurement.
+Zero-input synthetic fill events cannot establish a request. A new
+`session_meta` record or file generation resets all parser state.
+Missing history can hide the model or the original event behind a repeated
+snapshot. The rollout format is version-dependent and has only been tested
+here with synthetic fixtures.
+
+## Antigravity schema and measurements
 
 The adapter follows the public
 [Antigravity Context Monitor format](https://github.com/souhhcong/antigravity-context-monitor/tree/a97d441dcb56578015d0c59321f00a76d2833f8a)
@@ -92,20 +147,37 @@ by this allowlist. Model effort and planning/execution changes are tracked.
 ## Menu and Usage Details
 
 The menu shows a session switcher and the measured context and age of the
-last completed request. A valid **User-configured capacity** in Advanced
-enables a meter that follows the Display setting for used or remaining.
+last reported request. In **Settings → Session Context → Advanced**, use
+**Set capacity…** next to an enrolled profile to configure its capacity in
+tokens. A capacity enables a meter that follows the Display setting for used or remaining.
 Used shows the measured token count and remaining shows capacity minus that
 count, floored at zero. The bar stops at full and a text notice gives the
-number of tokens over capacity. The capacity is shared across monitored
-sessions and no model limit is inferred. Enter zero to show the measured count
-alone. Missing counts or request times are identified when unavailable.
+number of tokens over capacity. **Clear capacity** restores the reported
+Codex window if available. Otherwise the meter shows the measured count
+by itself. An existing shared capacity transfers to each
+already enrolled profile on upgrade. If no profiles were enrolled when you
+set the shared capacity, it transfers to the first profile you approve for
+monitoring. Switching profiles switches the capacity as well. Missing counts or
+request times are identified when unavailable.
 An old source check is flagged separately from the age of the last request.
 
-**Details** opens Usage Details for the selected session, with exact token
-counts, measured reuse, technical model and phase, timestamps, capacity
-provenance, and the cache estimate with any active blocker.
+**Pin session context in the menu bar** is off by default. Select it in
+**Settings → Session Context** to add the selected session to the closed menu
+bar in Full or Compact mode, on its own or alongside provider quotas. The
+pin shows a compact measured count (for example, `Ctx 84K`), or an explicitly
+labeled used or remaining percentage with a configured or reported capacity. It flags
+overage, pauses, stale checks and unavailable readings. The freshness check
+uses five minutes for Codex and the configured cache lifetime for
+Antigravity. It updates while the menu is closed.
+Icon only mode includes context in the VoiceOver description and keeps the
+quota icon. Pinning does not start monitoring or give AgentMeter access to
+transcripts.
 
-## Estimated warmth
+**Details** opens Usage Details for the selected session, with exact token
+counts, measured reuse, technical model, timestamps and capacity provenance.
+Antigravity also shows the phase and cache estimate with any active blocker.
+
+## Antigravity estimated warmth
 
 **Estimated cache warmth** predicts next-request reuse using the request time and
 a TTL assumption. The default prior is five minutes, adjustable from one to
@@ -163,7 +235,7 @@ Existing local-transcript and network tests are explicitly opt-in through
 `CODEX_LOCAL_SESSION_TEST=1` and `CURSOR_LIVE_TEST=1`.
 
 Public synthetic schema tests do not establish compatibility with every
-Antigravity/T3 build. A host-produced, explicitly designated non-sensitive
+Antigravity, T3 or Codex build. A host-produced, explicitly designated non-sensitive
 session still needs to confirm a particular installed host's filenames and
 field semantics. Synthetic bundle/UI checks must be reported separately from
 this live host gate. Private or clinical transcripts are not needed.

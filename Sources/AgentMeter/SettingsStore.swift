@@ -110,6 +110,7 @@ final class SettingsStore: ObservableObject {
 
     @Published var codexExtraAccounts: [CodexAccountConfig] {
         didSet {
+            removeUnconfiguredCodexSources()
             if let data = try? JSONEncoder().encode(codexExtraAccounts) {
                 defaults.set(data, forKey: Keys.codexExtraAccounts)
             } else {
@@ -213,6 +214,22 @@ final class SettingsStore: ObservableObject {
         } else {
             self.subscriptionRenewals = [:]
         }
+        removeUnconfiguredCodexSources()
+    }
+
+    /// Removing or moving an extra home revokes consent. Keep a missing
+    /// selection explicit so the monitor cannot jump to another profile.
+    private func removeUnconfiguredCodexSources() {
+        guard sessionContext.sources.contains(where: { $0.kind == .codex }) else { return }
+        let allowed = SessionSourceDiscovery.codexSources(accounts: codexExtraAccounts)
+        var value = sessionContext
+        value.sources.removeAll { source in
+            source.kind == .codex && !allowed.contains { $0.id == source.id && $0.rootPath == source.rootPath }
+        }
+        guard value.sources.count != sessionContext.sources.count else { return }
+        value.selectedSourceID = value.selectedSourceID ?? sessionContext.sources.first(where: \.isEnabled)?.id
+        value.isEnabled = value.isEnabled && value.sources.contains(where: \.isEnabled)
+        sessionContext = value
     }
 
     func addCodexAccount(_ account: CodexAccountConfig) {
