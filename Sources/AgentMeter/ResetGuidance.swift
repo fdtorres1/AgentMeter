@@ -1,24 +1,12 @@
 import Foundation
+import AgentMeterStatusKit
 
 /// Percentages describe shares of different allowances, never a combined
 /// amount of usable work. Known pairs apply to the same activity.
 struct ResetGuidance: Equatable {
-    static let freshness: TimeInterval = 300
+    static let freshness = QuotaRules.freshness
     static let reminderLead: TimeInterval = 30 * 60
-    // Some providers timestamp the request just before the server samples usage.
-    private static let responseSkew: TimeInterval = 5
-
-    enum Window: Int {
-        case short = 18000, weekly = 604800, monthly = 2592000
-
-        var name: String {
-            switch self {
-            case .short: L("5h limit")
-            case .weekly: L("Weekly limit")
-            case .monthly: L("30-day limit")
-            }
-        }
-    }
+    typealias Window = QuotaRules.Window
 
     struct Limit: Equatable {
         let window: Window
@@ -88,30 +76,30 @@ struct ResetGuidance: Equatable {
     }
 
     static func readings(providerID: String, usage: ProviderUsage, now: Date) -> [Self] {
-        guard let measured = usage.asOf, (0..<freshness).contains(now.timeIntervalSince(measured)),
-              usage.apiUsage == nil else { return [] }
-        let codex = providerID == "codex" || (providerID.hasPrefix("codex:") &&
-            UUID(uuidString: String(providerID.dropFirst(6))) != nil)
-        guard codex || providerID == "claude" || providerID == "antigravity" else { return [] }
-        let pools: [UsageWindow.Pool] = providerID == "antigravity" ? [.gemini, .thirdParty] : [.shared]
-        let excludesOpus = providerID == "claude" && usage.windows.contains { $0.pool == .opus }
+        let status = StatusSnapshotWriter.mapProvider(
+            .init(id: providerID, displayName: "", state: .ready(usage)), now: now
+        )
+        return QuotaRules.readings(status, at: now).compactMap(Self.init)
+    }
 
-        return pools.compactMap { pool in
-            let windows = usage.windows.filter { $0.pool == pool }
-            let limits = windows.compactMap { window -> Limit? in
-                guard let duration = window.windowDuration,
-                      let seconds = Int(exactly: duration), let kind = Window(rawValue: seconds),
-                      (0...100).contains(window.usedPercent),
-                      let reset = window.resetsAt, reset > now,
-                      reset.timeIntervalSince(measured) <= duration + responseSkew else { return nil }
-                return Limit(window: kind, used: window.usedPercent, reset: reset)
-            }.sorted { $0.reset == $1.reset ? $0.window.rawValue < $1.window.rawValue : $0.reset < $1.reset }
-            // Never turn an incomplete or invalid pair into single-window advice.
-            guard limits.count == windows.count, let first = limits.first else { return nil }
-            let pair = limits.count == 2 && Set(limits.map(\.window)) == [.short, .weekly]
-            guard pair || (codex && limits.count == 1) else { return nil }
-            return Self(pool: pool, providerID: providerID, measured: measured, first: first,
-                        later: pair ? limits.last : nil, excludesOpus: excludesOpus)
+    init?(_ item: QuotaRules.Assessment) {
+        guard let pool = UsageWindow.Pool(rawValue: item.pool), let measured = item.provider.asOf,
+              let limit = item.limits.first else { return nil }
+        self.pool = pool
+        self.measured = measured
+        providerID = item.provider.id
+        first = Limit(window: limit.window, used: limit.used, reset: limit.reset)
+        later = item.limits.dropFirst().first.map { Limit(window: $0.window, used: $0.used, reset: $0.reset) }
+        excludesOpus = providerID == "claude" && item.provider.windows.contains { $0.pool == "opus" }
+    }
+}
+
+extension QuotaRules.Window {
+    var name: String {
+        switch self {
+        case .short: L("5h limit")
+        case .weekly: L("Weekly limit")
+        case .monthly: L("30-day limit")
         }
     }
 }

@@ -126,7 +126,8 @@ struct ClaudeAPIProvider: UsageProvider {
         )
         return ProviderUsage(
             planName: L("Organization"), windows: [], asOf: observedAt,
-            balance: BalanceInfo(remaining: costUSD, used: nil, currencySymbol: "$", kind: .spent),
+            balance: BalanceInfo(remaining: costUSD, used: nil, currencySymbol: "$", kind: .spent,
+                                 unit: "USD", scope: "organization"),
             apiUsage: summary
         )
     }
