@@ -56,17 +56,32 @@ private struct MenuBarLabel: View {
                     severity: store.worstMenuBarSeverity,
                     accessibilityDescription: store.menuBarAccessibilityDescription
                 ))
+            } else if settings.showNextReset {
+                NextQuotaClock(sources: store.nextQuotaSources) { ranking, now in
+                    if let choice = ranking.choices.first(where: { settings.showsInMenuBar($0.reading.providerID) }) {
+                        Image(nsImage: MenuBarTitleRenderer.image(
+                            entries: [(choice.pinTitle(at: now), .normal)],
+                            accessibilityDescription: choice.pinAccessibilityDescription(at: now)
+                        ))
+                    } else {
+                        providerTitle
+                    }
+                }
             } else {
-                Image(nsImage: MenuBarTitleRenderer.image(
-                    entries: store.menuBarEntries,
-                    accessibilityDescription: store.menuBarAccessibilityDescription
-                ))
+                providerTitle
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .agentMeterOpenUsageDetails)) { _ in
             openWindow(id: "usage-details")
             NSApp.activate(ignoringOtherApps: true)
         }
+    }
+
+    private var providerTitle: some View {
+        Image(nsImage: MenuBarTitleRenderer.image(
+            entries: store.menuBarEntries,
+            accessibilityDescription: store.menuBarAccessibilityDescription
+        ))
     }
 }
 

@@ -8,6 +8,8 @@
 	<string>% usado</string>
 	<key>%@ / %@ tokens</key>
 	<string>%@ / %@ tokens</string>
+	<key>%@ also applies, %@</key>
+	<string>%@ también se aplica, %@</string>
 	<key>%@ at %@%%</key>
 	<string>%@ al %@%%</string>
 	<key>%@ balance</key>
@@ -16,6 +18,8 @@
 	<string>Alerta de saldo de %@</string>
 	<key>%@ context tokens</key>
 	<string>%@ tokens de contexto</string>
+	<key>%@ is tighter, %@</key>
+	<string>%@ es más restrictivo, %@</string>
 	<key>%@ quota available again</key>
 	<string>Cuota de %@ disponible de nuevo</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -38,8 +42,12 @@
 	<string>%@ · %@ disponible de nuevo</string>
 	<key>%@ · %@ until %@</key>
 	<string>%@ · %@ hasta %@</string>
+	<key>%@ · %@ · resets in %@</key>
+	<string>%@ · %@ · se reinicia en %@</string>
 	<key>%@ · updated %@</key>
 	<string>%1$@ · se actualizó %2$@</string>
+	<key>%@ ↻ %@</key>
+	<string>%@ ↻ %@</string>
 	<key>%@%@ left</key>
 	<string>%@%@ restante</string>
 	<key>%@%@ remaining</key>
@@ -52,6 +60,8 @@
 	<string>%@, %@</string>
 	<key>%@, %@, %@</key>
 	<string>%@, %@, %@</string>
+	<key>%@, %@, resets in %@</key>
+	<string>%@, %@, se reinicia en %@</string>
 	<key>%@: %@</key>
 	<string>%@: %@</string>
 	<key>%lld%%</key>
@@ -84,6 +94,8 @@
 	<string>Límite de 30 días</string>
 	<key>5 minutes</key>
 	<string>5 minutos</string>
+	<key>5-hour limit</key>
+	<string>Límite de 5 horas</string>
 	<key>5h limit</key>
 	<string>Límite de 5 h</string>
 	<key>7 days before</key>
@@ -246,6 +258,8 @@
 	<string>El app-server de Codex se cerró inesperadamente</string>
 	<key>Codex app-server timed out</key>
 	<string>Se agotó el tiempo de espera del servidor de Codex</string>
+	<key>Codex profiles with the same recent sign-in are grouped.</key>
+	<string>Se agrupan los perfiles de Codex con el mismo inicio de sesión reciente.</string>
 	<key>Codex protocol error</key>
 	<string>Error de protocolo de Codex</string>
 	<key>Codex sign-in unverified</key>
@@ -522,6 +536,8 @@
 	<string>No se encontraron registros de sesión de Codex</string>
 	<key>No completed request available.</key>
 	<string>No hay una solicitud completada disponible.</string>
+	<key>No fresh usable quota with a known reset.</key>
+	<string>No hay cuota disponible con datos recientes y un reinicio previsto.</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No se encontraron fuentes nuevas o se alcanzó el límite.</string>
 	<key>No providers enabled. Open Settings to turn some on.</key>
@@ -720,6 +736,8 @@
 	<string>Ajustes…</string>
 	<key>Show in menu bar</key>
 	<string>Mostrar en la barra de menús</string>
+	<key>Show next reset</key>
+	<string>Mostrar el próximo reinicio</string>
 	<key>Show pace indicator</key>
 	<string>Mostrar indicador de ritmo</string>
 	<key>Shows your 5-hour and token quotas.</key>
@@ -820,6 +838,8 @@
 	<string>Detalles de uso</string>
 	<key>Usage and balance alerts</key>
 	<string>Alertas de uso y saldo</string>
+	<key>Use the earliest reset with usable quota among providers shown in the menu bar.</key>
+	<string>Muestra el reinicio más próximo con cuota disponible entre los proveedores visibles en la barra de menús.</string>
 	<key>User-configured capacity</key>
 	<string>Capacidad configurada por el usuario</string>
 	<key>Valid key</key>
@@ -854,6 +874,8 @@
 	<string>Semanal (Opus)</string>
 	<key>Weekly limit</key>
 	<string>Límite semanal</string>
+	<key>What to use next</key>
+	<string>Qué usar ahora</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>Si faltan datos de uso o están desactualizados, AgentMeter puede pedir una actualización a la CLI como máximo una vez cada cinco minutos. Claude Code puede solicitar acceso al llavero.</string>
 	<key>Window</key>

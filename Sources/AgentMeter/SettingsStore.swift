@@ -95,6 +95,10 @@ final class SettingsStore: ObservableObject {
         didSet { defaults.set(showPaceIndicator, forKey: Keys.showPaceIndicator) }
     }
 
+    @Published var showNextReset: Bool {
+        didSet { defaults.set(showNextReset, forKey: Keys.showNextReset) }
+    }
+
     @Published var agentAccessEnabled: Bool {
         didSet {
             defaults.set(agentAccessEnabled, forKey: Keys.agentAccessEnabled)
@@ -151,6 +155,7 @@ final class SettingsStore: ObservableObject {
         static let balanceNotificationThreshold = "balanceNotificationThreshold"
         static let menuBarStyle = "menuBarStyle"
         static let showPaceIndicator = "showPaceIndicator"
+        static let showNextReset = "showNextReset"
         static let agentAccessEnabled = "agentAccessEnabled"
         static let codexExtraAccounts = "codexExtraAccounts"
         static let subscriptionRenewals = "subscriptionRenewals"
@@ -195,6 +200,7 @@ final class SettingsStore: ObservableObject {
         }
         self.agentAccessEnabled = defaults.bool(forKey: Keys.agentAccessEnabled)
         self.showPaceIndicator = defaults.object(forKey: Keys.showPaceIndicator) as? Bool ?? true
+        self.showNextReset = defaults.bool(forKey: Keys.showNextReset)
         if let data = defaults.data(forKey: Keys.codexExtraAccounts),
            let accounts = try? JSONDecoder().decode([CodexAccountConfig].self, from: data) {
             self.codexExtraAccounts = accounts
