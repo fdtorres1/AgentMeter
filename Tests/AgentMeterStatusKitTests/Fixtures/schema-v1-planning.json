@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "synthetic",
+  "generatedAt": "2026-12-27T18:30:00Z",
+  "planningPolicy": {
+    "preferSubscriptions": true,
+    "prioritizeExpiringQuota": true,
+    "minimumRemainingPercent": 25,
+    "maxConcurrentPerPool": 2,
+    "allowMetered": true,
+    "maxSpendUSD": 1.25
+  },
+  "providers": [
+    {
+      "id": "openrouter",
+      "displayName": "Synthetic account",
+      "state": "ready",
+      "asOf": "2026-12-27T18:29:30Z",
+      "windows": [],
+      "balance": {
+        "amount": 12,
+        "currency": "$",
+        "kind": "remaining",
+        "unit": "USD",
+        "scope": "account"
+      }
+    }
+  ]
+}

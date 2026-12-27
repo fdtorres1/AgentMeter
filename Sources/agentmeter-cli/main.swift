@@ -45,6 +45,10 @@ enum AgentMeterCLI {
             return emitRecommendation(RecommendationCommand.run(
                 snapshotURL: StatusPaths.snapshotFileURL, json: json, now: Date()
             ))
+        case .success(.workload):
+            return emitRecommendation(RecommendationCommand.plan(
+                snapshotURL: StatusPaths.snapshotFileURL, input: .standardInput
+            ))
         case .success(.refresh(let waitSeconds)):
             return runRefresh(waitSeconds: waitSeconds)
         case .success(.doctor):

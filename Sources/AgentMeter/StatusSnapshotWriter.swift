@@ -30,12 +30,14 @@ enum StatusSnapshotWriter {
     nonisolated static func makeSnapshot(
         providers: [ProviderInput],
         appVersion: String,
-        generatedAt: Date = Date()
+        generatedAt: Date = Date(),
+        planningPolicy: WorkloadPolicy? = nil
     ) -> StatusSnapshot {
         StatusSnapshot(
             generatedAt: generatedAt,
             appVersion: appVersion,
-            providers: mapProviders(providers, at: generatedAt)
+            providers: mapProviders(providers, at: generatedAt),
+            planningPolicy: planningPolicy
         )
     }
 
@@ -204,7 +206,8 @@ enum StatusSnapshotWriter {
         }
         let snapshot = makeSnapshot(
             providers: providers,
-            appVersion: appVersion
+            appVersion: appVersion,
+            planningPolicy: settings.workloadPolicy
         )
 
         do {

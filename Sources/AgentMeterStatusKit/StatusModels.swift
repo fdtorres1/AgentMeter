@@ -7,17 +7,21 @@ public struct StatusSnapshot: Codable, Equatable, Sendable {
     public var generatedAt: Date
     public var appVersion: String
     public var providers: [ProviderStatus]
+    /// Optional user defaults for advisory batch requests. Absence disables paid suggestions.
+    public var planningPolicy: WorkloadPolicy?
 
     public init(
         schemaVersion: Int = statusSnapshotSchemaVersion,
         generatedAt: Date,
         appVersion: String,
-        providers: [ProviderStatus]
+        providers: [ProviderStatus],
+        planningPolicy: WorkloadPolicy? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.generatedAt = generatedAt
         self.appVersion = appVersion
         self.providers = providers
+        self.planningPolicy = planningPolicy
     }
 }
 

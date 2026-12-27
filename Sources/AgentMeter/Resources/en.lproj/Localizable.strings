@@ -132,6 +132,8 @@
 	<string>All checks failed · %@</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Allow AgentMeter in System Settings → Notifications.</string>
+	<key>Allow paid suggestions</key>
+	<string>Allow paid suggestions</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -264,6 +266,8 @@
 	<string>Command-line tool installed at %@</string>
 	<key>Command-line tool not on your PATH.</key>
 	<string>Command-line tool not on your PATH.</string>
+	<key>Concurrent jobs per pool</key>
+	<string>Concurrent jobs per pool</string>
 	<key>Connection failed</key>
 	<string>Connection failed</string>
 	<key>Context capacity</key>
@@ -298,6 +302,8 @@
 	<string>Couldn't install the command-line tool: %@</string>
 	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
 	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
+	<key>Count running jobs toward the limit. Profiles that share a quota count together.</key>
+	<string>Count running jobs toward the limit. Profiles that share a quota count together.</string>
 	<key>Ctx %@</key>
 	<string>Ctx %@</string>
 	<key>Default (~/.codex)</key>
@@ -330,6 +336,8 @@
 	<string>Enter 0 for unknown. No model capacity is inferred.</string>
 	<key>Enter a whole number of tokens from 1 to 1 billion, without separators.</key>
 	<string>Enter a whole number of tokens from 1 to 1 billion, without separators.</string>
+	<key>Enter an amount from 0.01 to 1,000,000 USD with up to two decimal places.</key>
+	<string>Enter an amount from 0.01 to 1,000,000 USD with up to two decimal places.</string>
 	<key>Estimate uses a %d-minute assumption and the last request time.</key>
 	<string>Estimate uses a %d-minute assumption and the last request time.</string>
 	<key>Estimated cache warmth</key>
@@ -452,10 +460,14 @@
 	<string>Manual capacity in use</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marks today as the date you verified this renewal on your billing platform.</string>
+	<key>Maximum per plan (USD)</key>
+	<string>Maximum per plan (USD)</string>
 	<key>Measured reuse</key>
 	<string>Measured reuse</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
 	<string>Menu bar monitor for AI coding usage limits.</string>
+	<key>Minimum remaining per window</key>
+	<string>Minimum remaining per window</string>
 	<key>Missing model or request time</key>
 	<string>Missing model or request time</string>
 	<key>Missing telemetry</key>
@@ -542,6 +554,8 @@
 	<string>Other</string>
 	<key>Output tokens</key>
 	<string>Output tokens</string>
+	<key>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</key>
+	<string>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</string>
 	<key>Pause</key>
 	<string>Pause</string>
 	<key>Pause %@</key>
@@ -562,6 +576,16 @@
 	<string>Pinned session unavailable</string>
 	<key>Planning</key>
 	<string>Planning</string>
+	<key>Planning preferences saved.</key>
+	<string>Planning preferences saved.</string>
+	<key>Planning preferences…</key>
+	<string>Planning preferences…</string>
+	<key>Prefer earlier resets</key>
+	<string>Prefer earlier resets</string>
+	<key>Prefer included quota</key>
+	<string>Prefer included quota</string>
+	<key>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</key>
+	<string>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</string>
 	<key>Prepaid credits</key>
 	<string>Prepaid credits</string>
 	<key>Profile</key>
@@ -726,6 +750,8 @@
 	<string>T3 profile %d</string>
 	<key>The key was rejected by Venice.</key>
 	<string>The key was rejected by Venice.</string>
+	<key>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</key>
+	<string>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
@@ -798,6 +824,8 @@
 	<string>What to use next</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</string>
+	<key>Workload planning</key>
+	<string>Workload planning</string>
 	<key>Works for usage monitoring.</key>
 	<string>Works for usage monitoring.</string>
 	<key>Writes a machine-readable usage snapshot (never credentials) to Application Support for the agentmeter command-line tool and other local agents.</key>

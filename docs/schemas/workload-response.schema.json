@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter advisory workload plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recommendationVersion", "evaluatedAt", "advisory", "decisions", "evidence"],
+  "properties": {
+    "recommendationVersion": { "const": 1 },
+    "evaluatedAt": { "$ref": "#/$defs/date" },
+    "advisory": { "const": true },
+    "decisions": {
+      "type": "array", "minItems": 1, "maxItems": 512,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["jobId", "decision", "reasonCodes", "alternatives", "blocked"],
+        "properties": {
+          "jobId": { "$ref": "#/$defs/id" },
+          "decision": { "enum": ["recommend", "defer"] },
+          "routeId": { "$ref": "#/$defs/id" },
+          "poolKey": { "$ref": "#/$defs/key" },
+          "funding": { "enum": ["included", "metered"] },
+          "measuredAt": { "$ref": "#/$defs/date" },
+          "validUntil": { "$ref": "#/$defs/date" },
+          "maxCostUSD": { "$ref": "#/$defs/cost" },
+          "reasonCodes": { "$ref": "#/$defs/reasons" },
+          "alternatives": {
+            "type": "array", "items": { "$ref": "#/$defs/candidate", "required": ["poolKey"], "type": "object" }
+          },
+          "blocked": { "type": "array", "items": { "$ref": "#/$defs/candidate" } }
+        },
+        "if": { "properties": { "decision": { "const": "recommend" } } },
+        "then": {
+          "required": ["routeId", "poolKey", "funding", "measuredAt", "validUntil"],
+          "if": { "properties": { "funding": { "const": "metered" } } },
+          "then": { "required": ["maxCostUSD"] },
+          "else": { "properties": { "maxCostUSD": false } }
+        },
+        "else": {
+          "properties": {
+            "routeId": false, "poolKey": false, "funding": false,
+            "measuredAt": false, "validUntil": false, "maxCostUSD": false
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array", "maxItems": 128,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["poolKey", "funding", "measuredAt", "validUntil", "windows"],
+        "properties": {
+          "poolKey": { "$ref": "#/$defs/key" },
+          "funding": { "enum": ["included", "metered"] },
+          "measuredAt": { "$ref": "#/$defs/date" },
+          "validUntil": { "$ref": "#/$defs/date" },
+          "earliestResetAt": { "$ref": "#/$defs/date" },
+          "limitingWindow": { "$ref": "#/$defs/id" },
+          "remainingPercent": { "$ref": "#/$defs/percent" },
+          "windows": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["window", "remainingPercent", "resetsAt"],
+              "properties": {
+                "window": { "$ref": "#/$defs/id" },
+                "remainingPercent": { "$ref": "#/$defs/percent" },
+                "resetsAt": { "$ref": "#/$defs/date" }
+              }
+            }
+          },
+          "balanceUSD": { "type": "number", "minimum": 0 }
+        },
+        "if": { "properties": { "funding": { "const": "included" } } },
+        "then": {
+          "required": ["earliestResetAt", "limitingWindow", "remainingPercent"],
+          "properties": { "balanceUSD": false, "windows": { "type": "array", "minItems": 1 } }
+        },
+        "else": {
+          "required": ["balanceUSD"],
+          "properties": {
+            "earliestResetAt": false, "limitingWindow": false, "remainingPercent": false,
+            "windows": { "type": "array", "maxItems": 0 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["routeId", "reasonCodes"],
+      "properties": {
+        "routeId": { "$ref": "#/$defs/id" },
+        "poolKey": { "$ref": "#/$defs/key" },
+        "maxCostUSD": { "$ref": "#/$defs/cost" },
+        "reasonCodes": { "$ref": "#/$defs/reasons" }
+      }
+    },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" },
+    "key": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_:-]{0,127}(/[A-Za-z0-9][A-Za-z0-9_-]{0,63})?$" },
+    "date": { "type": "string", "format": "date-time" },
+    "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "cost": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000, "multipleOf": 0.01 },
+    "reasons": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z_]*$" }
+    }
+  }
+}

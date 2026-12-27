@@ -97,7 +97,14 @@
                 "snapshot_unreadable",
                 "snapshot_invalid",
                 "snapshot_unsupported",
-                "recommendation_unavailable"
+                "recommendation_unavailable",
+                "request_too_large",
+                "invalid_request",
+                "unsupported_request_version",
+                "invalid_policy",
+                "invalid_route",
+                "invalid_job",
+                "invalid_in_flight"
               ]
             },
             "message": { "type": "string" }

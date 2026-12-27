@@ -14,6 +14,10 @@ To request an update, call `agentmeter refresh --wait 15` separately and rerun
 the recommendation. The existing [status command](AGENT_INTERFACE.md) still
 provides the detailed usage snapshot.
 
+To distribute a queue across authorized workers, use the separate
+[workload planning contract](WORKLOAD_PLANNING.md). The plain ranking
+shows all eligible included pools before applying batch reserves and slots.
+
 ## JSON contract
 
 The independently versioned [recommendation schema](schemas/recommendation.schema.json)
@@ -101,7 +105,7 @@ labels, file paths, provider error messages, credentials and session data.
 
 Success writes one report to stdout. With `--json`, failures write one
 versioned error envelope to stderr and leave stdout empty. Branch on
-`error.code`; the message is for people. Human mode prints a short error
+`error.code` in automation. The message is for people. Human mode prints a short error
 on stderr.
 
 | Exit | Error code | Meaning |

@@ -178,6 +178,8 @@
 	<string>Fallaron todas las consultas · %@</string>
 	<key>Allow AgentMeter in System Settings → Notifications.</key>
 	<string>Permite las notificaciones de AgentMeter en Ajustes del Sistema → Notificaciones.</string>
+	<key>Allow paid suggestions</key>
+	<string>Permitir sugerencias de pago</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>Una clave de administrador puede ver detalles de facturación y administrar otras claves. AgentMeter solo lee tu saldo; no puede gastar créditos ni cambiar la configuración. Una clave de inferencia es más segura y también funciona con AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -324,6 +326,8 @@
 	<string>Compacto (solo el peor)</string>
 	<key>Compact menu bar (worst only)</key>
 	<string>Barra de menús compacta (solo el peor)</string>
+	<key>Concurrent jobs per pool</key>
+	<string>Tareas simultáneas por cuota compartida</string>
 	<key>Connected</key>
 	<string>Conectado</string>
 	<key>Connection failed</key>
@@ -372,6 +376,8 @@
 	<string>No se pudo leer el uso local de Claude Code. Ejecuta /usage en Claude Code.</string>
 	<key>Count direction</key>
 	<string>Dirección del conteo</string>
+	<key>Count running jobs toward the limit. Profiles that share a quota count together.</key>
+	<string>Las tareas en curso cuentan para el límite. Los perfiles que comparten cuota se cuentan juntos.</string>
 	<key>Credits</key>
 	<string>Créditos</string>
 	<key>Ctx %@</key>
@@ -424,6 +430,8 @@
 	<string>Introduce 0 si se desconoce. No se infiere la capacidad del modelo.</string>
 	<key>Enter a whole number of tokens from 1 to 1 billion, without separators.</key>
 	<string>Escribe un número entero de tokens entre 1 y mil millones, sin separadores.</string>
+	<key>Enter an amount from 0.01 to 1,000,000 USD with up to two decimal places.</key>
+	<string>Ingresa un monto de 0,01 a 1 000 000 USD con un máximo de dos decimales.</string>
 	<key>Estimate uses a %d-minute assumption and the last request time.</key>
 	<string>La estimación usa una suposición de %d minutos y la hora de la última solicitud.</string>
 	<key>Estimated cache warmth</key>
@@ -572,12 +580,16 @@
 	<string>Capacidad manual en uso</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marca hoy como la fecha en que verificaste esta renovación en tu plataforma de facturación.</string>
+	<key>Maximum per plan (USD)</key>
+	<string>Máximo por plan (USD)</string>
 	<key>Measured reuse</key>
 	<string>Reutilización medida</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
 	<string>Monitor de límites de uso de IA para programación en la barra de menús.</string>
 	<key>Menu bar style</key>
 	<string>Estilo de barra de menús</string>
+	<key>Minimum remaining per window</key>
+	<string>Mínimo disponible por período</string>
 	<key>Missing model or request time</key>
 	<string>Falta el modelo o la hora de solicitud</string>
 	<key>Missing telemetry</key>
@@ -698,6 +710,8 @@
 	<string>Otro</string>
 	<key>Output tokens</key>
 	<string>Tokens de salida</string>
+	<key>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</key>
+	<string>Las sugerencias de pago también requieren un presupuesto y un límite de costo en la solicitud. AgentMeter sugiere asignaciones. Tu agente controla los gastos.</string>
 	<key>Pause</key>
 	<string>Pausar</string>
 	<key>Pause %@</key>
@@ -720,6 +734,16 @@
 	<string>Sesión fijada no disponible</string>
 	<key>Planning</key>
 	<string>Planificación</string>
+	<key>Planning preferences saved.</key>
+	<string>Se guardaron las preferencias de planificación.</string>
+	<key>Planning preferences…</key>
+	<string>Preferencias de planificación…</string>
+	<key>Prefer earlier resets</key>
+	<string>Priorizar las cuotas que se restablecen antes</string>
+	<key>Prefer included quota</key>
+	<string>Preferir la cuota incluida</string>
+	<key>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</key>
+	<string>Se guardaron las preferencias. No se pudieron actualizar los datos de la CLI. Intenta actualizar AgentMeter.</string>
 	<key>Prepaid credits</key>
 	<string>Créditos prepagados</string>
 	<key>Pro (24h)</key>
@@ -912,6 +936,8 @@
 	<string>Pool del equipo</string>
 	<key>The key was rejected by Venice.</key>
 	<string>Venice rechazó la clave.</string>
+	<key>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</key>
+	<string>Estos valores ayudan a los agentes locales a repartir tareas. Los agentes pueden ajustar las preferencias de cuota en cada solicitud.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>Esta clave API permite que las apps usen tus créditos de OpenRouter hasta un límite de gasto que tú defines. AgentMeter solo lee cuánto se ha usado; no puede gastar dinero ni cambiar tu cuenta. Si usaste Conectar, OpenRouter creó una clave dedicada solo para AgentMeter que puedes revocar en cualquier momento.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
@@ -1014,6 +1040,8 @@
 	<string>Si faltan datos de uso o están desactualizados, AgentMeter puede pedir una actualización a la CLI como máximo una vez cada cinco minutos. Claude Code puede solicitar acceso al llavero.</string>
 	<key>Window</key>
 	<string>Ventana</string>
+	<key>Workload planning</key>
+	<string>Planificación del trabajo</string>
 	<key>Works for usage monitoring.</key>
 	<string>Funciona para monitorear el uso.</string>
 	<key>Writes a machine-readable usage snapshot (never credentials) to Application Support for the agentmeter command-line tool and other local agents.</key>

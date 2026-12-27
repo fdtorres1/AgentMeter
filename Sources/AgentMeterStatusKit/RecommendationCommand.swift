@@ -61,6 +61,55 @@ public enum RecommendationCommand {
         }
     }
 
+    /// Read a single bounded request. Resolve time and snapshot *after* EOF, since a
+    /// slow producer must not extend the life of usage or spending preferences.
+    public static func plan(snapshotURL: URL, input: FileHandle, now: () -> Date = Date.init) -> Result {
+        do {
+            var data = Data()
+            let limit = WorkloadPlanner.maxRequestBytes
+            do {
+                while let chunk = try input.read(upToCount: min(64 * 1024, limit + 1 - data.count)), !chunk.isEmpty {
+                    data.append(chunk)
+                    if data.count > limit { throw WorkloadValidationError.tooLarge }
+                }
+            } catch let error as WorkloadValidationError {
+                throw error
+            } catch {
+                throw WorkloadValidationError.invalidRequest
+            }
+            guard !data.isEmpty else { throw WorkloadValidationError.invalidRequest }
+            let snapshot = try loadSnapshot(at: snapshotURL)
+            let defaults = snapshot.planningPolicy ?? WorkloadPolicy()
+            guard (try? defaults.validate()) != nil else { throw Failure.snapshotInvalid }
+            let report = RecommendationEngine.evaluate(snapshot, at: now())
+            let plan = try WorkloadPlanner.plan(request: data, report: report, defaults: defaults)
+            let json = String(decoding: try StatusJSON.makeEncoder().encode(plan), as: UTF8.self)
+            return Result(exitCode: 0, stdout: json, stderr: nil)
+        } catch let error as WorkloadValidationError {
+            let message: String
+            switch error {
+            case .invalidReport: return renderError(.recommendationUnavailable, json: true)
+            case .tooLarge: message = "The workload request exceeds \(WorkloadPlanner.maxRequestBytes) bytes."
+            case .invalidRequest: message = "Expected one valid workload request on standard input."
+            case .unsupportedVersion: message = "Unsupported workload request version. Use requestVersion 1."
+            case .invalidPolicy: message = "Check the quota, concurrency and budget limits in policy."
+            case .invalidRoute: message = "Check the route IDs, bindings and cost limits."
+            case .invalidJob: message = "Check job IDs, priorities, eligible routes and cost limits."
+            case .invalidInFlight: message = "Check active assignments, their pool bindings and paid commitments."
+            }
+            let envelope = ErrorEnvelope(error: .init(code: error.rawValue, message: message))
+            guard let data = try? StatusJSON.makeEncoder().encode(envelope) else {
+                return renderError(.recommendationUnavailable, json: true)
+            }
+            return Result(exitCode: error == .unsupportedVersion ? 5 : 1, stdout: nil,
+                          stderr: String(decoding: data, as: UTF8.self))
+        } catch let failure as Failure {
+            return renderError(failure, json: true)
+        } catch {
+            return renderError(.recommendationUnavailable, json: true)
+        }
+    }
+
     public static func loadSnapshot(at url: URL) throws -> StatusSnapshot {
         guard url.isFileURL else { throw Failure.snapshotUnreadable }
         let data: Data

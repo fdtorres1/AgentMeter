@@ -54,6 +54,8 @@ private struct GeneralSettingsTab: View {
     @State private var diagnosticsCopied = false
     @State private var cliInstallPath: String?
     @State private var cliInstallResultMessage: String?
+    @State private var showingPlanningPreferences = false
+    @State private var planningSnapshotFailed = false
 
     var body: some View {
         Form {
@@ -69,6 +71,25 @@ private struct GeneralSettingsTab: View {
                         }
                     }
 
+                if settings.agentAccessEnabled {
+                    Button(L("Planning preferences…")) {
+                        showingPlanningPreferences = true
+                    }
+                    .sheet(isPresented: $showingPlanningPreferences) {
+                        WorkloadSettings(policy: settings.workloadPolicy) { policy in
+                            settings.saveWorkloadPolicy(policy)
+                            if StatusSnapshotWriter.writeIfEnabled(store: store, settings: settings) {
+                                AccessibilityNotification.Announcement(L("Planning preferences saved.")).post()
+                            } else {
+                                // Do not keep publishing earlier, possibly more permissive defaults.
+                                StatusSnapshotWriter.deleteSnapshotFile()
+                                planningSnapshotFailed = true
+                            }
+                        }
+                    }
+                    .alert(L("Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter."),
+                           isPresented: $planningSnapshotFailed) {}
+                }
                 cliToolInstallSection
             } footer: {
                 Text(L("Writes a machine-readable usage snapshot (never credentials) to Application Support for the agentmeter command-line tool and other local agents."))

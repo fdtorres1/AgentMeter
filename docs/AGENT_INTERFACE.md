@@ -39,6 +39,13 @@ Top-level object:
 | `generatedAt` | `String` (ISO 8601) | When the snapshot was written |
 | `appVersion` | `String` | AgentMeter app version |
 | `providers` | `[ProviderStatus]` | Visible providers, in display order |
+| `planningPolicy` | `WorkloadPolicy?` | Local batch preferences, as configured in Settings → General → Planning preferences |
+
+The optional policy uses the [workload policy fields](WORKLOAD_PLANNING.md#preferences).
+A missing policy uses the initial defaults and disables paid suggestions.
+The CLI evaluates each request against the policy in the latest snapshot.
+Saving the settings republishes that snapshot without fetching provider data.
+The plain ranking is independent of these batch preferences.
 
 `ProviderStatus`:
 
@@ -301,7 +308,7 @@ Within `schemaVersion` 1, changes are **additive only** (new optional fields). B
 | 1.12.0 | Added optional Claude API `apiUsage` report on `ProviderStatus` |
 | 1.14.0 | Added optional usage pace and exhaustion estimate fields on `WindowStatus` |
 | 1.17.0 | Added optional `antigravityCredits` on `ProviderStatus` |
-| Unreleased | Added optional Codex identity and credits, observation fractions, window pools, balance units and scopes |
+| Unreleased | Added optional Codex identity and credits, observation fractions, window pools, balance units and scopes, and planning preferences |
 
 ## URL schemes
 
@@ -326,6 +333,7 @@ filesystems).
 ```
 agentmeter status [--json]
 agentmeter recommend [--json]
+agentmeter recommend --json --request - < workload.json
 agentmeter refresh [--wait SECONDS]
 agentmeter doctor
 agentmeter skill
@@ -338,6 +346,7 @@ agentmeter --help
 | `status` | Print human-readable table (default) or raw JSON (`--json`) |
 | `recommend` | Rank included pools, show metered observations and explain exclusions. See [recommendations](RECOMMENDATIONS.md) and the [JSON schema](schemas/recommendation.schema.json). |
 | `refresh` | Ask the running app to refresh. With `--wait N`, wait up to N seconds for the app to write the requested snapshot. |
+| `recommend --json --request -` | Read one [workload request](WORKLOAD_PLANNING.md) from stdin and return per-job recommendations or deferrals. |
 | `doctor` | Redacted environment and snapshot report |
 | `skill` | Print the agent skill markdown for Codex, Claude Code, or Cursor |
 
@@ -346,11 +355,11 @@ agentmeter --help
 | Code | Meaning |
 |------|---------|
 | 0 | Success, including a valid recommendation to defer |
-| 1 | Usage error |
+| 1 | Usage error or invalid workload request |
 | 2 | Missing, unreadable or invalid snapshot, or data unavailable |
 | 3 | AgentMeter not running (`refresh` only) |
 | 4 | Refresh wait timed out |
-| 5 | Unsupported snapshot version for `recommend` |
+| 5 | Unsupported snapshot or workload request version for `recommend` |
 
 `status` prints a staleness warning when `generatedAt` is older than 10 minutes.
 

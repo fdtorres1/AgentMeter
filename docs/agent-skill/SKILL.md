@@ -1,6 +1,6 @@
 ---
 name: agentmeter
-description: Check remaining AI coding usage limits and API balances (Codex, Cursor, Claude Code, Gemini, Antigravity, OpenRouter, DeepSeek, Kimi, Z.ai, Venice) through the local AgentMeter menu bar app before starting large or long-running tasks. Use when planning work that will consume significant model quota, when choosing between providers, when a rate-limit or quota error occurs, or when the user asks how much usage they have left.
+description: Recommend quota pools and plan batches of agent jobs using local AI coding limits and API balances (Codex, Cursor, Claude Code, Gemini, Antigravity, OpenRouter, DeepSeek, Kimi, Z.ai, Venice) through the local AgentMeter menu bar app before starting large or long-running tasks. Use when planning work that will consume significant model quota, when choosing between providers, when a rate-limit or quota error occurs, or when the user asks how much usage they have left.
 ---
 
 # AgentMeter usage check
@@ -17,12 +17,13 @@ starting work you cannot finish within the user's remaining quota.
 - When the user asks about their usage, limits, balance, or reset times.
 - When deciding which provider or model to route work to.
 
-Check once per task, not once per step. The app refreshes itself.
+Check once per decision. Recheck when the evidence expires or the workload changes.
 
 ## Commands
 
 ```bash
 agentmeter recommend --json   # advisory quota ranking
+agentmeter recommend --json --request - < workload.json   # advisory batch plan
 agentmeter status --json      # detailed usage and balances
 ```
 
@@ -39,11 +40,11 @@ Exit codes:
 | Code | Meaning | What to do |
 |------|---------|------------|
 | 0 | Success, including `decision: "defer"` | Read stdout. Defer when there is no suitable, authorized pool. |
-| 1 | Usage error | Check `agentmeter --help`. |
+| 1 | Invalid flags or workload | Check `error.code` and correct the input. |
 | 2 | Snapshot or data unavailable | For a missing snapshot, check Settings → General → "Enable agent & CLI access". For other failures, use the error code. |
 | 3 | App not running (`refresh` only) | Ask the user to launch AgentMeter. |
 | 4 | Refresh timed out (`refresh --wait` only) | Treat the requested update as unconfirmed. |
-| 5 | Unsupported snapshot version (`recommend` only) | Check that the CLI and app versions match. |
+| 5 | Unsupported snapshot or workload version | Check that the CLI and app versions match. |
 | 127 / not found | CLI not installed | Suggest `brew install --cask fdtorres1/tap/agentmeter` or the Settings → General "Install Command-Line Tool" button. |
 
 If the snapshot is unavailable, report that quota could not be checked.
@@ -71,10 +72,56 @@ versioned advisory report on stdout. For errors, read `error.code` on stderr.
   requires authorization, a verified route and budget enforcement outside the
   recommendation. Never infer approval from a positive balance.
 
+## Plan a queue
+
+Use `agentmeter recommend --json --request -` for a single batch. Send one
+versioned JSON object on stdin and close the pipe. This example assumes you
+have verified both routes, both are suitable for the notes job, and nothing
+is running.
+
+```json
+{
+  "requestVersion": 1,
+  "routes": [
+    {"routeId": "build", "providerId": "codex", "pool": "shared"},
+    {"routeId": "gemini", "providerId": "antigravity", "pool": "gemini"}
+  ],
+  "inFlight": [],
+  "jobs": [
+    {"jobId": "notes", "eligibleRouteIds": ["gemini", "build"], "priority": 1},
+    {"jobId": "patch", "eligibleRouteIds": ["build"], "priority": 2}
+  ]
+}
+```
+
+1. Use the provider IDs and pool names from the current report. Send only
+   opaque IDs and constraints. Keep prompts, paths, account names and
+   credentials out of the request. Higher priorities go first. For running
+   work include one `{"jobId":"existing","routeId":"build"}` entry per
+   assignment in `inFlight`. Declare those routes too. Use unique job IDs.
+2. Omit `policy` to keep local defaults for included work. Initially each
+   window must have more than 10% left and each pool gets one concurrent job.
+   Preserve the user's reserves and priorities. Treat `excludes_opus` as a
+   restriction on which jobs can use the shared Claude pool.
+3. Leave paid routes disabled unless explicitly authorized. They require
+   **Allow paid suggestions** in AgentMeter, a positive local per-plan cap,
+   and an explicit request policy such as
+   `{"allowMetered":true,"maxSpendUSD":2}`. Supply a positive `maxCostUSD`
+   per paid route or job and a remaining cost bound on every active paid job.
+   Enforce cost and overage controls independently. Never convert provider
+   credits or key caps into available dollars.
+4. Check `recommendationVersion == 1` and `advisory == true`. Match
+   `decisions[]` by `jobId`. Use only eligible, verified `routeId` values
+   with `decision == "recommend"`. Inspect `evidence` by `poolKey` and check
+   `validUntil` before launch. For `defer`, inspect `blocked[].reasonCodes`.
+   Claim slots and budget atomically in the coordinator. Replan when active
+   jobs, bindings or measurements change. Alternatives compete for capacity.
+   AgentMeter never reserves a slot, spends money or launches a worker.
+
 ## Reading status output
 
 Top-level fields: `schemaVersion` (1), `generatedAt` (ISO 8601), `appVersion`,
-`providers[]`.
+`providers[]` and optional `planningPolicy`.
 
 Each provider:
 
@@ -89,8 +136,9 @@ Each provider:
   `projectedEndPercent` (projected usage by reset) or `projectedLimitAt` (when
   the limit is estimated to be reached before reset). These fields describe
   the snapshot time and are independent of the app's Display toggle.
-- `balance` (pay-as-you-go providers): `amount`, `currency` symbol, and
-  `kind` — `remaining` means money left, `spent` means money used
+- `balance` can describe an account, key cap or spend. Require explicit
+  `unit`, `scope` and `kind` before interpreting a number. The currency
+  symbol is for display. Codex and Antigravity credits are separate.
 - Claude `apiUsage` (optional): organization-wide USD spending and separate
   input, output, cache-read, and cache-creation token counts for the current
   UTC calendar month. `periodEnd` is the shared reporting cutoff from returned
@@ -135,4 +183,4 @@ fine to proceed, but OpenRouter is nearly empty."
 - Do not modify `status.json` or anything under
   `~/Library/Application Support/AgentMeter/`.
 - Do not read credentials or call provider APIs to get usage yourself.
-- Do not nag: one check per task is enough.
+- Avoid repeated checks when the observations and queue have not changed.

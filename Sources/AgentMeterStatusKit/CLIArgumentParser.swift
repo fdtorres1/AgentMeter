@@ -5,6 +5,7 @@ public enum CLICommand: Equatable, Sendable {
     case version
     case status(json: Bool)
     case recommend(json: Bool)
+    case workload
     case refresh(waitSeconds: Int)
     case doctor
     case skill
@@ -29,6 +30,8 @@ public enum CLIArgumentParser {
                 return .success(.recommend(json: false))
             case ["--json"]:
                 return .success(.recommend(json: true))
+            case ["--json", "--request", "-"], ["--request", "-", "--json"]:
+                return .success(.workload)
             case ["-h"], ["--help"], ["--json", "-h"], ["--json", "--help"],
                  ["-h", "--json"], ["--help", "--json"]:
                 return .success(.help)
@@ -97,6 +100,7 @@ public enum CLIHelp {
     Usage:
       agentmeter status [--json]
       agentmeter recommend [--json]
+      agentmeter recommend --json --request - < workload.json
       agentmeter recommend --help
       agentmeter refresh [--wait SECONDS]
       agentmeter doctor
@@ -107,19 +111,22 @@ public enum CLIHelp {
     Commands:
       status    Print the usage snapshot (table by default, --json for raw JSON)
       recommend Rank included quota pools from the saved snapshot (table or --json)
+                Use --json --request - to plan jobs from stdin. Suggestions only.
+                Set defaults in Settings → General → Planning preferences.
       refresh   Ask the running app to refresh (agentmeter://refresh)
       doctor    Print a redacted environment and snapshot report
       skill     Print the agent skill markdown (e.g. agentmeter skill > ~/.codex/skills/agentmeter/SKILL.md)
 
     Exit codes:
       0  success (including a recommendation to defer)
-      1  usage error
+      1  usage error or invalid workload request
       2  snapshot missing or data unavailable (agent access is in Settings → General)
       3  AgentMeter app is not running
       4  refresh timed out waiting for an updated snapshot
-      5  unsupported snapshot version (recommend)
+      5  unsupported snapshot or workload request version (recommend)
 
     recommend reads only the saved snapshot and never refreshes it. With --json,
     decisions go to stdout and structured errors go to stderr.
+    Run agentmeter skill for a complete request and coordinator instructions.
     """
 }
