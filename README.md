@@ -4,8 +4,8 @@ A tiny macOS menu bar app (no Dock icon) that keeps your AI coding usage limits
 visible at a glance — Codex/ChatGPT (one or several accounts), Cursor, Claude
 Code, Gemini, Antigravity, Claude API spending and token usage, plus pay-as-you-go balances for OpenRouter, DeepSeek, Kimi,
 Z.ai, and Venice — with a dropdown showing detailed meters, reset countdowns,
-and balances. Your coding agents can read the same numbers through a small
-read-only CLI.
+and balances. A read-only CLI helps coding agents choose a quota and plan
+work across subscriptions.
 
 This guide describes the current source. See the
 [latest public release](https://github.com/fdtorres1/AgentMeter/releases/latest)
@@ -137,10 +137,9 @@ for the independent observation time.
   optional billing-renewal reminders kept strictly separate from usage
   windows. See [docs/CODEX_ACCOUNTS.md](docs/CODEX_ACCOUNTS.md).
 - **Stays current** — Sparkle auto-updates from signed, notarized releases.
-- **Your agents can read it too** — an opt-in, read-only JSON snapshot, an
-  `agentmeter` CLI, and a drop-in agent skill let scripts and coding agents
-  check remaining quota before starting a big task. See
-  [docs/AGENT_INTERFACE.md](docs/AGENT_INTERFACE.md).
+- **Plan work across subscriptions** — let a coordinator ask which quotas
+  are available, see why a route is blocked and [plan a queue of jobs](docs/WORKLOAD_PLANNING.md).
+  The CLI uses the same local observations as the menu.
 - **Bilingual** — English and Spanish, following your macOS language.
 
 ### Before a quota reset
@@ -264,25 +263,44 @@ get a reminder a few days before. Full guide:
 ## Agent & CLI access
 
 Turn on **Settings → General → Enable agent & CLI access** and AgentMeter
-writes a machine-readable snapshot (usage numbers only — never credentials) to
-`~/Library/Application Support/AgentMeter/status.json` after each refresh. The
-bundled CLI reads it:
+writes a local snapshot to `~/Library/Application Support/AgentMeter/status.json`.
+The bundled CLI reads it without contacting providers or handling credentials.
 
 ```bash
 agentmeter status          # human-readable table
-agentmeter status --json   # stable, versioned JSON for scripts/agents
+agentmeter status --json   # detailed versioned snapshot
+agentmeter recommend       # available pools, metered balances and exclusions
+agentmeter recommend --json
+agentmeter recommend --json --request - < workload.json
 agentmeter refresh --wait 15
 agentmeter doctor          # redacted troubleshooting report
 agentmeter skill           # prints the agent skill (see below)
 ```
 
-Every provider — including each Codex account — appears as its own entry with
-usage windows, balance, freshness, plan, account email, and any tracked
-renewal date.
+Use [`recommend --json`](docs/RECOMMENDATIONS.md) to see which quota resets
+soonest, which window has the least left and when the evidence expires.
+The report groups likely duplicate accounts and omits account labels, emails
+and provider errors. The detailed `status` output can include those fields.
+Keep it private.
 
-Homebrew puts `agentmeter` on your PATH; otherwise use **Settings → General →
-Install Command-Line Tool…**. The app remains the only process that touches
-credentials or provider APIs — the CLI is a thin, read-only client.
+For a batch, start with the [example request](docs/examples/workload-request.json).
+Map each route to the profile and quota pool its worker actually uses. Include
+active jobs and list the permitted routes for each queued job. A high-priority
+patch can take the only Codex slot while a documentation job uses Antigravity.
+A third job can get a successful `defer` with the reasons its routes were blocked.
+
+Under **Settings → General → Planning preferences…**, the initial defaults
+prefer included quota, require more than 10% left in each applicable window
+and allow one job per shared pool. Paid suggestions start off. They require
+a local ceiling, a separate request budget and an explicit cost bound.
+Credits and past spend cannot stand in for an account balance. Your
+coordinator controls execution, reservations and actual spending.
+See [workload planning](docs/WORKLOAD_PLANNING.md) for both schemas and
+a worked example.
+
+Homebrew puts `agentmeter` on your PATH. For a manual install use **Settings →
+General → Install Command-Line Tool…** or run the bundled helper directly at
+`/Applications/AgentMeter.app/Contents/Helpers/agentmeter`.
 
 To teach your coding agent to check its own budget before big tasks, install
 the bundled skill (Codex, Claude Code, and Cursor all read this format):
@@ -305,7 +323,9 @@ Full schema, skill, and security model in
 - `Sources/AgentMeter/MenuContent.swift` + `ProviderUsageSections.swift` — dropdown UI (shared with the Usage Details window); `SettingsWindow.swift` — native tabbed Settings.
 - `Sources/AgentMeter/CredentialAssessment.swift` — key-type detection and plain-language explainers.
 - `Sources/AgentMeter/SubscriptionRenewal.swift` — renewal-date model and reminder math.
-- `Sources/AgentMeter/StatusSnapshotWriter.swift` — opt-in `status.json`; `Sources/AgentMeterStatusKit/` — shared snapshot schema, CLI parsing, embedded agent skill; `Sources/agentmeter-cli/` — the read-only CLI.
+- `Sources/AgentMeter/StatusSnapshotWriter.swift` — opt-in `status.json`.
+- `Sources/AgentMeterStatusKit/` — snapshot schema, quota rules, workload planning, CLI parsing and embedded agent skill.
+- `Sources/agentmeter-cli/` — the read-only CLI.
 - `Sources/AgentMeter/Updater.swift` — Sparkle auto-updates.
 - `docs/` — [agent interface](docs/AGENT_INTERFACE.md), [Codex accounts guide](docs/CODEX_ACCOUNTS.md), [agent skill](docs/agent-skill/SKILL.md), [releasing](docs/RELEASING.md).
 - `scripts/bundle.sh` / `scripts/release.sh` — bundling and signed/notarized release.

@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current development
-line is 1.17.x (see CHANGELOG.md). Run the full suite with `swift test`.
+line is 1.18.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -64,6 +64,18 @@ announcement drafts, environment specifics) and complements this file.
   `RenewalTracker`, `ResetAlertTracker`), `SubscriptionRenewal` (anniversary math; billing dates
   are NEVER merged with usage windows), `ErrorRedaction`, `Diagnostics`,
   `DebugLog` (`AGENTMETER_DEBUG=1` stderr tracing; never credentials).
+- `AgentMeterStatusKit.QuotaRules` is shared by `ResetGuidance`, `NextQuota`
+  and `RecommendationEngine`. Use `StatusJSON.decode` for stored snapshots to
+  preserve subsecond ordering. Saved account email cannot verify a Codex identity.
+  Keep profile aliases in the same allowance. Treat credits, key limits, account
+  dollars and historical spend separately. See docs/RECOMMENDATIONS.md.
+- `WorkloadPlanner` uses the current report and optional snapshot
+  `planningPolicy` for `recommend --json --request -`. The helper reads bounded
+  stdin. Never pass prompts, account names or provider errors through the plan.
+  Require the local and request opt-ins, both caps, explicit cost limits and
+  fresh account USD before suggesting paid work. The coordinator owns actual
+  reservations and spending. Keep docs/WORKLOAD_PLANNING.md, docs/schemas,
+  examples, synthetic tests and the embedded agent skill aligned.
 - `ResetGuidance` separates pools and requires valid, fresh measurements.
   Upcoming reset and confirmed recovery alerts are independent opt-ins.
   A reset date passing alone never establishes recovery.

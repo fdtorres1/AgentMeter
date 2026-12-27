@@ -7,6 +7,15 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Added
 
+- `agentmeter recommend` ranks available included quotas and explains
+  exclusions using the menu’s rules. Use `--json` for a versioned report
+  with shared profile groups, individual limits, expiry and credit units.
+- `agentmeter recommend --json --request -` reads a queue from stdin and
+  suggests assignments or deferrals. It accounts for active jobs, priorities,
+  overlapping quotas and verified balances. The coordinator handles execution.
+- In General settings, **Planning preferences…** lets you set the reserve,
+  concurrency and reset preferences. Paid suggestions require local and
+  per-request approval. The bundled agent skill includes a sample request.
 - In Settings → Session Context, pin the selected session’s token count or
   percentage to the menu bar. Each monitored profile has its own capacity.
 - Codex sessions are available alongside Antigravity sessions. Choose a
