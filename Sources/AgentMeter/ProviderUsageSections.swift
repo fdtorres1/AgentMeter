@@ -361,8 +361,8 @@ private struct WindowMeter: View {
     @ObservedObject var settings: SettingsStore
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            meter(at: context.date)
+        TimelineView(.periodic(from: window.meterStart(at: .now), by: UsageWindow.meterInterval)) { _ in
+            meter(at: Date())
         }
     }
 

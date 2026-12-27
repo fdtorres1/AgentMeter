@@ -108,6 +108,11 @@ final class NextQuotaTests: XCTestCase {
     func testMeterAndRecommendationAgreeAcrossMinuteBoundaries() throws {
         for seconds in [1199.9, 60.1, 60, 59.9, 0.1] {
             let windows = pair(20, 40, reset: seconds)
+            let start = windows[0].meterStart(at: now)
+            XCTAssertLessThanOrEqual(start, now)
+            XCTAssertGreaterThan(start, now.addingTimeInterval(-UsageWindow.meterInterval))
+            let ticks = try XCTUnwrap(windows[0].resetsAt).timeIntervalSince(start) / UsageWindow.meterInterval
+            XCTAssertEqual(ticks, ticks.rounded(), accuracy: 0.00001)
             let ranked = NextQuota.rank([source("claude", windows)], at: now)
             let choice = try XCTUnwrap(ranked.choices.first)
             let duration = choice.timeToReset(at: now)

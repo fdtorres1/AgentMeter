@@ -93,6 +93,18 @@ struct UsageWindow: Equatable {
         resetDescription(style: .relative)
     }
 
+    /// Keep 30-second pace updates, aligned with the countdown minute boundaries
+    /// even if the menu was opened between two ticks.
+    static let meterInterval: TimeInterval = 30
+
+    func meterStart(at now: Date) -> Date {
+        guard let resetsAt else { return now }
+        let remaining = resetsAt.timeIntervalSince(now)
+        guard remaining.isFinite, remaining > 0 else { return now }
+        let interval = Self.meterInterval
+        return resetsAt.addingTimeInterval(-ceil(remaining / interval) * interval)
+    }
+
     /// Both the provider meter and the next-reset summary round up to the
     /// next minute. A window still open for a few seconds must not read 0m.
     static func countdown(until reset: Date, now: Date, spoken: Bool = false) -> String? {
