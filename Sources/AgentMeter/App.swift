@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 @main
@@ -49,22 +50,16 @@ struct MenuBarLabel: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var sessionStore: SessionContextStore
     @Environment(\.openWindow) private var openWindow
-    @State private var clockChangeCount = 0
 
     var body: some View {
         Group {
             if settings.sessionContext.pinsContextInMenuBar {
-                TimelineView(.periodic(from: .now, by: 5)) { _ in
-                    // Compare with the current wall clock, including after a backward jump.
-                    let pin = sessionPin(now: Date())
+                MenuBarClockLabel { now in
+                    let pin = sessionPin(now: now)
                     label(pin: pin)
                         .onChange(of: pin.status) { _, _ in
                             AccessibilityNotification.Announcement(pin.accessibilityDescription).post()
                         }
-                }
-                .id(clockChangeCount)
-                .onReceive(NotificationCenter.default.publisher(for: .NSSystemClockDidChange).receive(on: RunLoop.main)) { _ in
-                    clockChangeCount &+= 1
                 }
             } else {
                 label(pin: nil)
@@ -105,6 +100,33 @@ struct MenuBarLabel: View {
         if entries.isEmpty { entries.append((L("AgentMeter"), .normal)) }
         return MenuBarTitleRenderer.image(entries: entries, accessibilityDescription: description)
     }
+}
+
+/// MenuBarExtra extracts a status image from its label. A TimelineView in
+/// that label can stall AppKit when the pin is toggled while the menu is
+/// closed. Keep the label as an image and invalidate only its presentation.
+struct MenuBarClockLabel<Content: View>: View {
+    @ViewBuilder let content: (Date) -> Content
+    @StateObject private var clock = MenuBarClock()
+
+    var body: some View {
+        content(clock.now)
+            .onReceive(Timer.publish(every: 5, tolerance: 1, on: .main, in: .common).autoconnect()) { _ in
+                clock.objectWillChange.send()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSSystemClockDidChange).receive(on: RunLoop.main)) { _ in
+                clock.objectWillChange.send()
+            }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in
+                clock.objectWillChange.send()
+            }
+    }
+}
+
+private final class MenuBarClock: ObservableObject {
+    let objectWillChange = ObservableObjectPublisher()
+    // Always use wall time, including when a source update arrives between ticks.
+    var now: Date { Date() }
 }
 
 extension Notification.Name {
