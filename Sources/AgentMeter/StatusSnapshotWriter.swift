@@ -123,7 +123,10 @@ enum StatusSnapshotWriter {
             accountEmail: accountEmail,
             planType: planType,
             renewal: mapRenewal(renewal, now: now),
-            apiUsage: usage.apiUsage.map(mapAPIUsage)
+            apiUsage: usage.apiUsage.map(mapAPIUsage),
+            antigravityCredits: usage.antigravityCredits.map {
+                AntigravityCreditsStatus(remainingCredits: $0.remaining, asOf: $0.asOf)
+            }
         )
     }
 

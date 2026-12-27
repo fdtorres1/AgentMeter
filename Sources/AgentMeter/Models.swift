@@ -223,6 +223,7 @@ struct ProviderUsage: Equatable {
     /// Balance readout for pay-as-you-go providers (may coexist with windows).
     var balance: BalanceInfo?
     var apiUsage: APIUsageSummary?
+    var antigravityCredits: AntigravityCredits?
     var codexAccountIdentity: CodexAccountIdentity?
 
     init(planName: String?, windows: [UsageWindow], asOf: Date?, balance: BalanceInfo? = nil, apiUsage: APIUsageSummary? = nil) {

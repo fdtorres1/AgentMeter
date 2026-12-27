@@ -184,7 +184,8 @@ final class UsageStore: ObservableObject {
             if states[claude.id] != .loading { states[claude.id] = .loading }
         }
         watchNewestCodexSession()
-        lastRefreshed = Date()
+        let startedAt = Date()
+        lastRefreshed = startedAt
         Task {
             await withTaskGroup(of: Void.self) { group in
                 for provider in providers {
@@ -196,13 +197,34 @@ final class UsageStore: ObservableObject {
             }
             DebugLog.write("refresh: all done, writing snapshot")
             StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
+            // Quota state and the primary snapshot are already available, even
+            // if the optional Antigravity command runs until its hard timeout.
+            if let antigravity = providers.compactMap({ $0 as? AntigravityProvider }).first {
+                Task { await refreshAntigravityCredits(for: antigravity, forceRefresh: forceRefresh, startedAt: startedAt) }
+            }
         }
+    }
+
+    private func refreshAntigravityCredits(
+        for provider: AntigravityProvider, forceRefresh: Bool, startedAt: Date
+    ) async {
+        let id = provider.id
+        let generation = credentialGenerations[id, default: 0]
+        guard lastRefreshed == startedAt, case .ready = state(for: id),
+              settings.mode(for: id).isVisible(detected: provider.isDetected) else { return }
+        let credits = await provider.refreshCredits(forceRefresh: forceRefresh)
+        guard lastRefreshed == startedAt, credentialGenerations[id, default: 0] == generation,
+              settings.mode(for: id).isVisible(detected: provider.isDetected),
+              case .ready(var usage) = state(for: id), usage.antigravityCredits != credits else { return }
+        usage.antigravityCredits = credits
+        states[id] = .ready(usage)
+        StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
     }
 
     private func refreshProvider(_ provider: any UsageProvider, forceRefresh: Bool) async {
         // A local account switch can happen during a CLI read.
         // Only the most recently started read may publish a result.
-        if provider is ClaudeProvider || provider is CodexProvider {
+        if provider is ClaudeProvider || provider is CodexProvider || provider is AntigravityProvider {
             guard providers.contains(where: { $0.id == provider.id }),
                   settings.mode(for: provider.id).isVisible(detected: provider.isDetected) else { return }
             credentialGenerations[provider.id, default: 0] += 1
@@ -237,7 +259,11 @@ final class UsageStore: ObservableObject {
                 states[provider.id] = claudeError.providerState
                 return
             }
-            let previous = states[provider.id] ?? .loading
+            var previous = states[provider.id] ?? .loading
+            if provider is AntigravityProvider, case .ready(var usage) = previous {
+                usage.antigravityCredits = nil
+                previous = .ready(usage)
+            }
             states[provider.id] = ProviderState.nextState(
                 after: previous,
                 failure: error.localizedDescription,

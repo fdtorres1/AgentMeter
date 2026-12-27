@@ -6,10 +6,13 @@ struct AntigravityProvider: UsageProvider {
     let shortCode = "Ag"
 
     private static let sharedCache = AntigravityUsageCache()
+    private static let sharedCreditsCache = AntigravityCreditsCache()
     private let detector: @Sendable () -> Bool
     private let clock: @Sendable () -> Date
     private let fetcher: @Sendable () async throws -> AntigravityUsageReport
     private let cache: AntigravityUsageCache
+    private let creditsFetcher: @Sendable () async throws -> AntigravityCLIClient.CreditsReading
+    private let creditsCache: AntigravityCreditsCache
 
     init(
         detector: @escaping @Sendable () -> Bool = { AntigravityCLIClient.isCLIInstalled() },
@@ -17,12 +20,18 @@ struct AntigravityProvider: UsageProvider {
         fetcher: @escaping @Sendable () async throws -> AntigravityUsageReport = {
             try await AntigravityCLIClient.fetchUsageReport()
         },
-        cache: AntigravityUsageCache = AntigravityProvider.sharedCache
+        cache: AntigravityUsageCache = AntigravityProvider.sharedCache,
+        creditsFetcher: @escaping @Sendable () async throws -> AntigravityCLIClient.CreditsReading = {
+            try await AntigravityCLIClient.fetchRemainingCredits()
+        },
+        creditsCache: AntigravityCreditsCache = AntigravityProvider.sharedCreditsCache
     ) {
         self.detector = detector
         self.clock = clock
         self.fetcher = fetcher
         self.cache = cache
+        self.creditsFetcher = creditsFetcher
+        self.creditsCache = creditsCache
     }
 
     var isDetected: Bool { detector() }
@@ -35,10 +44,11 @@ struct AntigravityProvider: UsageProvider {
     func fetch(forceRefresh: Bool) async throws -> ProviderUsage {
         let now = clock()
         do {
-            let usage = try await cache.fetch(now: now, forceRefresh: forceRefresh) {
+            var usage = try await cache.fetch(now: now, forceRefresh: forceRefresh) {
                 let report = try await fetcher()
                 return try AntigravityCLIClient.usage(from: report, now: now)
             }
+            if !forceRefresh { usage.antigravityCredits = await creditsCache.current(at: clock()) }
             DebugLog.write("Antigravity: received \(usage.windows.count) usage windows")
             return usage
         } catch is CancellationError {
@@ -46,9 +56,14 @@ struct AntigravityProvider: UsageProvider {
             throw CancellationError()
         } catch {
             let safe = (error as? AntigravityCLIError) ?? .executionFailed
+            if safe == .notSignedIn { await creditsCache.reset() }
             DebugLog.write("Antigravity: \(safe.debugCategory)")
             throw safe
         }
+    }
+
+    func refreshCredits(forceRefresh: Bool) async -> AntigravityCredits? {
+        await creditsCache.fetch(clock: clock, forceRefresh: forceRefresh, load: creditsFetcher)
     }
 }
 

@@ -20,6 +20,8 @@
 	<string>Cuota de %@ disponible de nuevo</string>
 	<key>%@ reached. Check again after %@.</key>
 	<string>%@ alcanzado. Vuelve a consultar después de %@.</string>
+	<key>%@ remaining</key>
+	<string>%@ disponibles</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ se renueva el %@ a través de %@.</string>
 	<key>%@ reset coming up</key>
@@ -94,6 +96,8 @@
 	<string>Una clave de administración puede controlar toda tu cuenta de OpenRouter, incluida la creación y eliminación de otras claves API. AgentMeter solo lee el uso y el saldo; no puede gastar créditos ni cambiar nada. Una clave API normal es más segura; usa Conectar para obtener una clave dedicada para AgentMeter que puedas revocar en cualquier momento.</string>
 	<key>A request record is incomplete.</key>
 	<string>Hay un registro de solicitud incompleto.</string>
+	<key>AI Premium credits</key>
+	<string>Créditos de AI Premium</string>
 	<key>API key</key>
 	<string>Clave de API</string>
 	<key>API key removed</key>
@@ -840,6 +844,8 @@
 	<string>La verificación falló — tu clave puede seguir funcionando.</string>
 	<key>Version %@</key>
 	<string>Versión %@</string>
+	<key>View credit options</key>
+	<string>Ver opciones de créditos</string>
 	<key>View prepaid credits</key>
 	<string>Ver créditos prepagados</string>
 	<key>Visibility for %@ at %@</key>

@@ -83,6 +83,7 @@ struct ProviderSection: View {
                     usage: usage,
                     settings: settings
                 )
+                antigravityCreditsRow(usage)
                 ResetGuidanceRows(providerID: provider.id, usage: usage)
                 subscriptionRenewalRow
             case .stale(let usage, let error, let since):
@@ -92,6 +93,7 @@ struct ProviderSection: View {
                     settings: settings
                 )
                 .opacity(0.55)
+                antigravityCreditsRow(usage)
                 subscriptionRenewalRow
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("Stale since \(since.formatted(date: .omitted, time: .shortened))"))
@@ -102,6 +104,13 @@ struct ProviderSection: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func antigravityCreditsRow(_ usage: ProviderUsage) -> some View {
+        if provider.id == "antigravity" {
+            AntigravityCreditsRow(credits: usage.antigravityCredits)
         }
     }
 

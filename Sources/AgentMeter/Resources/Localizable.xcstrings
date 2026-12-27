@@ -4351,6 +4351,25 @@
         "en": { "stringUnit": { "state": "translated", "value": "~%@ projected by reset" } },
         "es": { "stringUnit": { "state": "translated", "value": "~%@ proyectado al restablecerse el límite" } }
       }
+    },
+    "AI Premium credits": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "AI Premium credits" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Créditos de AI Premium" } }
+      }
+    },
+    "%@ remaining": {
+      "comment": "Remaining number of Antigravity AI Premium credits, displayed next to the row label.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ remaining" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ disponibles" } }
+      }
+    },
+    "View credit options": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "View credit options" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ver opciones de créditos" } }
+      }
     }
   },
   "version": "1.0"

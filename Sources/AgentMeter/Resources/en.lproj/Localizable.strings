@@ -12,6 +12,8 @@
 	<string>%@ quota available again</string>
 	<key>%@ reached. Check again after %@.</key>
 	<string>%@ reached. Check again after %@.</string>
+	<key>%@ remaining</key>
+	<string>%@ remaining</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ renews %@ via %@.</string>
 	<key>%@ reset coming up</key>
@@ -60,6 +62,8 @@
 	<string>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</string>
 	<key>A request record is incomplete.</key>
 	<string>A request record is incomplete.</string>
+	<key>AI Premium credits</key>
+	<string>AI Premium credits</string>
 	<key>API key removed</key>
 	<string>API key removed</string>
 	<key>API key saved</key>
@@ -630,6 +634,8 @@
 	<string>Verification failed — your key may still work.</string>
 	<key>Version %@</key>
 	<string>Version %@</string>
+	<key>View credit options</key>
+	<string>View credit options</string>
 	<key>View prepaid credits</key>
 	<string>View prepaid credits</string>
 	<key>Visibility for %@ at %@</key>

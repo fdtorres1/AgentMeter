@@ -88,6 +88,25 @@ enum AntigravityCLIClient {
 
     private nonisolated static let executableCacheLock = NSLock()
     private nonisolated(unsafe) static var resolvedExecutableCache: URL??
+    private nonisolated(unsafe) static var creditsExecutableRevision: ExecutableRevision?
+
+    private struct ExecutableRevision: Equatable {
+        let url: URL
+        let inode: UInt64
+        let modificationDate: Date
+        let size: UInt64
+
+        init?(_ executable: URL) {
+            url = executable.resolvingSymlinksInPath()
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let inode = attributes[.systemFileNumber] as? NSNumber,
+                  let modificationDate = attributes[.modificationDate] as? Date,
+                  let size = attributes[.size] as? NSNumber else { return nil }
+            self.inode = inode.uint64Value
+            self.modificationDate = modificationDate
+            self.size = size.uint64Value
+        }
+    }
 
     typealias ProcessOutput = IsolatedCLIProcess.Output
 
@@ -141,7 +160,19 @@ enum AntigravityCLIClient {
     }
 
     nonisolated static func resetExecutableCache() {
-        executableCacheLock.withLock { resolvedExecutableCache = nil }
+        executableCacheLock.withLock {
+            resolvedExecutableCache = nil
+            creditsExecutableRevision = nil
+        }
+    }
+
+    /// agy 1.1.11 added native print-mode `/usage` and `/credits` together.
+    /// A structured `/usage` response proves this executable supports that path.
+    /// Skip credits after replacement until the new revision passes the check.
+    nonisolated static func verifiedCreditsExecutable() -> URL? {
+        guard let revision = executableCacheLock.withLock({ creditsExecutableRevision }),
+              revision == ExecutableRevision(revision.url) else { return nil }
+        return revision.url
     }
 
     private nonisolated static func resolveViaShell() -> URL? {
@@ -172,12 +203,25 @@ enum AntigravityCLIClient {
         printTimeoutSeconds: Int = defaultPrintTimeoutSeconds
     ) async throws -> AntigravityUsageReport {
         guard let executable = resolveExecutable() else { throw AntigravityCLIError.cliNotFound }
+        return try await fetchUsageReport(executable: executable, timeout: timeout, printTimeoutSeconds: printTimeoutSeconds)
+    }
+
+    nonisolated static func fetchUsageReport(
+        executable: URL,
+        timeout: TimeInterval = defaultHardTimeout,
+        printTimeoutSeconds: Int = defaultPrintTimeoutSeconds
+    ) async throws -> AntigravityUsageReport {
+        let revision = ExecutableRevision(executable)
         let output = try await runProcess(
             executable: executable,
             arguments: ["-p", "/usage", "--output-format", "json", "--print-timeout", "\(printTimeoutSeconds)s"],
             timeout: timeout
         )
-        return try parseProcessOutput(output)
+        let report = try parseProcessOutput(output)
+        // A chat reply, even an older CLI's successful reply, cannot enable credits.
+        let nativeUsage = output.exitCode == 0 && report.command?.name == "usage" && (report.numTurns ?? 0) == 0
+        executableCacheLock.withLock { creditsExecutableRevision = nativeUsage ? revision : nil }
+        return report
     }
 
     nonisolated static func parseProcessOutput(_ output: ProcessOutput) throws -> AntigravityUsageReport {
