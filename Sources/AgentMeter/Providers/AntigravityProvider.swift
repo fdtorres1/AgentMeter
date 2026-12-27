@@ -56,7 +56,8 @@ struct AntigravityProvider: UsageProvider {
             throw CancellationError()
         } catch {
             let safe = (error as? AntigravityCLIError) ?? .executionFailed
-            if safe == .notSignedIn { await creditsCache.reset() }
+            // A failed quota check cannot validate a previous credit observation.
+            await creditsCache.reset(keepCooldown: safe != .notSignedIn)
             DebugLog.write("Antigravity: \(safe.debugCategory)")
             throw safe
         }

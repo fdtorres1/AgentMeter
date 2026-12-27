@@ -147,6 +147,25 @@ final class AntigravityCreditsTests: XCTestCase {
         XCTAssertEqual(renewed, AntigravityCredits(remaining: 12, asOf: afterExpiry))
     }
 
+    func testQuotaFailureAlsoInvalidatesPreviouslyCachedCredits() async throws {
+        let cache = AntigravityCreditsCache()
+        let clock = CreditsTestClock(now: t0)
+        let provider = AntigravityProvider(
+            detector: { true }, clock: { clock.now }, fetcher: { throw AntigravityCLIError.timeout },
+            cache: AntigravityUsageCache(), creditsFetcher: { .init(remaining: 18) }, creditsCache: cache
+        )
+        let first = await provider.refreshCredits(forceRefresh: false)
+        XCTAssertEqual(first?.remaining, 18)
+        do {
+            _ = try await provider.fetch(forceRefresh: true)
+            XCTFail("Expected the quota request to time out")
+        } catch {
+            XCTAssertEqual(error as? AntigravityCLIError, .timeout)
+        }
+        let cached = await cache.current(at: t0)
+        XCTAssertNil(cached)
+    }
+
     func testConcurrentAutomaticCreditsRequestsCoalesce() async throws {
         let gate = CreditsTestGate()
         let entered = expectation(description: "credits loader entered")
@@ -236,6 +255,50 @@ final class AntigravityCreditsTests: XCTestCase {
         XCTAssertEqual(snapshots, [nil, 0])
         XCTAssertEqual(store.refreshStatus, .checked(t0))
         XCTAssertEqual(store.lastSuccessfulChecks[provider.id], t0)
+    }
+
+    @MainActor
+    func testWaitingCLIFinishesWhileCreditsAreStillBlocked() async throws {
+        let requested = expectation(description: "credits requested")
+        let gate = CreditsTestGate()
+        let clock = CreditsTestClock(now: t0)
+        let provider = try makeProvider(clock: clock) {
+            requested.fulfill()
+            await gate.wait()
+            return 5
+        }
+        let suite = "CreditsTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = SettingsStore(defaults: defaults)
+        settings.agentAccessEnabled = true
+        var writes = 0
+        let store = UsageStore(settings: settings, providers: [provider], clock: { clock.now }) { _, _ in
+            writes += 1
+            return true
+        }
+        await fulfillment(of: [requested], timeout: 3)
+        clock.set(t0.addingTimeInterval(2))
+        let waiter = Task.detached {
+            RefreshReceipt().requestAndWait(timeout: 3) { url in
+                DispatchQueue.main.async {
+                    XCTAssertTrue(AgentMeterURLRouter.handle(URL(string: url)!, settings: settings))
+                }
+            }
+        }
+        let acknowledged = await waiter.value
+        XCTAssertTrue(acknowledged)
+        XCTAssertEqual(writes, 2)
+        XCTAssertEqual(store.refreshStatus, .checked(clock.now))
+        XCTAssertNil(store.state(for: provider.id).usage?.antigravityCredits)
+        let published = expectation(description: "supplemental credits write")
+        let observation = store.$states.dropFirst().first(where: {
+            $0[provider.id]?.usage?.antigravityCredits?.remaining == 5
+        }).sink { _ in published.fulfill() }
+        defer { observation.cancel() }
+        await gate.release()
+        await fulfillment(of: [published], timeout: 3)
+        XCTAssertEqual(writes, 3)
     }
 
     @MainActor
