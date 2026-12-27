@@ -1,0 +1,181 @@
+{
+  "recommendationVersion": 1,
+  "evaluatedAt": "2026-12-27T18:30:00Z",
+  "advisory": true,
+  "decisions": [
+    {
+      "jobId": "notes",
+      "decision": "recommend",
+      "routeId": "gemini",
+      "poolKey": "antigravity/gemini",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "reasonCodes": [
+        "included_quota",
+        "above_reserve"
+      ],
+      "alternatives": [],
+      "blocked": [
+        {
+          "routeId": "api",
+          "poolKey": "openrouter/wallet",
+          "reasonCodes": [
+            "metered_disabled"
+          ]
+        },
+        {
+          "routeId": "build",
+          "poolKey": "codex/shared",
+          "reasonCodes": [
+            "pool_slots_full"
+          ]
+        },
+        {
+          "routeId": "build-alt",
+          "poolKey": "codex/shared",
+          "reasonCodes": [
+            "pool_slots_full"
+          ]
+        }
+      ]
+    },
+    {
+      "jobId": "patch",
+      "decision": "recommend",
+      "routeId": "build",
+      "poolKey": "codex/shared",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "reasonCodes": [
+        "included_quota",
+        "above_reserve",
+        "grouped_profiles"
+      ],
+      "alternatives": [
+        {
+          "routeId": "build-alt",
+          "poolKey": "codex/shared",
+          "reasonCodes": [
+            "included_quota",
+            "above_reserve",
+            "grouped_profiles"
+          ]
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "jobId": "review",
+      "decision": "defer",
+      "reasonCodes": [
+        "no_available_route"
+      ],
+      "alternatives": [],
+      "blocked": [
+        {
+          "routeId": "spare",
+          "poolKey": "codex:22222222-2222-4222-8222-222222222222/shared",
+          "reasonCodes": [
+            "below_reserve"
+          ]
+        },
+        {
+          "routeId": "claude",
+          "poolKey": "claude/shared",
+          "reasonCodes": [
+            "stale_observation"
+          ]
+        },
+        {
+          "routeId": "api",
+          "poolKey": "openrouter/wallet",
+          "reasonCodes": [
+            "metered_disabled"
+          ]
+        },
+        {
+          "routeId": "build-alt",
+          "poolKey": "codex/shared",
+          "reasonCodes": [
+            "pool_slots_full"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "poolKey": "codex/shared",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "earliestResetAt": "2026-12-27T20:30:00Z",
+      "limitingWindow": "weekly",
+      "remainingPercent": 37,
+      "windows": [
+        {
+          "window": "5h",
+          "remainingPercent": 62,
+          "resetsAt": "2026-12-27T20:30:00Z"
+        },
+        {
+          "window": "weekly",
+          "remainingPercent": 37,
+          "resetsAt": "2026-12-29T18:50:00Z"
+        }
+      ]
+    },
+    {
+      "poolKey": "codex:22222222-2222-4222-8222-222222222222/shared",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "earliestResetAt": "2026-12-27T18:35:00Z",
+      "limitingWindow": "weekly",
+      "remainingPercent": 8,
+      "windows": [
+        {
+          "window": "5h",
+          "remainingPercent": 95,
+          "resetsAt": "2026-12-27T18:35:00Z"
+        },
+        {
+          "window": "weekly",
+          "remainingPercent": 8,
+          "resetsAt": "2026-12-28T19:30:00Z"
+        }
+      ]
+    },
+    {
+      "poolKey": "antigravity/gemini",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "earliestResetAt": "2026-12-27T18:42:00Z",
+      "limitingWindow": "weekly",
+      "remainingPercent": 35,
+      "windows": [
+        {
+          "window": "5h",
+          "remainingPercent": 60,
+          "resetsAt": "2026-12-27T18:42:00Z"
+        },
+        {
+          "window": "weekly",
+          "remainingPercent": 35,
+          "resetsAt": "2026-12-30T03:10:00Z"
+        }
+      ]
+    },
+    {
+      "poolKey": "openrouter/wallet",
+      "funding": "metered",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "windows": [],
+      "balanceUSD": 12
+    }
+  ]
+}
