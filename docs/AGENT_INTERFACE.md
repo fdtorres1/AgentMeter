@@ -22,7 +22,10 @@ refresh via URL schemes.
 | Dates | ISO 8601 |
 | Current schema | `schemaVersion: 1` |
 
-The file is written atomically after each refresh completes (visible providers only). It is deleted when agent access is turned off.
+The file is written atomically after a refresh completes (visible providers only).
+Overlapping refreshes publish together once the latest checks finish. A check can
+return cached data or fail, so inspect each provider's `state` and `asOf` for
+freshness. The file is deleted when agent access is turned off.
 
 ### Schema v1
 
@@ -222,7 +225,7 @@ agentmeter --help
 | Command | Description |
 |---------|-------------|
 | `status` | Print human-readable table (default) or raw JSON (`--json`) |
-| `refresh` | Ask the running app to refresh; `--wait N` polls until `generatedAt` changes |
+| `refresh` | Ask the running app to refresh. With `--wait N`, wait up to N seconds for the app to write the requested snapshot. |
 | `doctor` | Redacted environment and snapshot report |
 | `skill` | Print the agent skill markdown for Codex, Claude Code, or Cursor |
 
@@ -237,6 +240,12 @@ agentmeter --help
 | 4 | Refresh wait timed out |
 
 `status` prints a staleness warning when `generatedAt` is older than 10 minutes.
+
+For `--wait`, the CLI adds a random request UUID to the refresh URL and listens
+for a matching local Darwin notification. The app signals only after a successful
+write, even when the snapshot reports provider errors. The signal carries no
+provider data. Use the CLI bundled with the running app. Older apps do not send
+this acknowledgment and the wait will time out.
 
 ### Refresh cadence
 

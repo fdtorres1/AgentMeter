@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import AppKit
+import AgentMeterStatusKit
 
 /// Holds the latest usage for all providers and refreshes them on a timer,
 /// plus a file watcher so Codex numbers update right after CLI activity.
@@ -8,16 +9,8 @@ import AppKit
 final class UsageStore: ObservableObject {
     /// Per-provider state, keyed by provider id.
     @Published private(set) var states: [String: ProviderState] = [:]
-    @Published var lastRefreshed: Date?
-    private(set) var problems: [String: ProviderProblem] = [:]
-
-    private struct ProviderRefresh {
-        let credentialGeneration: Int
-        let pauseGeneration: Int
-        let task: Task<Void, Never>
-    }
-
-    @Published private var providerRefreshes: [String: ProviderRefresh] = [:]
+    @Published private(set) var refreshStatus: RefreshStatus = .empty
+    private(set) var lastSuccessfulChecks: [String: Date] = [:]
 
     @Published private(set) var providers: [any UsageProvider]
     let settings: SettingsStore
@@ -33,25 +26,51 @@ final class UsageStore: ObservableObject {
     private var refreshRequestObserver: NSObjectProtocol?
     private var codexAccountsObserver: AnyCancellable?
     private var claudeUpdatesObserver: AnyCancellable?
-    private var credentialGenerations: [String: Int] = [:]
+    private let clock: () -> Date
+    private let writeSnapshot: @MainActor (UsageStore, SettingsStore) -> Bool
+    private(set) var problems: [String: ProviderProblem] = [:]
+
+    /// Superseded requests may still be running inside a provider cache.
+    /// Keep their handles until completion so Resume cannot join pre-pause work.
+    private struct Flight {
+        let id: String
+        let pause: Int
+        let retry: Bool
+        let task: Task<Void, Never>
+    }
+    private var flights: [UUID: Flight] = [:]
+    private var lastCompletion: (date: Date, ids: Set<String>)?
+    @Published private var pendingChecks: [String: UUID] = [:]
+    private var checkedIDs: Set<String> = []
+    private var waitingReceipts: Set<RefreshReceipt> = []
+    @Published private var watcherRead: UUID?
+    private var needsWatcherRead = false
 
     init(
         settings: SettingsStore,
-        providers: [any UsageProvider]? = nil
+        providers: [any UsageProvider]? = nil,
+        clock: @escaping () -> Date = Date.init,
+        writeSnapshot: @escaping @MainActor (UsageStore, SettingsStore) -> Bool = StatusSnapshotWriter.writeIfEnabled
     ) {
         self.settings = settings
+        self.clock = clock
+        self.writeSnapshot = writeSnapshot
         self.providers = providers ?? Self.defaultProviders(for: settings)
         for provider in self.providers {
             states[provider.id] = .loading
         }
         refresh()
         rescheduleTimer()
-        codexAccountsObserver = settings.$codexExtraAccounts
-            .dropFirst()
-            .removeDuplicates()
-            .sink { [weak self] accounts in
-                self?.rebuildProviders(extraAccounts: accounts)
-            }
+        // Only the default provider list is dynamic. Replacing an injected
+        // set on a settings change could start real credential and CLI reads.
+        if providers == nil {
+            codexAccountsObserver = settings.$codexExtraAccounts
+                .dropFirst()
+                .removeDuplicates()
+                .sink { [weak self] accounts in
+                    self?.rebuildProviders(extraAccounts: accounts)
+                }
+        }
         claudeUpdatesObserver = settings.$claudeCLIUpdatesEnabled
             .dropFirst()
             .removeDuplicates()
@@ -74,8 +93,16 @@ final class UsageStore: ObservableObject {
             forName: .agentMeterRefreshRequested,
             object: nil,
             queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.refresh(forceRefresh: true) }
+        ) { [weak self] notification in
+            let receipt = notification.object as? RefreshReceipt
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if let receipt {
+                    guard self.settings.agentAccessEnabled else { return }
+                    self.waitingReceipts.insert(receipt)
+                }
+                self.refresh(forceRefresh: true)
+            }
         }
     }
 
@@ -115,8 +142,8 @@ final class UsageStore: ObservableObject {
         providers = newProviders
         for removed in oldIDs.subtracting(newIDs) {
             settings.resetAlerts.clearPendingRecovery(for: removed)
-            credentialGenerations[removed, default: 0] += 1
             problems.removeValue(forKey: removed)
+            lastSuccessfulChecks.removeValue(forKey: removed)
             states.removeValue(forKey: removed)
             CodexAccountCache.shared.clear(providerID: removed)
         }
@@ -147,8 +174,15 @@ final class UsageStore: ObservableObject {
             repeats: true
         ) { [weak self] _ in
             guard let self else { return }
-            Task { @MainActor in self.refresh() }
+            Task { @MainActor in self.refreshOnTimer() }
         }
+    }
+
+    /// A slow check can outlast a complete timer interval. Give it time to
+    /// finish, especially when it is bypassing a provider's success cache.
+    func refreshOnTimer() {
+        guard pendingChecks.isEmpty else { return }
+        refresh()
     }
 
     /// Providers currently visible per settings (mode + detection).
@@ -160,35 +194,49 @@ final class UsageStore: ObservableObject {
         states[providerID] ?? .loading
     }
 
-    func isRefreshing(_ providerID: String) -> Bool {
-        providerRefreshes[providerID] != nil
+    func isRefreshing(_ id: String) -> Bool {
+        pendingChecks[id] != nil || (id == "codex" && watcherRead != nil)
     }
 
-    /// Retry only this provider, preserving any stale reading during the attempt.
+    /// Preserve the original reading until the targeted attempt finishes.
     @discardableResult
-    func retryProvider(_ providerID: String) -> Bool {
-        guard !isRefreshing(providerID), let provider = providers.first(where: { $0.id == providerID }),
-              let task = startProviderRefresh(provider, forceRefresh: true, promptFree: true) else { return false }
-        writeSnapshot(after: task)
+    func retryProvider(_ id: String) -> Bool {
+        guard !isRefreshing(id), let provider = providers.first(where: { $0.id == id }),
+              settings.mode(for: id).isVisible(detected: provider.isDetected) else { return false }
+        refreshSingleProvider(provider, forceRefresh: true, promptFree: true)
         return true
     }
 
-    func setProviderMode(_ mode: ProviderMode, for providerID: String) {
-        guard let provider = providers.first(where: { $0.id == providerID }) else { return }
-        let previous = settings.mode(for: providerID)
+    func setProviderMode(_ mode: ProviderMode, for id: String) {
+        guard let provider = providers.first(where: { $0.id == id }) else { return }
+        let previous = settings.mode(for: id)
         guard mode != previous else { return }
-        settings.setMode(mode, for: providerID)
-        if providerID == "codex" { watchNewestCodexSession() }
-        if mode == .off {
-            problems.removeValue(forKey: providerID)
-            states[providerID] = .loading
-            StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
-        } else if let task = startProviderRefresh(
-            provider, forceRefresh: previous == .off, promptFree: previous == .off
-        ) {
-            writeSnapshot(after: task)
+        settings.setMode(mode, for: id)
+        if id == "codex" { watchNewestCodexSession() }
+        if mode.isVisible(detected: provider.isDetected) {
+            if !isRefreshing(id) {
+                refreshSingleProvider(provider, forceRefresh: previous == .off, promptFree: previous == .off)
+            }
+            return
+        }
+
+        let wasChecking = pendingChecks.removeValue(forKey: id) != nil
+        checkedIDs.remove(id)
+        if id == "codex" {
+            watcherRead = nil
+            needsWatcherRead = false
+        }
+        settings.resetAlerts.clearPendingRecovery(for: id)
+        lastSuccessfulChecks.removeValue(forKey: id)
+        problems.removeValue(forKey: id)
+        states[id] = .loading
+        if wasChecking, pendingChecks.isEmpty {
+            finishRefresh()
         } else {
-            StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
+            // Remove the paused provider promptly. This visibility-only write
+            // cannot acknowledge a CLI request still waiting for another check.
+            if pendingChecks.isEmpty { updateRefreshStatus() }
+            if settings.agentAccessEnabled { _ = writeSnapshot(self, settings) }
         }
     }
 
@@ -196,8 +244,9 @@ final class UsageStore: ObservableObject {
     /// report and prevent an in-flight request from restoring it afterwards.
     func credentialDidChange(for providerID: String) {
         settings.resetAlerts.clearPendingRecovery(for: providerID)
-        credentialGenerations[providerID, default: 0] += 1
+        pendingChecks.removeValue(forKey: providerID)
         problems.removeValue(forKey: providerID)
+        lastSuccessfulChecks.removeValue(forKey: providerID)
         states[providerID] = .loading
         refresh()
     }
@@ -205,12 +254,24 @@ final class UsageStore: ObservableObject {
     /// Changing the Claude Code update preference must not fetch other providers.
     private func refreshClaudeUsage() {
         guard let claude = providers.first(where: { $0 is ClaudeProvider }),
-              let task = startProviderRefresh(claude, forceRefresh: false) else { return }
-        writeSnapshot(after: task)
+              settings.mode(for: claude.id).isVisible(detected: claude.isDetected) else { return }
+        refreshSingleProvider(claude, forceRefresh: false)
     }
 
     func refresh(forceRefresh: Bool = false) {
         let providers = visibleProviders
+        // Reserve every provider on the main actor before any fetch can run.
+        // A superseding full check inherits CLI waiters, never old results.
+        // A normal refresh can share a user-initiated retry. A new explicit
+        // refresh must own its work so older completions cannot signal it.
+        pendingChecks = pendingChecks.filter { id, generation in
+            guard !forceRefresh, let flight = flights[generation], flight.retry,
+                  flight.pause == settings.pauseGeneration(for: id) else { return false }
+            return providers.contains { $0.id == id }
+        }
+        checkedIDs = Set(pendingChecks.keys)
+        watcherRead = nil
+        needsWatcherRead = false
         if settings.quotaRecoveryEnabled {
             for hidden in self.providers where !providers.contains(where: { $0.id == hidden.id }) {
                 settings.resetAlerts.clearPendingRecovery(for: hidden.id)
@@ -220,67 +281,95 @@ final class UsageStore: ObservableObject {
            !providers.contains(where: { $0.id == claude.id }) {
             // If the profile disappeared or was turned off, also clear diagnostics
             // and invalidate any CLI request that was already running.
-            if settings.mode(for: claude.id) != .off {
-                credentialGenerations[claude.id, default: 0] += 1
-            }
             problems.removeValue(forKey: claude.id)
+            lastSuccessfulChecks.removeValue(forKey: claude.id)
             if states[claude.id] != .loading { states[claude.id] = .loading }
         }
         watchNewestCodexSession()
-        lastRefreshed = Date()
-        let refreshes = providers.compactMap { startProviderRefresh($0, forceRefresh: forceRefresh) }
-        Task {
-            for refresh in refreshes { await refresh.value }
-            DebugLog.write("refresh: all done, writing snapshot")
-            StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
+        for provider in providers where pendingChecks[provider.id] == nil {
+            refreshSingleProvider(provider, forceRefresh: forceRefresh)
         }
+        if providers.isEmpty { finishRefresh() }
     }
 
-    private func writeSnapshot(after task: Task<Void, Never>) {
-        Task {
-            await task.value
-            StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
-        }
-    }
-
-    /// All entry points see the same in-flight task. A changed credential may
-    /// start immediately. Resuming with the same credential waits for the old
-    /// task, so a provider cache cannot join the request started before Pause.
-    private func startProviderRefresh(
+    /// Targeted checks replace only their own slot in a running refresh.
+    func refreshSingleProvider(
         _ provider: any UsageProvider, forceRefresh: Bool, promptFree: Bool = false
-    ) -> Task<Void, Never>? {
+    ) {
         let id = provider.id
-        guard providers.contains(where: { $0.id == id }),
-              settings.mode(for: id).isVisible(detected: provider.isDetected) else { return nil }
-        let credentialGeneration = credentialGenerations[id, default: 0]
-        let pauseGeneration = settings.pauseGeneration(for: id)
-        let previous = providerRefreshes[id]
-        if let previous, previous.credentialGeneration == credentialGeneration,
-           previous.pauseGeneration == pauseGeneration { return previous.task }
+        if id == "codex" { watcherRead = nil }
+        checkedIDs.insert(id)
+        if refreshStatus != .checking { refreshStatus = .checking }
+        startCheck(provider, forceRefresh: forceRefresh, promptFree: promptFree, watched: false)
+    }
 
+    private func startCheck(
+        _ provider: any UsageProvider, forceRefresh: Bool, promptFree: Bool, watched: Bool
+    ) {
+        let id = provider.id
+        let generation = UUID()
+        let pause = settings.pauseGeneration(for: id)
+        let draining = flights.values.filter { $0.id == id && $0.pause != pause }.map(\.task)
+        if watched { watcherRead = generation } else { pendingChecks[id] = generation }
         let task = Task {
-            defer {
-                if providerRefreshes[id]?.credentialGeneration == credentialGeneration,
-                   providerRefreshes[id]?.pauseGeneration == pauseGeneration {
-                    providerRefreshes.removeValue(forKey: id)
-                }
-            }
-            if let previous, previous.credentialGeneration == credentialGeneration {
-                await previous.task.value
-            }
+            defer { flights.removeValue(forKey: generation) }
+            for previous in draining { await previous.value }
             let isCurrent = {
-                self.credentialGenerations[id, default: 0] == credentialGeneration &&
-                    self.settings.pauseGeneration(for: id) == pauseGeneration &&
+                (watched ? self.watcherRead : self.pendingChecks[id]) == generation &&
+                    self.settings.pauseGeneration(for: id) == pause &&
                     self.providers.contains(where: { $0.id == id }) &&
                     self.settings.mode(for: id).isVisible(detected: provider.isDetected)
             }
-            guard isCurrent() else { return }
-            await refreshProvider(provider, forceRefresh: forceRefresh, promptFree: promptFree, isCurrent: isCurrent)
+            if isCurrent() {
+                await refreshProvider(provider, forceRefresh: forceRefresh, promptFree: promptFree, isCurrent: isCurrent)
+            }
+            if watched {
+                guard watcherRead == generation else { return }
+                watcherRead = nil
+            } else {
+                guard pendingChecks[id] == generation else { return }
+                pendingChecks.removeValue(forKey: id)
+                if pendingChecks.isEmpty { finishRefresh() }
+            }
+            if id == "codex", needsWatcherRead {
+                needsWatcherRead = false
+                refreshWatchedCodex()
+            }
         }
-        providerRefreshes[id] = ProviderRefresh(
-            credentialGeneration: credentialGeneration, pauseGeneration: pauseGeneration, task: task
-        )
-        return task
+        flights[generation] = Flight(id: id, pause: pause, retry: promptFree, task: task)
+    }
+
+    private func finishRefresh() {
+        if !checkedIDs.isEmpty { lastCompletion = (clock(), checkedIDs) }
+        checkedIDs.removeAll()
+        updateRefreshStatus()
+        let receipts = waitingReceipts
+        waitingReceipts.removeAll()
+        if settings.agentAccessEnabled, writeSnapshot(self, settings) {
+            receipts.forEach { $0.acknowledge() }
+        }
+    }
+
+    private func updateRefreshStatus() {
+        let visible = visibleProviders
+        guard let lastCompletion, !visible.isEmpty else {
+            refreshStatus = .empty
+            return
+        }
+        let successful = visible.filter { provider in
+            if case .ready = states[provider.id] { return true }
+            return false
+        }
+        let completedAt = lastCompletion.date
+        if successful.isEmpty {
+            refreshStatus = .failed(completedAt)
+        } else if successful.count < visible.count {
+            refreshStatus = .partial(completedAt)
+        } else if visible.allSatisfy({ lastCompletion.ids.contains($0.id) }) {
+            refreshStatus = .checked(completedAt)
+        } else {
+            refreshStatus = .targeted(completedAt)
+        }
     }
 
     private func refreshProvider(
@@ -296,6 +385,7 @@ final class UsageStore: ObservableObject {
             guard isCurrent() else { return }
             let previousCodexIdentity = states[provider.id]?.usage?.codexAccountIdentity
             problems.removeValue(forKey: provider.id)
+            lastSuccessfulChecks[provider.id] = clock()
             states[provider.id] = .ready(usage)
             await notificationManager.notifyIfNeeded(
                 provider: provider,
@@ -306,7 +396,7 @@ final class UsageStore: ObservableObject {
                 isCurrent() && self.states[provider.id] == .ready(usage)
             }
         } catch {
-            guard isCurrent(), !(error is CancellationError) else { return }
+            guard isCurrent() else { return }
             let problem = ProviderProblem(error)
             problems[provider.id] = problem
             if let claudeError = error as? ClaudeError {
@@ -325,7 +415,7 @@ final class UsageStore: ObservableObject {
             states[provider.id] = ProviderState.nextState(
                 after: previous,
                 failure: problem.message,
-                at: Date()
+                at: clock()
             )
         }
     }
@@ -336,8 +426,12 @@ final class UsageStore: ObservableObject {
 
     /// Colored menu bar segments with per-provider severity.
     var menuBarEntries: [(text: String, severity: MenuBarSeverity)] {
+        let entries = menuBarProviderEntries
+        return entries.isEmpty && titleProviders.isEmpty ? [(L("AgentMeter"), .normal)] : entries
+    }
+
+    var menuBarProviderEntries: [(text: String, severity: MenuBarSeverity)] {
         let providers = titleProviders
-        guard !providers.isEmpty else { return [("AgentMeter", .normal)] }
 
         switch settings.menuBarStyle {
         case .full:
@@ -474,10 +568,22 @@ final class UsageStore: ObservableObject {
 
     // MARK: - Codex session file watching
 
+    /// Coalesce writes during a Codex check without waiting for unrelated
+    /// providers. A busy transcript must never supersede a requested check.
+    private func refreshWatchedCodex() {
+        guard let codex = providers.first(where: { $0.id == "codex" && $0 is CodexProvider }),
+              settings.mode(for: codex.id).isVisible(detected: codex.isDetected) else { return }
+        guard !isRefreshing("codex") else {
+            needsWatcherRead = true
+            return
+        }
+        startCheck(codex, forceRefresh: false, promptFree: false, watched: true)
+    }
+
     /// Watches the newest rollout file so appended token_count events update the
     /// Codex meter immediately, without waiting for the next timer tick.
     private func watchNewestCodexSession() {
-        let primaryCodex = providers.first { $0.id == "codex" }
+        let primaryCodex = providers.first { $0.id == "codex" && $0 is CodexProvider }
         guard let primaryCodex,
               settings.mode(for: "codex").isVisible(detected: primaryCodex.isDetected),
               let newest = codexReader.recentSessionFiles(limit: 1).first else {
@@ -502,7 +608,7 @@ final class UsageStore: ObservableObject {
         )
         source.setEventHandler { [weak self] in
             guard let self else { return }
-            Task { self.startProviderRefresh(primaryCodex, forceRefresh: false) }
+            Task { @MainActor in self.refreshWatchedCodex() }
         }
         source.setCancelHandler {
             close(descriptor)

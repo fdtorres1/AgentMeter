@@ -17,6 +17,7 @@ struct ProviderUsageSections: View {
                 ProviderSection(
                     provider: provider,
                     state: store.state(for: provider.id),
+                    lastSuccessfulCheck: store.lastSuccessfulChecks[provider.id],
                     settings: settings,
                     isRefreshing: store.isRefreshing(provider.id),
                     review: {
@@ -36,6 +37,7 @@ struct ProviderUsageSections: View {
 struct ProviderSection: View {
     let provider: any UsageProvider
     let state: ProviderState
+    let lastSuccessfulCheck: Date?
     @ObservedObject var settings: SettingsStore
     let isRefreshing: Bool
     let review: () -> Void
@@ -118,9 +120,16 @@ struct ProviderSection: View {
                 )
                 .opacity(0.55)
                 subscriptionRenewalRow
-                Text(L("Stale since \(since.formatted(date: .abbreviated, time: .shortened))"))
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let lastSuccessfulCheck {
+                        Text(L("Last successful check \(RefreshStatus.time(lastSuccessfulCheck))"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(L("Stale since \(since.formatted(date: .abbreviated, time: .shortened))"))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
                 problemRow(error)
             }
         }
@@ -404,8 +413,8 @@ private struct WindowMeter: View {
     @ObservedObject var settings: SettingsStore
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            meter(at: context.date)
+        TimelineView(.periodic(from: window.meterStart(at: .now), by: UsageWindow.meterInterval)) { _ in
+            meter(at: Date())
         }
     }
 

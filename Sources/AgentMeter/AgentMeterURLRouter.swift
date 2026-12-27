@@ -1,4 +1,5 @@
 import Foundation
+import AgentMeterStatusKit
 
 extension Notification.Name {
     static let agentMeterRefreshRequested = Notification.Name("agentMeterRefreshRequested")
@@ -15,7 +16,7 @@ enum AgentMeterURLRouter {
         switch url.host {
         case "refresh":
             guard settings.agentAccessEnabled else { return true }
-            NotificationCenter.default.post(name: .agentMeterRefreshRequested, object: nil)
+            NotificationCenter.default.post(name: .agentMeterRefreshRequested, object: RefreshReceipt(url: url))
             return true
         case "details":
             NotificationCenter.default.post(name: .agentMeterOpenUsageDetails, object: nil)

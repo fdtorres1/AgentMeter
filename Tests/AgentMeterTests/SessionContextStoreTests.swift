@@ -70,7 +70,7 @@ final class SessionContextStoreTests: XCTestCase {
         XCTAssertEqual(config.selectedSourceID, fixture.source.id)
         XCTAssertEqual(config.selectedSessionID, "synthetic-pinned-digest")
         XCTAssertEqual(config.validatedTTL, 840)
-        XCTAssertEqual(config.validatedCapacity, 200_000)
+        XCTAssertEqual(config.effectiveCapacity(for: config.sources.first), 200_000)
         config.sources[0].nickname = "Example"
         restored.sessionContext = config
         XCTAssertEqual(SettingsStore(defaults: fixture.defaults).sessionContext, config)

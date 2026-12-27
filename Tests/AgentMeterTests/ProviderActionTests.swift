@@ -69,7 +69,8 @@ final class ProviderActionTests: XCTestCase {
         await requests.complete(0, with: .success(oldReading))
         await unrelated.complete(0, with: .success(oldReading))
         try await waitUntil { !store.isRefreshing(provider.id) && !store.isRefreshing(other.id) }
-        let fullRefresh = store.lastRefreshed
+        guard case .checked = store.refreshStatus else { return XCTFail("Expected a complete check") }
+        let lastSuccess = try XCTUnwrap(store.lastSuccessfulChecks[provider.id])
 
         XCTAssertTrue(store.retryProvider(provider.id))
         try await waitUntil { await requests.count == 2 }
@@ -77,7 +78,8 @@ final class ProviderActionTests: XCTestCase {
         XCTAssertFalse(store.retryProvider(provider.id))
         let originalUnrelatedCount = await unrelated.count
         XCTAssertEqual(originalUnrelatedCount, 1)
-        XCTAssertEqual(store.lastRefreshed, fullRefresh)
+        XCTAssertEqual(store.refreshStatus, .checking)
+        XCTAssertEqual(store.lastSuccessfulChecks[provider.id], lastSuccess)
 
         store.refresh()
         try await waitUntil { await unrelated.count == 2 }
@@ -93,6 +95,8 @@ final class ProviderActionTests: XCTestCase {
         XCTAssertNotEqual(saved.asOf, staleSince)
         XCTAssertEqual(message, ProviderProblem.temporary.message)
         XCTAssertFalse(message.contains("fixture-private"))
+        guard case .partial = store.refreshStatus else { return XCTFail("Expected a partial failure") }
+        XCTAssertEqual(store.lastSuccessfulChecks[provider.id], lastSuccess)
 
         let recovered = usage(measuredAt: Date())
         XCTAssertTrue(store.retryProvider(provider.id))
@@ -101,6 +105,7 @@ final class ProviderActionTests: XCTestCase {
         try await waitUntil { !store.isRefreshing(provider.id) }
         XCTAssertEqual(store.state(for: provider.id), .ready(recovered))
         XCTAssertNil(store.problems[provider.id])
+        guard case .targeted = store.refreshStatus else { return XCTFail("Only the failed provider was retried") }
     }
 
     @MainActor
