@@ -1,0 +1,72 @@
+{
+  "recommendationVersion": 1,
+  "evaluatedAt": "2026-12-27T18:30:00Z",
+  "generatedAt": "2026-12-27T18:29:45Z",
+  "advisory": true,
+  "decision": "recommend",
+  "ranked": [
+    {
+      "poolKey": "codex/shared",
+      "providerId": "codex",
+      "providerIds": ["codex", "codex:11111111-1111-4111-8111-111111111111"],
+      "pool": "shared",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "earliestResetAt": "2026-12-27T20:30:00Z",
+      "limitingWindow": "weekly",
+      "remainingPercent": 37,
+      "windows": [
+        {
+          "window": "5h",
+          "remainingPercent": 64,
+          "resetsAt": "2026-12-27T20:30:00Z",
+          "pace": "on"
+        },
+        {
+          "window": "weekly",
+          "remainingPercent": 37,
+          "resetsAt": "2026-12-28T18:30:00Z"
+        }
+      ],
+      "resources": [],
+      "reasonCodes": ["included_quota", "grouped_profiles"]
+    }
+  ],
+  "metered": [
+    {
+      "poolKey": "openrouter/wallet",
+      "providerId": "openrouter",
+      "providerIds": ["openrouter"],
+      "pool": "wallet",
+      "funding": "metered",
+      "measuredAt": "2026-12-27T18:29:00Z",
+      "validUntil": "2026-12-27T18:34:00Z",
+      "windows": [],
+      "resources": [
+        {
+          "kind": "remaining",
+          "unit": "USD",
+          "scope": "account",
+          "amount": 12,
+          "measuredAt": "2026-12-27T18:29:00Z",
+          "validUntil": "2026-12-27T18:34:00Z"
+        }
+      ],
+      "reasonCodes": ["metered_balance"]
+    }
+  ],
+  "excluded": [
+    {
+      "poolKey": "claude/shared",
+      "providerId": "claude",
+      "providerIds": ["claude"],
+      "pool": "shared",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:20:00Z",
+      "windows": [],
+      "resources": [],
+      "reasonCodes": ["stale_observation"]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "recommendationVersion": 1,
+  "evaluatedAt": "2026-12-27T18:30:00Z",
+  "generatedAt": "2026-12-27T18:29:45Z",
+  "advisory": true,
+  "decision": "defer",
+  "ranked": [],
+  "metered": [],
+  "excluded": [
+    {
+      "poolKey": "claude/shared",
+      "providerId": "claude",
+      "providerIds": ["claude"],
+      "pool": "shared",
+      "funding": "included",
+      "measuredAt": "2026-12-27T18:20:00Z",
+      "windows": [],
+      "resources": [],
+      "reasonCodes": ["stale_observation"]
+    }
+  ]
+}
