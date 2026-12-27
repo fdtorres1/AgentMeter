@@ -200,7 +200,7 @@ private struct SessionContextReadout: View {
         }
         let partial = store.isCodex && store.hasIncompleteRecord ? L("A request record is incomplete.") : nil
         let notice = SessionContextPresentation.sourceNotice(checkedAt: store.lastCheckedAt, now: now,
-                                                              ttl: store.isCodex ? 300 : store.configuration.validatedTTL)
+                                                              ttl: store.sourceCheckLifetime)
         let overage = reading.flatMap { reading in
             reading.overage > 0 ? String(format: L("%@ tokens over capacity"), reading.overage.formatted()) : nil
         }
@@ -275,7 +275,7 @@ struct SessionContextDetails: View {
                     Text(L("Only recent history was read."))
                 }
                 if store.isCodex {
-                    Text(L("Context uses the last reported request total. Input includes cached tokens. Following uses file updates, not foreground focus."))
+                    Text(L("Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions."))
                 } else {
                     Text(String(format: L("Estimate uses a %d-minute assumption and the last request time."),
                                 Int(settings.sessionContext.validatedTTL / 60)))
@@ -314,7 +314,7 @@ struct SessionContextDetails: View {
                 if let codex = request.codex {
                     row(L("Reported context window"), SessionContextPresentation.count(codex.reportedCapacity))
                 }
-                if let capacity = store.configuration.validatedCapacity {
+                if let capacity = store.configuration.effectiveCapacity(for: store.selectedSource) {
                     row(store.isCodex ? L("Manual capacity in use") : L("User-configured capacity"), capacity.formatted())
                 } else if !store.isCodex {
                     row(L("Context capacity"), L("Unknown"))

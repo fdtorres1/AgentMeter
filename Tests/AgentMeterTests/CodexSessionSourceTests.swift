@@ -121,11 +121,20 @@ final class CodexSessionSourceTests: XCTestCase {
         XCTAssertNil(store.transcript.lastRequest?.model)
         XCTAssertEqual(store.effectiveCapacity, 200000)
         XCTAssertEqual(store.prediction(now: Date()).reason, .unsupported)
-        settings.sessionContext.contextCapacity = 1234
-        XCTAssertEqual(store.effectiveCapacity, 1234)
-        settings.sessionContext.contextCapacity = nil
-        XCTAssertEqual(store.effectiveCapacity, 200000)
         let quotas = UsageStore(settings: settings, providers: [])
+        let label = MenuBarLabel(store: quotas, settings: settings, sessionStore: store)
+        let checked = try XCTUnwrap(store.lastCheckedAt)
+        settings.countDirection = .remaining
+        settings.sessionContext.cacheTTL = 60
+        XCTAssertEqual(label.sessionPin(now: checked.addingTimeInterval(61)).status, .measured)
+        XCTAssertEqual(label.sessionPin(now: checked.addingTimeInterval(301)).status, .stale)
+        settings.sessionContext.setCapacity(1234, for: candidates[1])
+        XCTAssertEqual(store.effectiveCapacity, 1234)
+        settings.sessionContext.setCapacity(1000, for: candidates[1])
+        XCTAssertEqual(label.sessionPin(now: checked).status, .overCapacity)
+        settings.sessionContext.setCapacity(nil, for: candidates[1])
+        XCTAssertEqual(store.effectiveCapacity, 200000)
+        XCTAssertEqual(label.sessionPin(now: checked).status, .measured)
         let snapshot = StatusSnapshotWriter.makeSnapshot(providers: [], appVersion: "fixture")
         let json = String(decoding: try JSONEncoder().encode(snapshot), as: UTF8.self)
         for value in [String(describing: store.transcript), String(describing: store.sessions),
@@ -145,8 +154,10 @@ final class CodexSessionSourceTests: XCTestCase {
         store.refresh()
         try await waitFor { store.availability == .unavailable }
         XCTAssertNil(store.transcript.lastRequest)
+        settings.sessionContext.setCapacity(1000, for: candidates[1])
         store.selectSource(candidates[2].id)
         try await waitFor { store.transcript.lastRequest?.contextTokens == 3050 }
+        XCTAssertEqual(store.effectiveCapacity, 200000)
         XCTAssertNil(store.configuration.selectedSessionID)
         store.selectSession(pin)
         XCTAssertNil(store.configuration.selectedSessionID)

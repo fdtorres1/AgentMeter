@@ -16,6 +16,10 @@
 	<string>Alerta de saldo de %@</string>
 	<key>%@ context tokens</key>
 	<string>%@ tokens de contexto</string>
+	<key>%@ left</key>
+	<string>%@ libre</string>
+	<key>%@ left (over)</key>
+	<string>%@ libre (exceso)</string>
 	<key>%@ quota available again</key>
 	<string>Cuota de %@ disponible de nuevo</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -32,6 +36,8 @@
 	<string>%@ tokens por encima de la capacidad</string>
 	<key>%@ usage alert</key>
 	<string>Alerta de uso de %@</string>
+	<key>%@ used</key>
+	<string>%@ usado</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
 	<key>%@ · %@ recovered</key>
@@ -48,6 +54,8 @@
 	<string>%@%@ usado</string>
 	<key>%@%@ used all-time</key>
 	<string>%@%@ usados en total</string>
+	<key>%@+ used</key>
+	<string>%@+ usado</string>
 	<key>%@, %@</key>
 	<string>%@, %@</string>
 	<key>%@, %@, %@</key>
@@ -88,6 +96,10 @@
 	<string>Límite de 5 h</string>
 	<key>7 days before</key>
 	<string>7 días antes</string>
+	<key>&lt;%@</key>
+	<string>&lt;%@</string>
+	<key>&gt;%@</key>
+	<string>&gt;%@</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
 	<string>Una lectura reciente debe mostrar cuota disponible en cada límite aplicable.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
@@ -236,6 +248,10 @@
 	<string>Límite de solicitudes de informes de Claude API alcanzado (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Los informes de Claude API devolvieron HTTP %@</string>
+	<key>Clear a manual capacity to use the window reported by Codex when available.</key>
+	<string>Borra la capacidad manual para usar la ventana que indique Codex cuando esté disponible.</string>
+	<key>Clear capacity</key>
+	<string>Borrar capacidad</string>
 	<key>Codex</key>
 	<string>Codex</string>
 	<key>Codex (extra account)</key>
@@ -274,6 +290,8 @@
 	<string>Conectar…</string>
 	<key>Context capacity</key>
 	<string>Capacidad de contexto</string>
+	<key>Context capacity: %@</key>
+	<string>Capacidad de contexto: %@</string>
 	<key>Context remaining</key>
 	<string>Contexto restante</string>
 	<key>Context reset. Waiting for new usage.</key>
@@ -284,7 +302,7 @@
 	<string>Tokens de contexto no disponibles</string>
 	<key>Context used</key>
 	<string>Contexto usado</string>
-	<key>Context uses the last reported request total. Input includes cached tokens. Following uses file updates, not foreground focus.</key>
+	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
 	<string>El contexto usa el total de la última solicitud registrada. La entrada incluye los tokens en caché. El seguimiento se basa en los cambios de archivos, sin detectar la ventana activa.</string>
 	<key>Copied</key>
 	<string>Copiado</string>
@@ -314,6 +332,8 @@
 	<string>Dirección del conteo</string>
 	<key>Credits</key>
 	<string>Créditos</string>
+	<key>Ctx %@</key>
+	<string>Ctx %@</string>
 	<key>Cursor session expired — sign in to Cursor again</key>
 	<string>La sesión de Cursor expiró — inicia sesión en Cursor de nuevo</string>
 	<key>Cursor session token has an unexpected format</key>
@@ -360,8 +380,8 @@
 	<string>Activa las notificaciones para cambiar esto.</string>
 	<key>Enter 0 for unknown. No model capacity is inferred.</key>
 	<string>Introduce 0 si se desconoce. No se infiere la capacidad del modelo.</string>
-	<key>Enter 0 to use the reported Codex window when available. Otherwise capacity is unknown.</key>
-	<string>Introduce 0 para usar la ventana indicada por Codex cuando esté disponible. En caso contrario, se desconoce la capacidad.</string>
+	<key>Enter a whole number of tokens from 1 to 1 billion, without separators.</key>
+	<string>Escribe un número entero de tokens entre 1 y mil millones, sin separadores.</string>
 	<key>Estimate uses a %d-minute assumption and the last request time.</key>
 	<string>La estimación usa una suposición de %d minutos y la hora de la última solicitud.</string>
 	<key>Estimated cache warmth</key>
@@ -636,6 +656,8 @@
 	<string>Fase</string>
 	<key>Phase changed</key>
 	<string>Cambió la fase</string>
+	<key>Pin session context in the menu bar</key>
+	<string>Fijar el contexto de sesión en la barra de menús</string>
 	<key>Pinned %@</key>
 	<string>%@ fijada</string>
 	<key>Pinned session unavailable</key>
@@ -698,6 +720,8 @@
 	<string>Hora del registro no disponible</string>
 	<key>Reported %@</key>
 	<string>Registrado %@</string>
+	<key>Reported by Codex when available</key>
+	<string>La que indique Codex si está disponible</string>
 	<key>Reported context window</key>
 	<string>Ventana de contexto indicada</string>
 	<key>Reporting may be delayed. Priority Tier costs excluded.</key>
@@ -744,12 +768,24 @@
 	<string>Contexto de sesión listo</string>
 	<key>Session history is incomplete; estimates are unavailable.</key>
 	<string>El historial de sesión está incompleto; las estimaciones no están disponibles.</string>
+	<key>Session monitoring is paused</key>
+	<string>La supervisión de sesiones está en pausa</string>
+	<key>Session timestamps are unavailable or invalid</key>
+	<string>Las marcas de tiempo de la sesión no están disponibles o no son válidas</string>
+	<key>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</key>
+	<string>Fija una capacidad en tokens para cada perfil registrado. AgentMeter muestra el recuento medido cuando la capacidad se desconoce.</string>
+	<key>Set capacity…</key>
+	<string>Fijar capacidad…</string>
+	<key>Set context capacity for %@</key>
+	<string>Fijar la capacidad de contexto de %@</string>
 	<key>Settings…</key>
 	<string>Ajustes…</string>
 	<key>Show in menu bar</key>
 	<string>Mostrar en la barra de menús</string>
 	<key>Show pace indicator</key>
 	<string>Mostrar indicador de ritmo</string>
+	<key>Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.</key>
+	<string>Muestra el contexto cuando la supervisión está activa. En el modo Solo icono, VoiceOver lee el contexto y el icono permanece igual.</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
 	<key>Source</key>
@@ -938,6 +974,8 @@
 	<string>falta el código</string>
 	<key>nearly used up</key>
 	<string>casi agotado</string>
+	<key>paused</key>
+	<string>en pausa</string>
 	<key>resets %@</key>
 	<string>se restablece %@</string>
 	<key>resets %@ (%@)</key>
@@ -950,6 +988,8 @@
 	<string>se restablece en %@m</string>
 	<key>resets soon</key>
 	<string>se restablece pronto</string>
+	<key>stale</key>
+	<string>sin actualizar</string>
 	<key>under 1% left</key>
 	<string>queda menos del 1%</string>
 	<key>~%@ projected by reset</key>

@@ -8,6 +8,10 @@
 	<string>%@ balance</string>
 	<key>%@ context tokens</key>
 	<string>%@ context tokens</string>
+	<key>%@ left</key>
+	<string>%@ left</string>
+	<key>%@ left (over)</key>
+	<string>%@ left (over)</string>
 	<key>%@ quota available again</key>
 	<string>%@ quota available again</string>
 	<key>%@ reached. Check again after %@.</key>
@@ -22,6 +26,8 @@
 	<string>%@ still applies · %@</string>
 	<key>%@ tokens over capacity</key>
 	<string>%@ tokens over capacity</string>
+	<key>%@ used</key>
+	<string>%@ used</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
 	<key>%@ · %@ recovered</key>
@@ -32,6 +38,8 @@
 	<string>%@ · updated %@</string>
 	<key>%@%@ used</key>
 	<string>%@%@ used</string>
+	<key>%@+ used</key>
+	<string>%@+ used</string>
 	<key>%@, %@</key>
 	<string>%@, %@</string>
 	<key>%@, %@, %@</key>
@@ -54,6 +62,10 @@
 	<string>30-day limit</string>
 	<key>7 days before</key>
 	<string>7 days before</string>
+	<key>&lt;%@</key>
+	<string>&lt;%@</string>
+	<key>&gt;%@</key>
+	<string>&gt;%@</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
 	<string>A fresh reading must show room in each applicable limit.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
@@ -180,6 +192,10 @@
 	<string>Claude API reporting rate limited (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Claude API reporting returned HTTP %@</string>
+	<key>Clear a manual capacity to use the window reported by Codex when available.</key>
+	<string>Clear a manual capacity to use the window reported by Codex when available.</string>
+	<key>Clear capacity</key>
+	<string>Clear capacity</string>
 	<key>Codex</key>
 	<string>Codex</string>
 	<key>Codex (extra account)</key>
@@ -210,6 +226,8 @@
 	<string>Connection failed</string>
 	<key>Context capacity</key>
 	<string>Context capacity</string>
+	<key>Context capacity: %@</key>
+	<string>Context capacity: %@</string>
 	<key>Context remaining</key>
 	<string>Context remaining</string>
 	<key>Context reset. Waiting for new usage.</key>
@@ -220,8 +238,8 @@
 	<string>Context tokens unavailable</string>
 	<key>Context used</key>
 	<string>Context used</string>
-	<key>Context uses the last reported request total. Input includes cached tokens. Following uses file updates, not foreground focus.</key>
-	<string>Context uses the last reported request total. Input includes cached tokens. Following uses file updates, not foreground focus.</string>
+	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
+	<string>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy login command</key>
@@ -238,6 +256,8 @@
 	<string>Couldn't install the command-line tool: %@</string>
 	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
 	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
+	<key>Ctx %@</key>
+	<string>Ctx %@</string>
 	<key>Default (~/.codex)</key>
 	<string>Default (~/.codex)</string>
 	<key>Default Codex account, %@</key>
@@ -266,8 +286,8 @@
 	<string>Enable notifications to change this.</string>
 	<key>Enter 0 for unknown. No model capacity is inferred.</key>
 	<string>Enter 0 for unknown. No model capacity is inferred.</string>
-	<key>Enter 0 to use the reported Codex window when available. Otherwise capacity is unknown.</key>
-	<string>Enter 0 to use the reported Codex window when available. Otherwise capacity is unknown.</string>
+	<key>Enter a whole number of tokens from 1 to 1 billion, without separators.</key>
+	<string>Enter a whole number of tokens from 1 to 1 billion, without separators.</string>
 	<key>Estimate uses a %d-minute assumption and the last request time.</key>
 	<string>Estimate uses a %d-minute assumption and the last request time.</string>
 	<key>Estimated cache warmth</key>
@@ -478,6 +498,8 @@
 	<string>Phase</string>
 	<key>Phase changed</key>
 	<string>Phase changed</string>
+	<key>Pin session context in the menu bar</key>
+	<string>Pin session context in the menu bar</string>
 	<key>Pinned %@</key>
 	<string>Pinned %@</string>
 	<key>Pinned session unavailable</key>
@@ -528,6 +550,8 @@
 	<string>Report time unavailable</string>
 	<key>Reported %@</key>
 	<string>Reported %@</string>
+	<key>Reported by Codex when available</key>
+	<string>Reported by Codex when available</string>
 	<key>Reported context window</key>
 	<string>Reported context window</string>
 	<key>Reporting may be delayed. Priority Tier costs excluded.</key>
@@ -570,8 +594,20 @@
 	<string>Session context ready</string>
 	<key>Session history is incomplete; estimates are unavailable.</key>
 	<string>Session history is incomplete; estimates are unavailable.</string>
+	<key>Session monitoring is paused</key>
+	<string>Session monitoring is paused</string>
+	<key>Session timestamps are unavailable or invalid</key>
+	<string>Session timestamps are unavailable or invalid</string>
+	<key>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</key>
+	<string>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</string>
+	<key>Set capacity…</key>
+	<string>Set capacity…</string>
+	<key>Set context capacity for %@</key>
+	<string>Set context capacity for %@</string>
 	<key>Show pace indicator</key>
 	<string>Show pace indicator</string>
+	<key>Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.</key>
+	<string>Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.</string>
 	<key>Shows your 5-hour and token quotas.</key>
 	<string>Shows your 5-hour and token quotas.</string>
 	<key>Source</key>
@@ -698,6 +734,10 @@
 	<string>low balance</string>
 	<key>nearly used up</key>
 	<string>nearly used up</string>
+	<key>paused</key>
+	<string>paused</string>
+	<key>stale</key>
+	<string>stale</string>
 	<key>under 1% left</key>
 	<string>under 1% left</string>
 	<key>~%@ projected by reset</key>

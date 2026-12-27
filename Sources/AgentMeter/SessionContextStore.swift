@@ -69,7 +69,12 @@ final class SessionContextStore: ObservableObject {
     }
 
     var isCodex: Bool { selectedSource?.kind == .codex }
-    var effectiveCapacity: Int? { configuration.validatedCapacity ?? transcript.lastRequest?.codex?.reportedCapacity }
+    var sourceCheckLifetime: TimeInterval { isCodex ? 300 : configuration.validatedTTL }
+
+    /// The same manual override and reported window drive all three surfaces.
+    var effectiveCapacity: Int? {
+        configuration.effectiveCapacity(for: selectedSource) ?? transcript.lastRequest?.codex?.reportedCapacity
+    }
 
     func prediction(now: Date) -> SessionCachePrediction {
         guard !isCodex else { return .init(kind: .unknown, remainingSeconds: nil, reason: .unsupported) }
