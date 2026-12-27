@@ -49,6 +49,14 @@ public enum StatusTable {
                 lines.append("  balance: \(balance.currency)\(formatAmount(balance.amount)) \(meaning)")
             }
 
+            if let credits = provider.antigravityCredits {
+                let amount = String(credits.remainingCredits)
+                let count = amount.hasSuffix(".0") ? String(amount.dropLast(2)) : amount
+                lines.append("  AI Premium credits: \(count) remaining (as of \(iso8601String(credits.asOf)))")
+            } else if provider.id == "antigravity" {
+                lines.append("  AI Premium credits: unavailable")
+            }
+
             if let asOf = provider.asOf {
                 let label = provider.apiUsage == nil ? "as of" : "last checked"
                 lines.append("  \(label) \(iso8601String(asOf))")

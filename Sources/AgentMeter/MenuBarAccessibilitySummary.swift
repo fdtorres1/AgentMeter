@@ -63,21 +63,26 @@ enum MenuBarAccessibilitySummary {
         countDirection: CountDirection,
         balanceThreshold: Double
     ) -> String? {
+        var text: String?
         if let worst = usage.worstWindow {
-            var text = countDirection.accessibilityPercentPhrase(worst.usedPercent)
+            let percent = countDirection.accessibilityPercentPhrase(worst.usedPercent)
             if let qualifier = UsageMeterSeverity.forUsedPercent(worst.usedPercent).qualifier {
-                text = appendQualifier(text, qualifier)
+                text = appendQualifier(percent, qualifier)
+            } else {
+                text = percent
             }
-            return text
-        }
-        if let balance = usage.balance {
-            var text = balance.accessibilityPhrase
+        } else if let balance = usage.balance {
             if balance.kind == .remaining, balance.remaining < balanceThreshold {
-                text = appendQualifier(text, L("low balance"))
+                text = appendQualifier(balance.accessibilityPhrase, L("low balance"))
+            } else {
+                text = balance.accessibilityPhrase
             }
-            return text
         }
-        return nil
+        if let credits = usage.antigravityCredits {
+            let summary = AntigravityCreditsRow.spokenSummary(credits)
+            return text.map { appendQualifier($0, summary) } ?? summary
+        }
+        return text
     }
 
     nonisolated static func appendQualifier(_ text: String, _ qualifier: String) -> String {

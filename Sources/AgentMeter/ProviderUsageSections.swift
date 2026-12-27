@@ -109,6 +109,7 @@ struct ProviderSection: View {
                     usage: usage,
                     settings: settings
                 )
+                antigravityCreditsRow(usage)
                 ResetGuidanceRows(providerID: provider.id, usage: usage)
                 subscriptionRenewalRow
             case .stale(let usage, let error, let since):
@@ -119,6 +120,7 @@ struct ProviderSection: View {
                     includeObservationDate: true
                 )
                 .opacity(0.55)
+                antigravityCreditsRow(usage)
                 subscriptionRenewalRow
                 VStack(alignment: .leading, spacing: 2) {
                     if let lastSuccessfulCheck {
@@ -153,6 +155,13 @@ struct ProviderSection: View {
                 ).post()
             }
         )
+    }
+
+    @ViewBuilder
+    private func antigravityCreditsRow(_ usage: ProviderUsage) -> some View {
+        if provider.id == "antigravity" {
+            AntigravityCreditsRow(credits: usage.antigravityCredits)
+        }
     }
 
     @ViewBuilder

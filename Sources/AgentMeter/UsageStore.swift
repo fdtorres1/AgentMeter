@@ -45,6 +45,9 @@ final class UsageStore: ObservableObject {
     private var waitingReceipts: Set<RefreshReceipt> = []
     @Published private var watcherRead: UUID?
     private var needsWatcherRead = false
+    private var pendingCredits: (provider: AntigravityProvider, forceRefresh: Bool)?
+    private var creditsTask: Task<Void, Never>?
+    private var creditsReset: Task<Void, Never>?
 
     init(
         settings: SettingsStore,
@@ -220,6 +223,11 @@ final class UsageStore: ObservableObject {
             return
         }
 
+        if let antigravity = provider as? AntigravityProvider {
+            invalidateCredits()
+            // Resume must not join a credits request from before Pause.
+            creditsReset = Task { await antigravity.discardCredits() }
+        }
         let wasChecking = pendingChecks.removeValue(forKey: id) != nil
         checkedIDs.remove(id)
         if id == "codex" {
@@ -309,11 +317,13 @@ final class UsageStore: ObservableObject {
         let id = provider.id
         let generation = UUID()
         let pause = settings.pauseGeneration(for: id)
+        if provider is AntigravityProvider { invalidateCredits() }
         let draining = flights.values.filter { $0.id == id && $0.pause != pause }.map(\.task)
         if watched { watcherRead = generation } else { pendingChecks[id] = generation }
         let task = Task {
             defer { flights.removeValue(forKey: generation) }
             for previous in draining { await previous.value }
+            if provider is AntigravityProvider { await creditsReset?.value }
             let isCurrent = {
                 (watched ? self.watcherRead : self.pendingChecks[id]) == generation &&
                     self.settings.pauseGeneration(for: id) == pause &&
@@ -328,6 +338,9 @@ final class UsageStore: ObservableObject {
                 watcherRead = nil
             } else {
                 guard pendingChecks[id] == generation else { return }
+                if let antigravity = provider as? AntigravityProvider, isCurrent(), case .ready = states[id] {
+                    pendingCredits = (antigravity, forceRefresh)
+                }
                 pendingChecks.removeValue(forKey: id)
                 if pendingChecks.isEmpty { finishRefresh() }
             }
@@ -347,6 +360,36 @@ final class UsageStore: ObservableObject {
         waitingReceipts.removeAll()
         if settings.agentAccessEnabled, writeSnapshot(self, settings) {
             receipts.forEach { $0.acknowledge() }
+        }
+        // A slow optional command must never hold up quotas or CLI callers.
+        if let request = pendingCredits {
+            pendingCredits = nil
+            creditsTask = Task {
+                await refreshCredits(for: request.provider, forceRefresh: request.forceRefresh)
+            }
+        }
+    }
+
+    private func invalidateCredits() {
+        pendingCredits = nil
+        creditsTask?.cancel()
+        creditsTask = nil
+    }
+
+    private func refreshCredits(for provider: AntigravityProvider, forceRefresh: Bool) async {
+        let id = provider.id
+        func isCurrent() -> Bool {
+            !Task.isCancelled && settings.mode(for: id).isVisible(detected: provider.isDetected)
+        }
+        guard isCurrent(), case .ready = states[id] else { return }
+        let credits = await provider.refreshCredits(forceRefresh: forceRefresh)
+        guard isCurrent(), case .ready(var usage) = states[id], usage.antigravityCredits != credits else { return }
+        usage.antigravityCredits = credits
+        states[id] = .ready(usage)
+        // An unrelated check in progress will pick up the new credits when
+        // it completes. Never complete a receipt or change the quota clock here.
+        if pendingChecks.isEmpty, settings.agentAccessEnabled {
+            _ = writeSnapshot(self, settings)
         }
     }
 
@@ -411,7 +454,11 @@ final class UsageStore: ObservableObject {
                 states[provider.id] = .error(problem.message)
                 return
             }
-            let previous = states[provider.id] ?? .loading
+            var previous = states[provider.id] ?? .loading
+            if provider is AntigravityProvider, case .ready(var usage) = previous {
+                usage.antigravityCredits = nil
+                previous = .ready(usage)
+            }
             states[provider.id] = ProviderState.nextState(
                 after: previous,
                 failure: problem.message,

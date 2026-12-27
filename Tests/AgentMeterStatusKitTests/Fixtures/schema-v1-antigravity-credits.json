@@ -1,0 +1,23 @@
+{
+  "appVersion": "1.17.0",
+  "generatedAt": "2026-12-27T17:00:15Z",
+  "providers": [
+    {
+      "antigravityCredits": {
+        "asOf": "2026-12-27T17:00:10Z",
+        "remainingCredits": 0
+      },
+      "asOf": "2026-12-27T17:00:00Z",
+      "displayName": "Antigravity",
+      "id": "antigravity",
+      "state": "ready",
+      "windows": [
+        {
+          "label": "Gemini (5h)",
+          "usedPercent": 25
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -38,6 +38,8 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
     public var renewal: RenewalStatus?
     /// Organization API usage report (Claude; optional additive schema v1 field).
     public var apiUsage: APIUsageStatus?
+    /// Antigravity AI Premium credits. A missing observation is unavailable.
+    public var antigravityCredits: AntigravityCreditsStatus?
 
     public init(
         id: String,
@@ -51,7 +53,8 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
         accountEmail: String? = nil,
         planType: String? = nil,
         renewal: RenewalStatus? = nil,
-        apiUsage: APIUsageStatus? = nil
+        apiUsage: APIUsageStatus? = nil,
+        antigravityCredits: AntigravityCreditsStatus? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -65,6 +68,17 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
         self.planType = planType
         self.renewal = renewal
         self.apiUsage = apiUsage
+        self.antigravityCredits = antigravityCredits
+    }
+}
+
+public struct AntigravityCreditsStatus: Codable, Equatable, Sendable {
+    public var remainingCredits: Double
+    public var asOf: Date
+
+    public init(remainingCredits: Double, asOf: Date) {
+        self.remainingCredits = remainingCredits
+        self.asOf = asOf
     }
 }
 

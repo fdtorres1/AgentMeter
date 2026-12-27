@@ -8,7 +8,7 @@ refresh via URL schemes.
 ## Security model
 
 - **Opt-in**: snapshot writing is disabled by default (`Settings → General → Enable agent & CLI access`).
-- **No credentials**: the snapshot contains usage percentages, reported API spend/token counts, balances, and redacted error strings only.
+- **No credentials**: the snapshot contains usage percentages, reported API spend/token counts, balances, Antigravity credit counts, and redacted error strings.
 - **CLI is read-only**: `agentmeter` never imports Security/Keychain, never performs network I/O, and never reads provider credential files.
 - **App is sole handler**: only the running AgentMeter app refreshes usage and writes `status.json`.
 - **Session data excluded**: Session Context has separate opt-in settings and is never included in the snapshot, CLI output or copied diagnostics. Agent access does not grant transcript access.
@@ -23,9 +23,11 @@ refresh via URL schemes.
 | Current schema | `schemaVersion: 1` |
 
 The file is written atomically after a refresh completes (visible providers only).
-Overlapping refreshes publish together once the latest checks finish. A check can
-return cached data or fail, so inspect each provider's `state` and `asOf` for
-freshness. The file is deleted when agent access is turned off.
+Overlapping refreshes publish together once the latest checks finish. Pausing a
+provider removes it from the file immediately. A later Antigravity credits
+reading may trigger a second write. Neither update completes an unrelated
+`refresh --wait` request. Check each provider's `state` and `asOf` for freshness.
+The file is deleted when agent access is turned off.
 
 ### Schema v1
 
@@ -54,6 +56,22 @@ Top-level object:
 | `planType` | `String?` | Plan / tier label as shown in the app's plan capsule (e.g. `Pro`, `Pro Lite`, `Ultra`, `Credits`, `Inference key`); present for any provider that reports one (added in 1.11.0) |
 | `renewal` | `RenewalStatus?` | User-entered subscription renewal — billing information, NOT a usage window; do not use it for quota decisions (Codex accounts; added in 1.11.0) |
 | `apiUsage` | `APIUsageStatus?` | Claude organization API usage report, when available; does not represent prepaid credits |
+| `antigravityCredits` | `AntigravityCreditsStatus?` | Last available AI Premium credits observation from the Antigravity CLI |
+
+`AntigravityCreditsStatus`:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `remainingCredits` | `Number` | Reported nonnegative credit count, which may be fractional. Zero is a reported empty balance. |
+| `asOf` | `String` (ISO 8601) | When the credits were observed, independently of the quota windows |
+
+An omitted `antigravityCredits` means a reading is unavailable or still pending.
+The credits are non-monetary, with no currency field or percentage conversion.
+The app checks credits after a native quota response from the same CLI revision.
+An upgrade link, when recognized, appears only in the app.
+Automatic refreshes reuse a credits observation for up to five minutes. Manual
+refreshes recheck credits after the main refresh, subject to a 60-second failure
+cooldown. Use `antigravityCredits.asOf` to check the age of a credit count.
 
 `APIUsageStatus` (Claude organization API report):
 
@@ -192,6 +210,7 @@ Within `schemaVersion` 1, changes are **additive only** (new optional fields). B
 | 1.11.0 | Added optional `accountEmail`, `planType`, `renewal` on `ProviderStatus`; extra Codex accounts appear as `codex:<uuid>` providers |
 | 1.12.0 | Added optional Claude API `apiUsage` report on `ProviderStatus` |
 | 1.14.0 | Added optional usage pace and exhaustion estimate fields on `WindowStatus` |
+| 1.17.0 | Added optional `antigravityCredits` on `ProviderStatus` |
 
 ## URL schemes
 

@@ -256,10 +256,10 @@ final class RefreshStatusTests: XCTestCase {
         let b = ControlledProvider(id: "b")
         let settings = settings(access: true)
         var writes = 0
-        let store = UsageStore(settings: settings, providers: [a, b]) { _, _ in
+        let store = UsageStore(settings: settings, providers: [a, b], writeSnapshot: { _, _ in
             writes += 1
             return true
-        }
+        })
         // Both requests are reserved, but no asynchronous work can finish
         // during this synchronous part of the main actor turn.
         let early = RefreshReceipt().requestAndWait(timeout: 0.05) { url in
