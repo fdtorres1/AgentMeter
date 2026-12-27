@@ -15,6 +15,7 @@ final class SessionContextStore: ObservableObject {
     @Published private(set) var lastCheckedAt: Date?
     @Published private(set) var historyLimited = false
     @Published private(set) var catalogLimited = false
+    @Published private(set) var detailsFocusRequest: UInt = 0
     private var hasIncompleteRecord = false
     private var predictionHistoryLimited = false
     private var caughtUp = false
@@ -50,7 +51,7 @@ final class SessionContextStore: ObservableObject {
         self.makeRead = makeRead
         self.read = { _ in .init(lines: [], didReset: false, hasMore: false, isAvailable: false, historyTruncated: false) }
         observer = settings.$sessionContext.dropFirst().removeDuplicates().sink { [weak self] value in
-            self?.configure(value)
+            self?.updateConfiguration(value)
         }
         configure(configuration)
     }
@@ -69,14 +70,17 @@ final class SessionContextStore: ObservableObject {
 
     func prediction(now: Date) -> SessionCachePrediction {
         var state = transcript
-        if predictionHistoryLimited { state.invalidationReason = .missingTelemetry }
-        else if hasIncompleteRecord { state.invalidationReason = .incompleteRequest }
+        if hasIncompleteRecord { state.invalidationReason = .incompleteRequest }
+        else if predictionHistoryLimited, state.invalidationReason == nil || state.invalidationReason == .missingTelemetry {
+            state.invalidationReason = .partialHistory
+        }
         return SessionCachePrediction.evaluate(state: state, now: now,
             lastCheckedAt: availability == .ready ? lastCheckedAt : nil, ttl: configuration.validatedTTL)
     }
 
     func selectSource(_ id: String) {
         var value = settings.sessionContext
+        guard id != selectedSource?.id, value.sources.contains(where: { $0.id == id && $0.isEnabled }) else { return }
         value.selectedSourceID = id
         value.selectedSessionID = nil
         settings.sessionContext = value
@@ -84,10 +88,16 @@ final class SessionContextStore: ObservableObject {
 
     /// nil explicitly means follow most recently modified; it never means foreground focus.
     func selectSession(_ id: String?) {
+        guard let source = selectedSource,
+              id == nil || id == configuration.selectedSessionID || sessions.contains(where: { $0.id == id }) else { return }
         var value = settings.sessionContext
         value.selectedSessionID = id
-        value.selectedSourceID = selectedSource?.id
+        value.selectedSourceID = source.id
         settings.sessionContext = value
+    }
+
+    func focusDetails() {
+        detailsFocusRequest &+= 1
     }
 
     func refresh() {
@@ -124,6 +134,7 @@ final class SessionContextStore: ObservableObject {
                 self.transcript = self.parser.state
                 self.historyLimited = false
                 self.predictionHistoryLimited = false
+                self.hasIncompleteRecord = false
                 self.caughtUp = false
                 self.lastCheckedAt = nil
                 self.read = self.makeRead(source)
@@ -138,13 +149,14 @@ final class SessionContextStore: ObservableObject {
                 self.caughtUp = false
                 self.predictionHistoryLimited = result.historyTruncated
             }
-            if result.historyTruncated && !self.historyLimited { self.predictionHistoryLimited = true }
+            let newHistoryGap = result.didDropRecord || (result.historyTruncated && !self.historyLimited)
+            if newHistoryGap { self.predictionHistoryLimited = true }
             self.historyLimited = result.historyTruncated
             self.hasIncompleteRecord = result.hasIncompleteRecord
             if result.isAvailable {
                 let previousRequest = self.parser.state.lastRequest
                 for line in result.lines { self.parser.consume(line: line) }
-                if self.caughtUp, self.parser.state.lastRequest != previousRequest,
+                if self.caughtUp, !newHistoryGap, self.parser.state.lastRequest != previousRequest,
                    self.parser.state.invalidationReason == nil, !result.hasIncompleteRecord {
                     self.predictionHistoryLimited = false
                 }
@@ -195,10 +207,7 @@ final class SessionContextStore: ObservableObject {
         observedURL = nil
         parser.reset()
         guard value.isEnabled else { availability = .disabled; return }
-        let enabled = value.sources.filter(\.isEnabled)
-        if let id = value.selectedSourceID {
-            selectedSource = enabled.first { $0.id == id }
-        } else { selectedSource = enabled.first }
+        selectedSource = Self.activeSource(in: value)
         guard let source = selectedSource else { availability = .noSource; return }
         read = makeRead(source)
         availability = .loading
@@ -209,6 +218,24 @@ final class SessionContextStore: ObservableObject {
             }
         }
         refresh()
+    }
+
+    private func updateConfiguration(_ value: SessionContextConfiguration) {
+        let source = Self.activeSource(in: value)
+        if configuration.isEnabled != value.isEnabled || selectedSource?.id != source?.id ||
+            selectedSource?.rootPath != source?.rootPath || configuration.selectedSessionID != value.selectedSessionID {
+            configure(value)
+        } else {
+            configuration = value
+            selectedSource = source
+        }
+    }
+
+    private static func activeSource(in value: SessionContextConfiguration) -> SessionContextSource? {
+        guard value.isEnabled else { return nil }
+        let enabled = value.sources.filter(\.isEnabled)
+        if let id = value.selectedSourceID { return enabled.first { $0.id == id } }
+        return enabled.first
     }
 
     private func installMonitor(source: SessionContextSource, transcriptURL: URL?) {

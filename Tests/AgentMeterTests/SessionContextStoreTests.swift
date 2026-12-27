@@ -21,6 +21,62 @@ final class SessionContextStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testConfirmationAndSessionSelectionOnlyReadTheSelectedProfileAndTranscript() async throws {
+        let fixture = try ContextFixture()
+        defer { fixture.remove() }
+        let other = SessionContextSource(rootURL: fixture.root.appendingPathComponent("other"), kind: .t3Profile, number: 1)
+        let unchecked = SessionContextSource(rootURL: fixture.root.appendingPathComponent("unchecked"), kind: .t3Profile, number: 2)
+        let calls = ContextSelectionCalls()
+        let store = SessionContextStore(settings: fixture.settings, pollInterval: nil,
+            loadCatalog: { await calls.catalog($0) }, makeRead: { _ in { await calls.read($0) } })
+        defer { store.stop() }
+        let candidates = fixture.settings.sessionContext.profileCandidates(discovered: [fixture.source, other, unchecked])
+        await Task.yield()
+        let preConsent = await calls.paths
+        XCTAssertTrue(preConsent.isEmpty)
+        var config = fixture.settings.sessionContext
+        config.confirmMonitoring(selected: [fixture.source.id, other.id], candidates: candidates)
+        fixture.settings.sessionContext = config
+        try await eventually { store.availability == .ready }
+        XCTAssertEqual(config.sources.map(\.id), [fixture.source.id, other.id])
+        let afterConsent = await calls.paths
+        XCTAssertEqual(afterConsent, [fixture.source.id, "latest"])
+        store.selectSource(unchecked.id)
+        XCTAssertEqual(store.selectedSource?.id, fixture.source.id)
+        store.selectSession("pinned")
+        try await eventually { store.availability == .ready }
+        let afterPin = await calls.paths
+        XCTAssertEqual(afterPin, [fixture.source.id, "latest", fixture.source.id, "pinned"])
+    }
+
+    @MainActor
+    func testLegacyJSONPreservesEnrollmentSelectionPinAndManualEstimates() throws {
+        let fixture = try ContextFixture()
+        defer { fixture.remove() }
+        let legacy: [String: Any] = [
+            "isEnabled": true, "selectedSourceID": fixture.source.id, "selectedSessionID": "synthetic-pinned-digest",
+            "cacheTTL": 840, "contextCapacity": 200_000,
+            "sources": [[
+                "id": fixture.source.id, "kind": "antigravity", "number": 1, "rootPath": fixture.source.rootPath,
+                "isEnabled": true,
+            ]],
+        ]
+        fixture.defaults.set(try JSONSerialization.data(withJSONObject: legacy), forKey: "sessionContext.v1")
+        let restored = SettingsStore(defaults: fixture.defaults)
+        var config = restored.sessionContext
+        XCTAssertTrue(config.isEnabled)
+        XCTAssertTrue(config.sources.first?.isEnabled == true)
+        XCTAssertNil(config.sources.first?.nickname)
+        XCTAssertEqual(config.selectedSourceID, fixture.source.id)
+        XCTAssertEqual(config.selectedSessionID, "synthetic-pinned-digest")
+        XCTAssertEqual(config.validatedTTL, 840)
+        XCTAssertEqual(config.validatedCapacity, 200_000)
+        config.sources[0].nickname = "Example"
+        restored.sessionContext = config
+        XCTAssertEqual(SettingsStore(defaults: fixture.defaults).sessionContext, config)
+    }
+
+    @MainActor
     func testRealSyntheticFileAppendFallbackPromotionAndQuotaIsolation() async throws {
         let fixture = try ContextFixture()
         defer { fixture.remove() }
@@ -168,16 +224,27 @@ final class SessionContextStoreTests: XCTestCase {
         defer { store.stop() }
         try await eventually { store.availability == .ready }
         XCTAssertTrue(store.historyLimited)
-        XCTAssertEqual(store.prediction(now: now).kind, .unknown)
+        XCTAssertEqual(store.prediction(now: now).reason, .partialHistory)
+        XCTAssertEqual(store.transcript.lastRequest?.contextTokens, 10)
         let handle = try FileHandle(forWritingTo: file)
         try handle.seekToEnd()
         try handle.write(contentsOf: Data(request(input: 20).utf8))
         try await eventually { store.transcript.lastRequest?.contextTokens == 20 }
         XCTAssertEqual(store.prediction(now: now).kind, .likelyWarm)
+        XCTAssertTrue(store.historyLimited)
+        XCTAssertNil(SessionContextPresentation.blocker(store.prediction(now: now), availability: .ready))
+        // An additional skipped record invalidates an estimate even while the
+        // persistent history caveat is already present.
+        try handle.write(contentsOf: Data((String(repeating: "x", count: SessionTranscriptReader.maxLineBytes + 1) + "\n").utf8))
+        store.refresh()
+        try await eventually { store.availability == .ready && store.prediction(now: now).reason == .partialHistory }
+        try handle.write(contentsOf: Data(request(input: 30).utf8))
+        store.refresh()
+        try await eventually { store.prediction(now: now).kind == .likelyWarm }
         try handle.write(contentsOf: Data("{\"type\":\"PLANNER_RESPONSE\"".utf8))
         store.refresh()
-        try await eventually { store.prediction(now: now).kind == .unknown }
-        XCTAssertEqual(store.transcript.lastRequest?.contextTokens, 20)
+        try await eventually { store.prediction(now: now).reason == .incompleteRequest }
+        XCTAssertEqual(store.transcript.lastRequest?.contextTokens, 30)
         try handle.close()
     }
 
@@ -248,6 +315,27 @@ private actor ContextReadCounter {
     func catalog(_ source: SessionContextSource) -> SessionSourceDiscovery.Catalog {
         count += 1
         return .init(entries: [], transcriptURLs: [:], wasLimited: false)
+    }
+}
+
+private actor ContextSelectionCalls {
+    private(set) var paths: [String] = []
+
+    func catalog(_ source: SessionContextSource) -> SessionSourceDiscovery.Catalog {
+        paths.append(source.id)
+        let now = Date()
+        return .init(entries: [
+            .init(id: "latest", number: 1, modifiedAt: now),
+            .init(id: "pinned", number: 2, modifiedAt: now.addingTimeInterval(-60)),
+        ], transcriptURLs: [
+            "latest": source.rootURL.appendingPathComponent("latest"),
+            "pinned": source.rootURL.appendingPathComponent("pinned"),
+        ], wasLimited: false)
+    }
+
+    func read(_ url: URL) -> SessionTranscriptReadResult {
+        paths.append(url.lastPathComponent)
+        return .init(lines: [], didReset: false, hasMore: false, isAvailable: true, historyTruncated: false)
     }
 }
 
