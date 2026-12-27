@@ -837,6 +837,11 @@ private struct DisplaySettingsTab: View {
                 .pickerStyle(.segmented)
 
                 Toggle(L("Show pace indicator"), isOn: $settings.showPaceIndicator)
+                Toggle(isOn: $settings.showNextReset) {
+                    Text(L("Show next reset"))
+                    Text(L("Replace quota numbers with the soonest usable reset among providers pinned to the menu bar."))
+                }
+                .disabled(settings.menuBarStyle == .icon)
             }
         }
         .formStyle(.grouped)

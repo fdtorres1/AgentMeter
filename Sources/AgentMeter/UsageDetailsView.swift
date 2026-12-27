@@ -15,6 +15,7 @@ struct UsageDetailsView: View {
                         }
                         .id(Anchor.sessionContext)
                     }
+                    NextQuotaSummary(sources: store.nextQuotaSources, showAll: true)
                     ProviderUsageSections(store: store, settings: settings)
                 }
                 .padding(14)

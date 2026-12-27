@@ -28,8 +28,8 @@ final class SessionContextLayoutTests: XCTestCase {
         var source = SessionContextSource(rootURL: root, kind: .t3Profile, number: 1, isEnabled: true)
         source.nickname = "Example profile"
         let other = SessionContextSource(rootURL: root.appendingPathComponent("second"), kind: .t3Profile, number: 2)
-        settings.sessionContext = .init(isEnabled: true, sources: [source], selectedSourceID: source.id,
-                                        contextCapacity: 200_000)
+        settings.sessionContext = .init(isEnabled: true, sources: [source], selectedSourceID: source.id)
+        settings.sessionContext.setCapacity(200_000, for: source)
         let sessions = SessionContextStore(settings: settings, clock: { checkedAt }, pollInterval: nil)
         defer { sessions.stop() }
         try await waitFor { sessions.availability == .ready }
@@ -65,10 +65,10 @@ final class SessionContextLayoutTests: XCTestCase {
         try await checkMenu("session-menu-remaining")
         try await check(details, size: detailsSize, name: "session-details-recovered")
 
-        settings.sessionContext.contextCapacity = 100_000
+        settings.sessionContext.setCapacity(100_000, for: source)
         try await checkMenu("session-menu-over-capacity")
 
-        settings.sessionContext.contextCapacity = nil
+        settings.sessionContext.setCapacity(nil, for: source)
         try await checkMenu("session-menu-unknown-capacity")
 
         settings.sessionContext.cacheTTL = 60

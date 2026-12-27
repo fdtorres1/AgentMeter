@@ -5,7 +5,13 @@ enum SessionPhase: Equatable, Sendable { case unknown, planning, execution }
 enum SessionPredictionReason: Equatable, Sendable {
     case noRequest, incompleteRequest, partialHistory, missingTelemetry, missingIdentity, clockInvalid
     case sourceUnavailable, sourceStale, invalidTTL, checkpoint, modelChanged, effortChanged, phaseChanged
-    case priorTTL
+    case priorTTL, unsupported
+}
+
+struct CodexRequestUsage: Equatable, Sendable {
+    let inputTokens: Int
+    let totalTokens: Int?
+    let reportedCapacity: Int?
 }
 
 struct SessionRequestMeasurement: Equatable, Sendable {
@@ -18,11 +24,24 @@ struct SessionRequestMeasurement: Equatable, Sendable {
     let model: String?
     let effort: String?
     let phase: SessionPhase
+    var codex: CodexRequestUsage? = nil
 }
 
 struct SessionTranscriptState: Equatable, Sendable {
     var lastRequest: SessionRequestMeasurement?
     var invalidationReason: SessionPredictionReason?
+}
+
+protocol SessionMetadataParser {
+    var state: SessionTranscriptState { get }
+    mutating func reset()
+    mutating func lostRecord()
+    mutating func consume(line: Data)
+}
+
+extension AntigravitySessionParser: SessionMetadataParser {
+    // The store suppresses warmth across history gaps but keeps the measurement.
+    mutating func lostRecord() {}
 }
 
 struct SessionCachePrediction: Equatable, Sendable {
@@ -35,6 +54,7 @@ struct SessionCachePrediction: Equatable, Sendable {
         func result(_ kind: Kind, _ reason: SessionPredictionReason, _ remaining: TimeInterval? = nil) -> Self {
             .init(kind: kind, remainingSeconds: remaining, reason: reason)
         }
+        guard state.lastRequest?.codex == nil else { return result(.unknown, .unsupported) }
         guard ttl.isFinite, ttl > 0 else { return result(.unknown, .invalidTTL) }
         guard let checked = lastCheckedAt else { return result(.unknown, .sourceUnavailable) }
         let checkAge = now.timeIntervalSince(checked)

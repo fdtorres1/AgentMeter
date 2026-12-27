@@ -39,6 +39,7 @@ struct MenuContent: View {
                             openUsageDetails()
                         }
                     }
+                    NextQuotaSummary(sources: store.nextQuotaSources)
                     ProviderUsageSections(store: store, settings: settings)
                 }
                 .background {

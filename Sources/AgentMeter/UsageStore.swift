@@ -49,12 +49,16 @@ final class UsageStore: ObservableObject {
         }
         refresh()
         rescheduleTimer()
-        codexAccountsObserver = settings.$codexExtraAccounts
-            .dropFirst()
-            .removeDuplicates()
-            .sink { [weak self] accounts in
-                self?.rebuildProviders(extraAccounts: accounts)
-            }
+        // Only the default provider list is dynamic. Replacing an injected
+        // set on a settings change could start real credential and CLI reads.
+        if providers == nil {
+            codexAccountsObserver = settings.$codexExtraAccounts
+                .dropFirst()
+                .removeDuplicates()
+                .sink { [weak self] accounts in
+                    self?.rebuildProviders(extraAccounts: accounts)
+                }
+        }
         claudeUpdatesObserver = settings.$claudeCLIUpdatesEnabled
             .dropFirst()
             .removeDuplicates()
@@ -317,8 +321,12 @@ final class UsageStore: ObservableObject {
 
     /// Colored menu bar segments with per-provider severity.
     var menuBarEntries: [(text: String, severity: MenuBarSeverity)] {
+        let entries = menuBarProviderEntries
+        return entries.isEmpty && titleProviders.isEmpty ? [(L("AgentMeter"), .normal)] : entries
+    }
+
+    var menuBarProviderEntries: [(text: String, severity: MenuBarSeverity)] {
         let providers = titleProviders
-        guard !providers.isEmpty else { return [("AgentMeter", .normal)] }
 
         switch settings.menuBarStyle {
         case .full:
@@ -474,7 +482,7 @@ final class UsageStore: ObservableObject {
     /// Watches the newest rollout file so appended token_count events update the
     /// Codex meter immediately, without waiting for the next timer tick.
     private func watchNewestCodexSession() {
-        let primaryCodex = providers.first { $0.id == "codex" }
+        let primaryCodex = providers.first { $0.id == "codex" && $0 is CodexProvider }
         guard let primaryCodex,
               settings.mode(for: "codex").isVisible(detected: primaryCodex.isDetected),
               let newest = codexReader.recentSessionFiles(limit: 1).first,

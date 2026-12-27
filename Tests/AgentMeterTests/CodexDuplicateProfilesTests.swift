@@ -85,9 +85,13 @@ final class CodexDuplicateProfilesTests: XCTestCase {
         for provider in UsageStore.defaultProviders(extraAccounts: [account]) {
             settings.setMode(.off, for: provider.id)
         }
-        let store = UsageStore(settings: settings, providers: [])
+        // Exercise the dynamic provider list with every provider explicitly
+        // off. Injected arrays are fixed and never discover other providers.
+        let store = UsageStore(settings: settings)
+        XCTAssertTrue(store.visibleProviders.isEmpty)
 
         settings.addCodexAccount(account)
+        XCTAssertTrue(store.visibleProviders.isEmpty)
         XCTAssertTrue(store.providers.contains { $0.id == providerID })
         XCTAssertEqual(store.states[providerID], .loading)
 
