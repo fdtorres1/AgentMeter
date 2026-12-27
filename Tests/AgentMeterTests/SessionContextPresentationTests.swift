@@ -16,14 +16,7 @@ final class SessionContextPresentationTests: XCTestCase {
         XCTAssertNil(SessionContextPresentation.blocker(recovered, availability: .ready))
     }
 
-    func testActiveBlockersAreDistinctFromLastRequestMeasurements() {
-        let date = Date(timeIntervalSinceReferenceDate: 1000)
-        let request = SessionRequestMeasurement(contextTokens: 120_000, newInputTokens: 2400, cacheReadTokens: 117_600,
-            outputTokens: 48, reuseRatio: 0.98, observedAt: date, model: "example-model", effort: "high", phase: .execution)
-        let summary = SessionContextPresentation.measurement(request, now: date.addingTimeInterval(60), compact: true)
-        XCTAssertTrue(summary.contains(SessionContextPresentation.percent(0.98)))
-        XCTAssertTrue(summary.contains(120_000.formatted(.number.notation(.compactName))))
-        XCTAssertFalse(summary.contains("example-model"))
+    func testDetailsBlockersRemainDistinct() {
         let reasons: [(SessionPredictionReason, String)] = [
             (.partialHistory, L("Limited history. Waiting for a new completed request.")),
             (.incompleteRequest, L("A request record is incomplete.")),
@@ -37,6 +30,53 @@ final class SessionContextPresentationTests: XCTestCase {
             XCTAssertEqual(SessionContextPresentation.blocker(prediction, availability: .unavailable),
                            L("Selected session unavailable."))
         }
+    }
+
+    func testCapacityReadingFollowsCountDirection() throws {
+        let used = try XCTUnwrap(SessionContextPresentation.CapacityReading(
+            contextTokens: 120_000, capacity: 200_000, direction: .used
+        ))
+        let remaining = try XCTUnwrap(SessionContextPresentation.CapacityReading(
+            contextTokens: 120_000, capacity: 200_000, direction: .remaining
+        ))
+        XCTAssertEqual(used.label, L("Context used"))
+        XCTAssertEqual(used.displayedTokens, 120_000)
+        XCTAssertEqual(used.fraction, 0.6)
+        XCTAssertEqual(remaining.label, L("Context remaining"))
+        XCTAssertEqual(remaining.displayedTokens, 80_000)
+        XCTAssertEqual(remaining.fraction, 0.4)
+        XCTAssertTrue(remaining.counts.contains(200_000.formatted()))
+        XCTAssertTrue(remaining.counts.contains(80_000.formatted()))
+    }
+
+    func testCapacityReadingRequiresBothValuesAndBoundsOverCapacityFill() throws {
+        XCTAssertNil(SessionContextPresentation.CapacityReading(contextTokens: 120_000, capacity: nil, direction: .used))
+        XCTAssertNil(SessionContextPresentation.CapacityReading(contextTokens: 120_000, capacity: 0, direction: .used))
+        XCTAssertNil(SessionContextPresentation.CapacityReading(contextTokens: nil, capacity: 100_000, direction: .remaining))
+        let used = try XCTUnwrap(SessionContextPresentation.CapacityReading(
+            contextTokens: 120_000, capacity: 100_000, direction: .used
+        ))
+        let remaining = try XCTUnwrap(SessionContextPresentation.CapacityReading(
+            contextTokens: 120_000, capacity: 100_000, direction: .remaining
+        ))
+        XCTAssertEqual(used.fraction, 1.2)
+        XCTAssertEqual(used.fillFraction, 1)
+        XCTAssertEqual(used.overage, 20_000)
+        XCTAssertEqual(remaining.displayedTokens, 0)
+        XCTAssertEqual(remaining.fillFraction, 0)
+        XCTAssertEqual(remaining.overage, 20_000)
+    }
+
+    func testRequestAgeAndSourceStalenessAreSeparate() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let oldRequest = now.addingTimeInterval(-1_200)
+        XCTAssertNotEqual(SessionContextPresentation.requestRecency(oldRequest, now: now),
+                          L("Last request (time unavailable)"))
+        XCTAssertNil(SessionContextPresentation.sourceNotice(checkedAt: now.addingTimeInterval(-300), now: now, ttl: 300))
+        XCTAssertEqual(SessionContextPresentation.sourceNotice(checkedAt: now.addingTimeInterval(-301), now: now, ttl: 300),
+                       L("Source check is stale"))
+        XCTAssertEqual(SessionContextPresentation.requestRecency(now.addingTimeInterval(60), now: now),
+                       L("Last request (time unavailable)"))
     }
 
     func testSourceLabelsDoNotExposePath() {

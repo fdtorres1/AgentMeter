@@ -6,6 +6,8 @@
 	<string>% restante</string>
 	<key>% used</key>
 	<string>% usado</string>
+	<key>%@ / %@ tokens</key>
+	<string>%@ / %@ tokens</string>
 	<key>%@ at %@%%</key>
 	<string>%@ al %@%%</string>
 	<key>%@ balance</key>
@@ -16,14 +18,12 @@
 	<string>%@ tokens de contexto</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ se renueva el %@ a través de %@.</string>
-	<key>%@ reused</key>
-	<string>%@ reutilizado</string>
+	<key>%@ tokens over capacity</key>
+	<string>%@ tokens por encima de la capacidad</string>
 	<key>%@ usage alert</key>
 	<string>Alerta de uso de %@</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
-	<key>%@ · %@ · %@</key>
-	<string>%@ · %@ · %@</string>
 	<key>%@ · updated %@</key>
 	<string>%1$@ · se actualizó %2$@</string>
 	<key>%@%@ left</key>
@@ -226,10 +226,14 @@
 	<string>Conectar…</string>
 	<key>Context capacity</key>
 	<string>Capacidad de contexto</string>
+	<key>Context remaining</key>
+	<string>Contexto restante</string>
 	<key>Context tokens</key>
 	<string>Tokens de contexto</string>
 	<key>Context tokens unavailable</key>
 	<string>Tokens de contexto no disponibles</string>
+	<key>Context used</key>
+	<string>Contexto usado</string>
 	<key>Copied</key>
 	<string>Copiado</string>
 	<key>Copies redacted troubleshooting info to the clipboard — never includes keys or tokens.</key>
@@ -626,8 +630,6 @@
 	<string>Reiniciada</string>
 	<key>Reset times</key>
 	<string>Tiempos de restablecimiento</string>
-	<key>Reuse unavailable</key>
-	<string>Reutilización no disponible</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>El enrutamiento, la eliminación de caché o los cambios de instrucciones pueden afectar su reutilización. Una caché fría no significa que se haya perdido la conversación.</string>
 	<key>Run /usage in Claude Code to load your limits.</key>
@@ -670,6 +672,8 @@
 	<string>Fuente</string>
 	<key>Source check is stale</key>
 	<string>La comprobación de la fuente está desactualizada</string>
+	<key>Source check time unavailable</key>
+	<string>Hora de comprobación no disponible</string>
 	<key>Source unavailable</key>
 	<string>Fuente no disponible</string>
 	<key>Sources</key>

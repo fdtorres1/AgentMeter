@@ -27,6 +27,11 @@
     "Phase changed": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Phase changed"}},"es":{"stringUnit":{"state":"translated","value":"Cambió la fase"}}}},
     "Based on assumed lifetime": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Based on assumed lifetime"}},"es":{"stringUnit":{"state":"translated","value":"Basado en la duración supuesta"}}}},
     "Session Context": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Session Context"}},"es":{"stringUnit":{"state":"translated","value":"Contexto de sesión"}}}},
+    "Context used": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Context used"}},"es":{"stringUnit":{"state":"translated","value":"Contexto usado"}}}},
+    "Context remaining": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Context remaining"}},"es":{"stringUnit":{"state":"translated","value":"Contexto restante"}}}},
+    "%@ / %@ tokens": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ / %@ tokens"}},"es":{"stringUnit":{"state":"translated","value":"%@ / %@ tokens"}}}},
+    "%@ tokens over capacity": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"%@ tokens over capacity"}},"es":{"stringUnit":{"state":"translated","value":"%@ tokens por encima de la capacidad"}}}},
+    "Source check time unavailable": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Source check time unavailable"}},"es":{"stringUnit":{"state":"translated","value":"Hora de comprobación no disponible"}}}},
     "Antigravity %d": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Antigravity %d"}},"es":{"stringUnit":{"state":"translated","value":"Antigravity %d"}}}},
     "T3 profile %d": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"T3 profile %d"}},"es":{"stringUnit":{"state":"translated","value":"Perfil T3 %d"}}}},
     "Likely warm": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Likely warm"}},"es":{"stringUnit":{"state":"translated","value":"Probablemente activa"}}}},
@@ -4052,22 +4057,10 @@
         "es": { "stringUnit": { "state": "translated", "value": "%@ tokens de contexto" } }
       }
     },
-    "%@ reused": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ reused" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ reutilizado" } }
-      }
-    },
     "%@ · %@": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "%@ · %@" } },
         "es": { "stringUnit": { "state": "translated", "value": "%@ · %@" } }
-      }
-    },
-    "%@ · %@ · %@": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ · %@ · %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ · %@ · %@" } }
       }
     },
     "%@ · updated %@": {
@@ -4296,12 +4289,6 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Request token counts are unavailable." } },
         "es": { "stringUnit": { "state": "translated", "value": "Los recuentos de tokens de la solicitud no están disponibles." } }
-      }
-    },
-    "Reuse unavailable": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Reuse unavailable" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Reutilización no disponible" } }
       }
     },
     "Stop monitoring profiles": {

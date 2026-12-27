@@ -7,6 +7,9 @@ final class SessionContextLayoutTests: XCTestCase {
     @MainActor
     func testSyntheticSessionFitsMenuDetailsAndSettings() async throws {
         _ = NSApplication.shared
+        if ProcessInfo.processInfo.environment["AGENTMETER_SESSION_RENDER_LANGUAGE"] == "es" {
+            XCTAssertEqual(L("Context remaining"), "Contexto restante")
+        }
         let suite = "SessionContextLayoutTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -42,30 +45,42 @@ final class SessionContextLayoutTests: XCTestCase {
         let menuSize = NSSize(width: 320, height: screenHeight)
         let detailsSize = NSSize(width: 360, height: 640)
         let settingsSize = NSSize(width: 500, height: 420)
-        try await check(NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
-                                                           screenVisibleHeight: screenHeight)),
-                        size: menuSize, name: "session-menu-partial-history", fitsContent: true)
+        func checkMenu(_ name: String) async throws {
+            let menu = NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
+                                                           screenVisibleHeight: screenHeight))
+            try await check(menu, size: menuSize, name: name, fitsContent: true)
+        }
+        try await checkMenu("session-menu-used-partial-history")
 
         let handle = try FileHandle(forWritingTo: file)
         defer { try? handle.close() }
         try handle.seekToEnd()
-        try handle.write(contentsOf: Data(request(at: now, newTokens: 3600).utf8))
+        try handle.write(contentsOf: Data(request(at: now.addingTimeInterval(-110), newTokens: 3600).utf8))
         sessions.refresh()
         try await waitFor { sessions.transcript.lastRequest?.newInputTokens == 3600 }
         XCTAssertEqual(sessions.prediction(now: now).kind, .likelyWarm)
         XCTAssertTrue(sessions.historyLimited)
-        let menu = NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
-                                                       screenVisibleHeight: screenHeight))
         let details = NSHostingView(rootView: UsageDetailsView(store: quota, settings: settings, sessionStore: sessions))
-        try await check(menu, size: menuSize, name: "session-menu-recovered", fitsContent: true)
+        settings.countDirection = .remaining
+        try await checkMenu("session-menu-remaining")
         try await check(details, size: detailsSize, name: "session-details-recovered")
 
-        checkedAt = now.addingTimeInterval(-400)
+        settings.sessionContext.contextCapacity = 100_000
+        try await checkMenu("session-menu-over-capacity")
+
+        settings.sessionContext.contextCapacity = nil
+        try await checkMenu("session-menu-unknown-capacity")
+
+        settings.sessionContext.cacheTTL = 60
+        checkedAt = now.addingTimeInterval(-90)
         sessions.refresh()
         try await waitFor { sessions.prediction(now: now).reason == .sourceStale }
-        try await check(NSHostingView(rootView: MenuContent(store: quota, settings: settings, sessionStore: sessions,
-                                                           screenVisibleHeight: screenHeight)),
-                        size: menuSize, name: "session-menu-stale", fitsContent: true)
+        try await checkMenu("session-menu-stale")
+
+        settings.sessionContext.selectedSessionID = "missing-fixture-pin"
+        try await waitFor { sessions.availability == .unavailable }
+        XCTAssertNil(sessions.transcript.lastRequest)
+        try await checkMenu("session-menu-missing-pin")
 
         settings.sessionContext = .init()
         let detected = source

@@ -89,15 +89,23 @@ results, prompts, thinking, file content and titles are not model fields.
 cache prediction. Content-only checkpoint completion cannot be established
 by this allowlist. Model effort and planning/execution changes are tracked.
 
-No model receives an assumed capacity. A meter appears only for a positive
-**User-configured capacity**. Enter zero to return to unknown capacity.
+## Menu and Usage Details
+
+The menu shows a session switcher and the measured context and age of the
+last completed request. A valid **User-configured capacity** in Advanced
+enables a meter that follows the Display setting for used or remaining.
+Used shows the measured token count and remaining shows capacity minus that
+count, floored at zero. The bar stops at full and a text notice gives the
+number of tokens over capacity. The capacity is shared across monitored
+sessions and no model limit is inferred. Enter zero to show the measured count
+alone. Missing counts or request times are identified when unavailable.
+An old source check is flagged separately from the age of the last request.
+
+**Details** opens Usage Details for the selected session, with exact token
+counts, measured reuse, technical model and phase, timestamps, capacity
+provenance, and the cache estimate with any active blocker.
 
 ## Estimated warmth
-
-The menu shows the current **Cache estimate** and a compact, dated **Last
-request** measurement. **Details** opens Usage Details for the selected
-session, with exact token counts, measured reuse, technical model and phase,
-timestamps, capacity provenance and estimate assumptions.
 
 **Estimated cache warmth** predicts next-request reuse using the request time and
 a TTL assumption. The default prior is five minutes, adjustable from one to
@@ -126,9 +134,9 @@ transcript content bytes. No transcript archive, prompts, tool output, paths
 or raw identifiers are logged, exported or sent to a provider.
 
 Missing initial history or a dropped record suppresses predictions until a
-fresh complete request after catch-up. During recovery the menu identifies
-limited history as the active blocker, and it clears the waiting message
-when a fresh estimate is established. The history caveat remains in Details.
+fresh complete request after catch-up. Usage Details identifies limited history
+as the active blocker and clears the waiting message when a fresh estimate is
+established. The history caveat remains in Usage Details.
 Partial records preserve the prior measurement while making warmth unknown.
 Watchers coalesce events over 200 ms; a local 15-second check covers missed
 events and directory creation. Catch-up passes are spaced by 250 ms.
@@ -146,9 +154,11 @@ Swift tests use synthetic transcripts and temporary profile trees, including
 T3-shaped folders, consent and selection read counts, legacy preference
 migration, parent/child isolation, watcher delivery, symlink rejection,
 rotation, late reads, opt-out, clocks and quota/export isolation. Offscreen
-AppKit layout tests exercise the 320-point menu with a small-display
-constraint and representative quota data. Those renders cannot establish
-menu interaction or VoiceOver behavior.
+AppKit fixtures exercise the 320-point menu with a small-display constraint
+and representative quota data, including used, remaining, over-capacity,
+unknown-capacity, stale-source and missing-pin states. The same fixtures can
+be rendered with English or Spanish strings. Menu interaction and VoiceOver
+behavior require interactive checks.
 Existing local-transcript and network tests are explicitly opt-in through
 `CODEX_LOCAL_SESSION_TEST=1` and `CURSOR_LIVE_TEST=1`.
 

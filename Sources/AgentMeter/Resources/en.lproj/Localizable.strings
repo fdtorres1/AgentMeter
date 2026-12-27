@@ -2,18 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%@ / %@ tokens</key>
+	<string>%@ / %@ tokens</string>
 	<key>%@ balance</key>
 	<string>%@ balance</string>
 	<key>%@ context tokens</key>
 	<string>%@ context tokens</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ renews %@ via %@.</string>
-	<key>%@ reused</key>
-	<string>%@ reused</string>
+	<key>%@ tokens over capacity</key>
+	<string>%@ tokens over capacity</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
-	<key>%@ · %@ · %@</key>
-	<string>%@ · %@ · %@</string>
 	<key>%@ · updated %@</key>
 	<string>%@ · updated %@</string>
 	<key>%@%@ used</key>
@@ -162,10 +162,14 @@
 	<string>Connection failed</string>
 	<key>Context capacity</key>
 	<string>Context capacity</string>
+	<key>Context remaining</key>
+	<string>Context remaining</string>
 	<key>Context tokens</key>
 	<string>Context tokens</string>
 	<key>Context tokens unavailable</key>
 	<string>Context tokens unavailable</string>
+	<key>Context used</key>
+	<string>Context used</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy login command</key>
@@ -454,8 +458,6 @@
 	<string>Request token counts are unavailable.</string>
 	<key>Reset</key>
 	<string>Reset</string>
-	<key>Reuse unavailable</key>
-	<string>Reuse unavailable</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</string>
 	<key>Run /usage in Claude Code to load your limits.</key>
@@ -492,6 +494,8 @@
 	<string>Source</string>
 	<key>Source check is stale</key>
 	<string>Source check is stale</string>
+	<key>Source check time unavailable</key>
+	<string>Source check time unavailable</string>
 	<key>Source unavailable</key>
 	<string>Source unavailable</string>
 	<key>Sources</key>

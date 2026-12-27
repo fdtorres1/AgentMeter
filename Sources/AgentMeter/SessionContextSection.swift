@@ -1,6 +1,29 @@
 import SwiftUI
 
 enum SessionContextPresentation {
+    struct CapacityReading {
+        let contextTokens: Int
+        let capacity: Int
+        let direction: CountDirection
+
+        init?(contextTokens: Int?, capacity: Int?, direction: CountDirection) {
+            guard let contextTokens, contextTokens >= 0, let capacity, capacity > 0 else { return nil }
+            self.contextTokens = contextTokens
+            self.capacity = capacity
+            self.direction = direction
+        }
+
+        var label: String { direction == .used ? L("Context used") : L("Context remaining") }
+        var displayedTokens: Int { direction == .used ? contextTokens : max(0, capacity - contextTokens) }
+        var fraction: Double { Double(displayedTokens) / Double(capacity) }
+        var fillFraction: Double { min(1, fraction) }
+        var overage: Int { max(0, contextTokens - capacity) }
+
+        var counts: String {
+            String(format: L("%@ / %@ tokens"), count(displayedTokens), count(capacity))
+        }
+    }
+
     static func count(_ value: Int?) -> String { value.map { $0.formatted() } ?? L("Unavailable") }
 
     static func source(_ source: SessionContextSource) -> String {
@@ -22,15 +45,14 @@ enum SessionContextPresentation {
         return String(format: L("%@ · updated %@"), name, recency)
     }
 
-    static func measurement(_ request: SessionRequestMeasurement, now: Date, compact: Bool) -> String {
-        let time = recency(request.observedAt, now: now)
-        let lastRequest = time.map { String(format: L("Last request %@"), $0) } ?? L("Last request (time unavailable)")
-        let context = request.contextTokens.map { tokens in
-            let count = compact ? tokens.formatted(.number.notation(.compactName)) : tokens.formatted()
-            return String(format: L("%@ context tokens"), count)
-        } ?? L("Context tokens unavailable")
-        let reuse = request.reuseRatio.map { String(format: L("%@ reused"), percent($0)) } ?? L("Reuse unavailable")
-        return String(format: L("%@ · %@ · %@"), lastRequest, context, reuse)
+    static func requestRecency(_ observedAt: Date?, now: Date) -> String {
+        recency(observedAt, now: now).map { String(format: L("Last request %@"), $0) }
+            ?? L("Last request (time unavailable)")
+    }
+
+    static func sourceNotice(checkedAt: Date?, now: Date, ttl: TimeInterval) -> String? {
+        guard let checkedAt, checkedAt <= now else { return L("Source check time unavailable") }
+        return now.timeIntervalSince(checkedAt) > ttl ? L("Source check is stale") : nil
     }
 
     static func percent(_ ratio: Double) -> String {
@@ -107,11 +129,7 @@ struct SessionContextSummary: View {
                 let now = timeline.date
                 VStack(alignment: .leading, spacing: 4) {
                     SessionContextSwitcher(store: store, settings: settings, now: now)
-                    SessionContextEstimate(store: store, now: now)
-                    if let request = store.transcript.lastRequest {
-                        Text(SessionContextPresentation.measurement(request, now: now, compact: true))
-                            .accessibilityLabel(SessionContextPresentation.measurement(request, now: now, compact: false))
-                    }
+                    SessionContextReadout(store: store, direction: settings.countDirection, now: now)
                 }
                 .font(.caption)
             }
@@ -119,6 +137,80 @@ struct SessionContextSummary: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct SessionContextReadout: View {
+    @ObservedObject var store: SessionContextStore
+    let direction: CountDirection
+    let now: Date
+
+    var body: some View {
+        if store.availability == .ready {
+            measuredContext
+        } else if !missingPinAlreadyShown {
+            Text(SessionContextPresentation.availability(store.availability)).foregroundStyle(.secondary)
+        }
+    }
+
+    private var missingPinAlreadyShown: Bool {
+        store.availability == .unavailable && store.configuration.selectedSessionID != nil
+            && !store.sessions.contains { $0.id == store.selectedSessionID }
+    }
+
+    private var measuredContext: some View {
+        // A source check can finish between timeline ticks.
+        let now = max(now, Date())
+        let request = store.transcript.lastRequest
+        let count = request?.contextTokens
+        let reading = SessionContextPresentation.CapacityReading(
+            contextTokens: count, capacity: store.configuration.validatedCapacity, direction: direction
+        )
+        let label = reading?.label ?? L("Context tokens")
+        let tokens = reading?.counts ?? count.map { String(format: L("%@ context tokens"), $0.formatted()) }
+            ?? (request == nil ? L("No completed request available.") : L("Context tokens unavailable"))
+        let observedAt = request?.observedAt.flatMap { observed -> Date? in
+            guard store.transcript.invalidationReason != .clockInvalid,
+                  let checkedAt = store.lastCheckedAt, observed <= checkedAt else { return nil }
+            return observed
+        }
+        let recency = request.map { _ in SessionContextPresentation.requestRecency(observedAt, now: now) }
+        let notice = SessionContextPresentation.sourceNotice(checkedAt: store.lastCheckedAt, now: now,
+                                                              ttl: store.configuration.validatedTTL)
+        let overage = reading.flatMap { reading in
+            reading.overage > 0 ? String(format: L("%@ tokens over capacity"), reading.overage.formatted()) : nil
+        }
+        let percent = reading.map { SessionContextPresentation.percent($0.fraction) }
+        return VStack(alignment: .leading, spacing: 3) {
+            if let reading, let percent {
+                HStack {
+                    Text(label).fontWeight(.medium)
+                    Spacer(minLength: 8)
+                    Text(percent).monospacedDigit()
+                }
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.primary.opacity(0.12))
+                        Capsule().fill(Color.accentColor)
+                            .frame(width: proxy.size.width * reading.fillFraction)
+                    }
+                }
+                .frame(height: 6)
+            }
+            if let recency {
+                Text(String(format: L("%@ · %@"), tokens, recency)).foregroundStyle(.secondary)
+            } else {
+                Text(tokens).foregroundStyle(.secondary)
+            }
+            if let overage { Text(overage).foregroundStyle(.secondary) }
+            if let notice { Text(notice).foregroundStyle(.secondary) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue([percent, tokens, recency, overage, notice].compactMap { $0 }.joined(separator: ". "))
+        .onChange(of: notice) { _, message in
+            if let message { AccessibilityNotification.Announcement(message).post() }
+        }
     }
 }
 
@@ -176,11 +268,6 @@ struct SessionContextDetails: View {
                 row(L("Observed"), request.observedAt.map { $0.formatted() } ?? L("Unavailable"))
                 if let capacity = settings.sessionContext.validatedCapacity {
                     row(L("User-configured capacity"), capacity.formatted())
-                    if let count = request.contextTokens {
-                        ProgressView(value: min(1, Double(count) / Double(capacity)))
-                            .accessibilityLabel(L("User-configured capacity"))
-                            .accessibilityValue("\(count.formatted()) / \(capacity.formatted())")
-                    }
                 } else {
                     row(L("Context capacity"), L("Unknown"))
                 }
@@ -217,7 +304,7 @@ private struct SessionContextEstimate: View {
     let now: Date
 
     var body: some View {
-        let prediction = store.prediction(now: now)
+        let prediction = store.prediction(now: max(now, Date()))
         let status = SessionContextPresentation.prediction(prediction.kind)
         let title = String(format: L("Cache estimate: %@"), status)
         let blocker = SessionContextPresentation.blocker(prediction, availability: store.availability)
