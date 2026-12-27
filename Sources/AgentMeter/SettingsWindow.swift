@@ -838,21 +838,48 @@ private struct DisplaySettingsTab: View {
     }
 }
 
-private struct AlertsSettingsTab: View {
+struct AlertsSettingsTab: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
+    @State private var permissionMissing = false
 
     private var countsDown: Bool { settings.countDirection == .remaining }
+    private var thresholdsDisabled: Bool { !settings.notificationsEnabled || !settings.thresholdAlertsEnabled }
 
     var body: some View {
         Form {
             Section {
-                Toggle(L("Alert when usage crosses threshold"), isOn: $settings.notificationsEnabled)
+                Toggle(L("Enable notifications"), isOn: $settings.notificationsEnabled)
                     .onChange(of: settings.notificationsEnabled) { _, enabled in
                         if enabled {
-                            store.notificationManager.requestAuthorizationIfNeeded()
+                            Task {
+                                permissionMissing = await !store.notificationManager.canDeliver(requestIfNeeded: true)
+                            }
                         }
                     }
+                if settings.notificationsEnabled && permissionMissing {
+                    Text(L("Allow AgentMeter in System Settings → Notifications."))
+                        .font(.caption)
+                }
+            }
+            .task {
+                if settings.notificationsEnabled {
+                    permissionMissing = await !store.notificationManager.canDeliver()
+                }
+            }
+
+            Section {
+                Toggle(L("Remind me in the last 30 minutes if quota remains"), isOn: $settings.approachingResetEnabled)
+                Toggle(L("Notify me when exhausted quota recovers"), isOn: $settings.quotaRecoveryEnabled)
+            } footer: {
+                Text(L("A fresh reading must show room in each applicable limit."))
+                    .font(.caption)
+            }
+            .disabled(!settings.notificationsEnabled)
+
+            Section {
+                Toggle(L("Usage and balance alerts"), isOn: $settings.thresholdAlertsEnabled)
+                    .disabled(!settings.notificationsEnabled)
 
                 // Thresholds are stored as used-percent; only the labels adapt
                 // to the count direction, so the alert fires at the same real
@@ -869,10 +896,10 @@ private struct AlertsSettingsTab: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .disabled(!settings.notificationsEnabled)
+                .disabled(thresholdsDisabled)
                 .modifier(DisabledControlAccessibilityHint(
-                    isDisabled: !settings.notificationsEnabled,
-                    hint: L("Enable notifications to change this.")
+                    isDisabled: thresholdsDisabled,
+                    hint: L("Enable notifications and usage alerts to change this.")
                 ))
 
                 Picker(L("Balance alert below"), selection: $settings.balanceNotificationThreshold) {
@@ -881,10 +908,10 @@ private struct AlertsSettingsTab: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .disabled(!settings.notificationsEnabled)
+                .disabled(thresholdsDisabled)
                 .modifier(DisabledControlAccessibilityHint(
-                    isDisabled: !settings.notificationsEnabled,
-                    hint: L("Enable notifications to change this.")
+                    isDisabled: thresholdsDisabled,
+                    hint: L("Enable notifications and usage alerts to change this.")
                 ))
             } footer: {
                 Text(countsDown

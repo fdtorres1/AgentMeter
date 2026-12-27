@@ -143,6 +143,7 @@ final class AntigravityParsingTests: XCTestCase {
         )
         XCTAssertNil(usage.planName)
         XCTAssertEqual(usage.windows.map(\.windowDuration), [18_000, 604_800, 18_000, 604_800])
+        XCTAssertEqual(usage.windows.map(\.pool), [.gemini, .gemini, .thirdParty, .thirdParty])
         XCTAssertEqual(usage.asOf, now)
         let used = usage.windows.map(\.usedPercent)
         XCTAssertEqual(used[0], 10, accuracy: 1e-9)

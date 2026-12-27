@@ -12,10 +12,26 @@
 	<string>saldo de %@</string>
 	<key>%@ balance alert</key>
 	<string>Alerta de saldo de %@</string>
+	<key>%@ quota available again</key>
+	<string>Cuota de %@ disponible de nuevo</string>
+	<key>%@ reached. Check again after %@.</key>
+	<string>%@ alcanzado. Vuelve a consultar después de %@.</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ se renueva el %@ a través de %@.</string>
+	<key>%@ reset coming up</key>
+	<string>Próximo reinicio de %@</string>
+	<key>%@ stays tighter · %@ until %@</key>
+	<string>%@ sigue siendo más restrictivo · %@ hasta %@</string>
+	<key>%@ still applies · %@</key>
+	<string>%@ sigue vigente · %@</string>
 	<key>%@ usage alert</key>
 	<string>Alerta de uso de %@</string>
+	<key>%@ · %@</key>
+	<string>%@ · %@</string>
+	<key>%@ · %@ recovered</key>
+	<string>%@ · %@ disponible de nuevo</string>
+	<key>%@ · %@ until %@</key>
+	<string>%@ · %@ hasta %@</string>
 	<key>%@%@ left</key>
 	<string>%@%@ restante</string>
 	<key>%@%@ remaining</key>
@@ -56,12 +72,16 @@
 	<string>3 días antes</string>
 	<key>30 seconds</key>
 	<string>30 segundos</string>
+	<key>30-day limit</key>
+	<string>Límite de 30 días</string>
 	<key>5 minutes</key>
 	<string>5 minutos</string>
 	<key>5h limit</key>
 	<string>Límite de 5 h</string>
 	<key>7 days before</key>
 	<string>7 días antes</string>
+	<key>A fresh reading must show room in each applicable limit.</key>
+	<string>Una lectura reciente debe mostrar cuota disponible en cada límite aplicable.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
 	<string>Una clave de administración puede controlar toda tu cuenta de OpenRouter, incluida la creación y eliminación de otras claves API. AgentMeter solo lee el uso y el saldo; no puede gastar créditos ni cambiar nada. Una clave API normal es más segura; usa Conectar para obtener una clave dedicada para AgentMeter que puedas revocar en cualquier momento.</string>
 	<key>API key</key>
@@ -102,12 +122,16 @@
 	<string>Avisar cuando el uso alcance</string>
 	<key>Alerts</key>
 	<string>Alertas</string>
+	<key>Allow AgentMeter in System Settings → Notifications.</key>
+	<string>Permite las notificaciones de AgentMeter en Ajustes del Sistema → Notificaciones.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>Una clave de administrador puede ver detalles de facturación y administrar otras claves. AgentMeter solo lee tu saldo; no puede gastar créditos ni cambiar la configuración. Una clave de inferencia es más segura y también funciona con AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
 	<string>Una clave de administrador muestra más detalle de facturación, pero es más poderosa — cámbiala solo si necesitas ese detalle extra.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>Una clave de inferencia es la opción más segura por defecto: permite que las apps ejecuten modelos, pero limita el acceso a facturación y administración de claves. AgentMeter solo lee tu saldo mediante un punto de acceso de solo lectura; no puede gastar créditos.</string>
+	<key>Antigravity</key>
+	<string>Antigravity</string>
 	<key>Antigravity %d</key>
 	<string>Antigravity %d</string>
 	<key>Antigravity CLI (agy) not found</key>
@@ -138,8 +162,16 @@
 	<string>El saldo funciona a través del punto de acceso limitado de límites de uso.</string>
 	<key>Based on assumed lifetime</key>
 	<string>Basado en la duración supuesta</string>
+	<key>Before %@ · %@, %@</key>
+	<string>Antes de %@ · %@, %@</string>
+	<key>Before reset</key>
+	<string>Antes del reinicio</string>
 	<key>Billed through</key>
 	<string>Facturado por</string>
+	<key>Both limits reached. Check again after %@.</key>
+	<string>Ambos límites alcanzados. Vuelve a consultar después de %@.</string>
+	<key>Both reset at %@ · %@, %@ · %@, %@</key>
+	<string>Ambos se reinician a las %@ · %@, %@ · %@, %@</string>
 	<key>Cache creation tokens</key>
 	<string>Tokens de creación de caché</string>
 	<key>Cache read tokens</key>
@@ -162,6 +194,10 @@
 	<string>Elige una ruta distinta de ~/.codex</string>
 	<key>Choose a source</key>
 	<string>Elegir una fuente</string>
+	<key>Claude</key>
+	<string>Claude</string>
+	<key>Claude &amp; GPT</key>
+	<string>Claude y GPT</string>
 	<key>Claude &amp; GPT (5h)</key>
 	<string>Claude y GPT (5 h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
@@ -174,6 +210,10 @@
 	<string>Límite de solicitudes de informes de Claude API alcanzado (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Los informes de Claude API devolvieron HTTP %@</string>
+	<key>Codex</key>
+	<string>Codex</string>
+	<key>Codex (extra account)</key>
+	<string>Codex (cuenta adicional)</string>
 	<key>Codex CLI not found</key>
 	<string>No se encontró la CLI de Codex</string>
 	<key>Codex accounts</key>
@@ -264,6 +304,10 @@
 	<string>Activa una fuente en los ajustes de Contexto de sesión.</string>
 	<key>Enable agent &amp; CLI access</key>
 	<string>Activar acceso para agentes y CLI</string>
+	<key>Enable notifications</key>
+	<string>Activar notificaciones</string>
+	<key>Enable notifications and usage alerts to change this.</key>
+	<string>Activa las notificaciones y las alertas de uso para cambiar esto.</string>
 	<key>Enable notifications to change this.</key>
 	<string>Activa las notificaciones para cambiar esto.</string>
 	<key>Enter 0 for unknown. No model capacity is inferred.</key>
@@ -278,6 +322,8 @@
 	<string>Estimaciones</string>
 	<key>Exact</key>
 	<string>Exacto</string>
+	<key>Excluding Opus</key>
+	<string>Sin incluir Opus</string>
 	<key>Execution</key>
 	<string>Ejecución</string>
 	<key>Expected usage %@</key>
@@ -310,6 +356,8 @@
 	<string>Clave de API del plan GLM Coding</string>
 	<key>GLM Coding Plan key</key>
 	<string>Clave de plan GLM Coding</string>
+	<key>Gemini</key>
+	<string>Gemini</string>
 	<key>Gemini (5h)</key>
 	<string>Gemini (5 h)</string>
 	<key>Gemini (weekly)</key>
@@ -446,6 +494,8 @@
 	<string>No has iniciado sesión en Gemini (ejecuta 'gemini' para autenticarte)</string>
 	<key>Not signed in — run the login command in Settings</key>
 	<string>Sin iniciar sesión — ejecuta el comando de inicio de sesión en Ajustes</string>
+	<key>Notify me when exhausted quota recovers</key>
+	<string>Avisarme cuando vuelva a haber cuota tras agotarse</string>
 	<key>Observed</key>
 	<string>Observado</string>
 	<key>Off</key>
@@ -522,6 +572,8 @@
 	<string>Relativo</string>
 	<key>Remind me</key>
 	<string>Recordarme</string>
+	<key>Remind me in the last 30 minutes if quota remains</key>
+	<string>Avisarme si queda cuota en los últimos 30 minutos</string>
 	<key>Remove</key>
 	<string>Eliminar</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
@@ -668,6 +720,8 @@
 	<string>Uso</string>
 	<key>Usage Details</key>
 	<string>Detalles de uso</string>
+	<key>Usage and balance alerts</key>
+	<string>Alertas de uso y saldo</string>
 	<key>User-configured capacity</key>
 	<string>Capacidad configurada por el usuario</string>
 	<key>Valid key</key>
@@ -764,6 +818,8 @@
 	<string>se restablece en %@m</string>
 	<key>resets soon</key>
 	<string>se restablece pronto</string>
+	<key>under 1% left</key>
+	<string>queda menos del 1%</string>
 	<key>~%@ projected by reset</key>
 	<string>~%@ proyectado al restablecerse el límite</string>
 </dict>

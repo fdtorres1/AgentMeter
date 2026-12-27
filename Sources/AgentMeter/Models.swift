@@ -29,16 +29,24 @@ struct UsagePace: Equatable {
 
 /// One rate-limit window (e.g. Codex 5h window, Cursor monthly plan usage).
 struct UsageWindow: Equatable {
+    /// Internal grouping for reset guidance. Display labels can change with locale.
+    enum Pool: String {
+        case shared, opus, gemini, thirdParty
+    }
+
     let label: String
     let usedPercent: Double
     let resetsAt: Date?
     let windowDuration: TimeInterval?
+    let pool: Pool
 
-    init(label: String, usedPercent: Double, resetsAt: Date?, windowDuration: TimeInterval? = nil) {
+    init(label: String, usedPercent: Double, resetsAt: Date?, windowDuration: TimeInterval? = nil,
+         pool: Pool = .shared) {
         self.label = label
         self.usedPercent = usedPercent
         self.resetsAt = resetsAt
         self.windowDuration = windowDuration
+        self.pool = pool
     }
 
     func pace(at now: Date) -> UsagePace? {

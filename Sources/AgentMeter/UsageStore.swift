@@ -103,6 +103,7 @@ final class UsageStore: ObservableObject {
         let newIDs = Set(newProviders.map(\.id))
         providers = newProviders
         for removed in oldIDs.subtracting(newIDs) {
+            settings.resetAlerts.clearPendingRecovery(for: removed)
             states.removeValue(forKey: removed)
             CodexAccountCache.shared.clear(providerID: removed)
         }
@@ -149,6 +150,7 @@ final class UsageStore: ObservableObject {
     /// A replacement key may identify a different organization. Clear the old
     /// report and prevent an in-flight request from restoring it afterwards.
     func credentialDidChange(for providerID: String) {
+        settings.resetAlerts.clearPendingRecovery(for: providerID)
         credentialGenerations[providerID, default: 0] += 1
         states[providerID] = .loading
         refresh()
@@ -166,6 +168,11 @@ final class UsageStore: ObservableObject {
 
     func refresh(forceRefresh: Bool = false) {
         let providers = visibleProviders
+        if settings.quotaRecoveryEnabled {
+            for hidden in self.providers where !providers.contains(where: { $0.id == hidden.id }) {
+                settings.resetAlerts.clearPendingRecovery(for: hidden.id)
+            }
+        }
         if let claude = self.providers.first(where: { $0 is ClaudeProvider }),
            !providers.contains(where: { $0.id == claude.id }) {
             // If the profile disappeared or was turned off, also clear diagnostics
@@ -201,14 +208,25 @@ final class UsageStore: ObservableObject {
             let usage = try await provider.fetch(forceRefresh: forceRefresh)
             guard credentialGenerations[provider.id, default: 0] == generation else { return }
             states[provider.id] = .ready(usage)
-            notificationManager.notifyIfNeeded(
+            await notificationManager.notifyIfNeeded(
                 provider: provider,
                 usage: usage,
                 settings: settings
-            )
+            ) {
+                self.states[provider.id] == .ready(usage) &&
+                    self.providers.contains(where: { $0.id == provider.id }) &&
+                    self.settings.mode(for: provider.id).isVisible(detected: provider.isDetected)
+            }
         } catch {
             guard credentialGenerations[provider.id, default: 0] == generation else { return }
+            if (error as? CodexAppServerError) == .notSignedIn ||
+                (error as? AntigravityCLIError) == .notSignedIn {
+                settings.resetAlerts.clearPendingRecovery(for: provider.id)
+            }
             if let claudeError = error as? ClaudeError {
+                if case .error = claudeError.providerState {
+                    settings.resetAlerts.clearPendingRecovery(for: provider.id)
+                }
                 states[provider.id] = claudeError.providerState
                 return
             }
