@@ -128,6 +128,8 @@
 	<string>Codex app-server timed out</string>
 	<key>Codex protocol error</key>
 	<string>Codex protocol error</string>
+	<key>Codex sign-in unverified</key>
+	<string>Codex sign-in unverified</string>
 	<key>Command-line tool installed at %@</key>
 	<string>Command-line tool installed at %@</string>
 	<key>Command-line tool not on your PATH.</key>
@@ -342,6 +344,8 @@
 	<string>Planning</string>
 	<key>Prepaid credits</key>
 	<string>Prepaid credits</string>
+	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
+	<string>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
 	<key>Reads prepaid balance only.</key>
@@ -370,6 +374,8 @@
 	<string>Reports before %@ UTC</string>
 	<key>Reset</key>
 	<string>Reset</string>
+	<key>Review possible duplicate Codex profiles</key>
+	<string>Review possible duplicate Codex profiles</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</string>
 	<key>Run /usage in Claude Code to load your limits.</key>
@@ -478,6 +484,8 @@
 	<string>Version %@</string>
 	<key>View prepaid credits</key>
 	<string>View prepaid credits</string>
+	<key>Visibility for %@ at %@</key>
+	<string>Visibility for %@ at %@</string>
 	<key>Waiting for browser authorization…</key>
 	<string>Waiting for browser authorization…</string>
 	<key>Website &amp; source code</key>

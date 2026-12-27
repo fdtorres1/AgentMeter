@@ -184,6 +184,8 @@
 	<string>Se agotó el tiempo de espera del servidor de Codex</string>
 	<key>Codex protocol error</key>
 	<string>Error de protocolo de Codex</string>
+	<key>Codex sign-in unverified</key>
+	<string>Inicio de sesión de Codex sin verificar</string>
 	<key>Command-line tool installed at %@</key>
 	<string>Herramienta de línea de comandos instalada en %@</string>
 	<key>Command-line tool not on your PATH.</key>
@@ -502,6 +504,8 @@
 	<string>Créditos prepagados</string>
 	<key>Pro (24h)</key>
 	<string>Pro (24 h)</string>
+	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
+	<string>Los perfiles de cada grupo tienen el mismo correo de inicio de sesión y podrían compartir un límite de uso. Para ocultar un perfil, selecciona Desactivado en su modo.</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>La investigación de endpoints se basa en CodexBar de Peter Steinberger.</string>
 	<key>Providers</key>
@@ -542,6 +546,8 @@
 	<string>Reiniciada</string>
 	<key>Reset times</key>
 	<string>Tiempos de restablecimiento</string>
+	<key>Review possible duplicate Codex profiles</key>
+	<string>Revisar posibles perfiles duplicados de Codex</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>El enrutamiento, la eliminación de caché o los cambios de instrucciones pueden afectar su reutilización. Una caché fría no significa que se haya perdido la conversación.</string>
 	<key>Run /usage in Claude Code to load your limits.</key>
@@ -690,6 +696,8 @@
 	<string>Versión %@</string>
 	<key>View prepaid credits</key>
 	<string>Ver créditos prepagados</string>
+	<key>Visibility for %@ at %@</key>
+	<string>Visibilidad de %1$@ en %2$@</string>
 	<key>Waiting for browser authorization…</key>
 	<string>Esperando autorización en el navegador…</string>
 	<key>Website &amp; source code</key>
