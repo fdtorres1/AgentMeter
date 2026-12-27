@@ -164,7 +164,7 @@ private struct SessionContextReadout: View {
         let request = store.transcript.lastRequest
         let count = request?.contextTokens
         let reading = SessionContextPresentation.CapacityReading(
-            contextTokens: count, capacity: store.configuration.validatedCapacity, direction: direction
+            contextTokens: count, capacity: store.configuration.effectiveCapacity(for: store.selectedSource), direction: direction
         )
         let label = reading?.label ?? L("Context tokens")
         let tokens = reading?.counts ?? count.map { String(format: L("%@ context tokens"), $0.formatted()) }
@@ -266,7 +266,7 @@ struct SessionContextDetails: View {
                 if let effort = request.effort { row(L("Effort"), effort) }
                 row(L("Phase"), phase(request.phase))
                 row(L("Observed"), request.observedAt.map { $0.formatted() } ?? L("Unavailable"))
-                if let capacity = settings.sessionContext.validatedCapacity {
+                if let capacity = store.configuration.effectiveCapacity(for: store.selectedSource) {
                     row(L("User-configured capacity"), capacity.formatted())
                 } else {
                     row(L("Context capacity"), L("Unknown"))

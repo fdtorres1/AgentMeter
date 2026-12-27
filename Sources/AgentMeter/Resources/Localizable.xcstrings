@@ -4346,6 +4346,110 @@
         "es": { "stringUnit": { "state": "translated", "value": "ahora mismo" } }
       }
     },
+    "Pin session context in the menu bar": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pin session context in the menu bar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar el contexto de sesión en la barra de menús" } }
+      }
+    },
+    "Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shows context when monitoring is active. In Icon only mode, VoiceOver reads the context and the icon stays the same." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Muestra el contexto cuando la supervisión está activa. En el modo Solo icono, VoiceOver lee el contexto y el icono permanece igual." } }
+      }
+    },
+    "Context capacity: %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Context capacity: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Capacidad de contexto: %@" } }
+      }
+    },
+    "Set capacity…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set capacity…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar capacidad…" } }
+      }
+    },
+    "Set context capacity for %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set context capacity for %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijar la capacidad de contexto de %@" } }
+      }
+    },
+    "Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fija una capacidad en tokens para cada perfil registrado. AgentMeter muestra el recuento medido cuando la capacidad se desconoce." } }
+      }
+    },
+    "Enter a whole number of tokens from 1 to 1 billion, without separators.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a whole number of tokens from 1 to 1 billion, without separators." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Escribe un número entero de tokens entre 1 y mil millones, sin separadores." } }
+      }
+    },
+    "Clear capacity": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear capacity" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Borrar capacidad" } }
+      }
+    },
+    "<%@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"<%@"}},"es":{"stringUnit":{"state":"translated","value":"<%@"}}}},
+    ">%@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":">%@"}},"es":{"stringUnit":{"state":"translated","value":">%@"}}}},
+    "Ctx %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ctx %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ctx %@" } }
+      }
+    },
+    "paused": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "paused" } },
+        "es": { "stringUnit": { "state": "translated", "value": "en pausa" } }
+      }
+    },
+    "Session monitoring is paused": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Session monitoring is paused" } },
+        "es": { "stringUnit": { "state": "translated", "value": "La supervisión de sesiones está en pausa" } }
+      }
+    },
+    "Session timestamps are unavailable or invalid": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Session timestamps are unavailable or invalid" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las marcas de tiempo de la sesión no están disponibles o no son válidas" } }
+      }
+    },
+    "stale": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "stale" } },
+        "es": { "stringUnit": { "state": "translated", "value": "sin actualizar" } }
+      }
+    },
+    "%@ used": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ used" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ usado" } }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ libre" } }
+      }
+    },
+    "%@+ used": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@+ used" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@+ usado" } }
+      }
+    },
+    "%@ left (over)": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left (over)" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ libre (exceso)" } }
+      }
+    },
     "~%@ projected by reset": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "~%@ projected by reset" } },
