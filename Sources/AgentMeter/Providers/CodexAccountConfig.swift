@@ -127,9 +127,14 @@ final class CodexAccountCache {
 
     private var entries: [String: Entry] = [:]
 
-    func cachedReading(for providerID: String, maxAge: TimeInterval) -> (reading: CodexAccountReading, timestamp: Date)? {
+    func cachedReading(
+        for providerID: String,
+        maxAge: TimeInterval,
+        now: Date
+    ) -> (reading: CodexAccountReading, timestamp: Date)? {
         guard let entry = entries[providerID],
-              Date().timeIntervalSince(entry.timestamp) < maxAge else {
+              entry.timestamp <= now,
+              now.timeIntervalSince(entry.timestamp) < maxAge else {
             return nil
         }
         return (entry.reading, entry.timestamp)

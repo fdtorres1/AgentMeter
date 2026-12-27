@@ -48,34 +48,43 @@ struct CodexProvider: UsageProvider {
     }
 
     func fetch() async throws -> ProviderUsage {
-        let now = Date()
+        let cache = await CodexAccountCache.shared
+        return try await fetch(
+            now: Date(),
+            cache: cache,
+            logReader: CodexUsageReader(sessionsRoot: codexHome.appendingPathComponent("sessions")),
+            readAccount: { try await CodexAppServerClient.readAccount(codexHome: $0) }
+        )
+    }
+
+    func fetch(
+        now: Date,
+        cache: CodexAccountCache,
+        logReader: CodexUsageReader,
+        readAccount: (URL) async throws -> CodexAccountReading
+    ) async throws -> ProviderUsage {
         let providerID = id
         let primary = isPrimary
         let home = codexHome
-        let sessionsRoot = home.appendingPathComponent("sessions")
-        let logReader = CodexUsageReader(sessionsRoot: sessionsRoot)
 
-        let cached = await MainActor.run {
-            CodexAccountCache.shared.cachedReading(
-                for: providerID,
-                maxAge: CodexAppServerClient.pollInterval
-            )
-        }
+        let cached = await cache.cachedReading(
+            for: providerID,
+            maxAge: CodexAppServerClient.pollInterval,
+            now: now
+        )
         if let cached {
             if primary, let logUsage = try? logReader.readUsage(),
                let logAsOf = logUsage.asOf,
                logAsOf > cached.timestamp {
                 return logUsage
             }
-            return CodexAppServerClient.usage(from: cached.reading, now: now)
+            return CodexAppServerClient.usage(from: cached.reading, now: cached.timestamp)
         }
 
         do {
-            let reading = try await CodexAppServerClient.readAccount(codexHome: home)
+            let reading = try await readAccount(home)
             DebugLog.write("codex app-server \(providerID): ok (email present: \(reading.email != nil), limits: \(reading.rateLimits != nil))")
-            await MainActor.run {
-                CodexAccountCache.shared.store(reading, for: providerID, at: now)
-            }
+            await cache.store(reading, for: providerID, at: now)
             let usage = CodexAppServerClient.usage(from: reading, now: now)
 
             if primary, let logUsage = try? logReader.readUsage(),
