@@ -76,11 +76,11 @@ struct MenuBarLabel: View {
             availability: sessionStore.availability,
             hasApprovedProfiles: sessionStore.configuration.sources.contains(where: \.isEnabled),
             transcript: sessionStore.transcript,
-            capacity: sessionStore.configuration.effectiveCapacity(for: sessionStore.selectedSource),
+            capacity: sessionStore.effectiveCapacity,
             direction: settings.countDirection,
             checkedAt: sessionStore.lastCheckedAt,
             now: now,
-            ttl: sessionStore.configuration.validatedTTL
+            ttl: sessionStore.sourceCheckLifetime
         )
     }
 

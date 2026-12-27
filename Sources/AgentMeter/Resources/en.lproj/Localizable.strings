@@ -122,6 +122,8 @@
 	<string>Antigravity CLI is outdated — update agy to 1.1.11 or newer</string>
 	<key>Antigravity CLI timed out</key>
 	<string>Antigravity CLI timed out</string>
+	<key>Antigravity cache lifetime: %d minutes</key>
+	<string>Antigravity cache lifetime: %d minutes</string>
 	<key>Apple</key>
 	<string>Apple</string>
 	<key>Approximately %d seconds remaining</key>
@@ -190,6 +192,8 @@
 	<string>Claude API reporting rate limited (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Claude API reporting returned HTTP %@</string>
+	<key>Clear a manual capacity to use the window reported by Codex when available.</key>
+	<string>Clear a manual capacity to use the window reported by Codex when available.</string>
 	<key>Clear capacity</key>
 	<string>Clear capacity</string>
 	<key>Codex</key>
@@ -204,10 +208,16 @@
 	<string>Codex app-server exited unexpectedly</string>
 	<key>Codex app-server timed out</key>
 	<string>Codex app-server timed out</string>
+	<key>Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.</key>
+	<string>Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.</string>
+	<key>Codex profile %d</key>
+	<string>Codex profile %d</string>
 	<key>Codex protocol error</key>
 	<string>Codex protocol error</string>
 	<key>Codex sign-in unverified</key>
 	<string>Codex sign-in unverified</string>
+	<key>Codex · Default</key>
+	<string>Codex · Default</string>
 	<key>Command-line tool installed at %@</key>
 	<string>Command-line tool installed at %@</string>
 	<key>Command-line tool not on your PATH.</key>
@@ -220,12 +230,16 @@
 	<string>Context capacity: %@</string>
 	<key>Context remaining</key>
 	<string>Context remaining</string>
+	<key>Context reset. Waiting for new usage.</key>
+	<string>Context reset. Waiting for new usage.</string>
 	<key>Context tokens</key>
 	<string>Context tokens</string>
 	<key>Context tokens unavailable</key>
 	<string>Context tokens unavailable</string>
 	<key>Context used</key>
 	<string>Context used</string>
+	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
+	<string>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy login command</key>
@@ -368,6 +382,10 @@
 	<string>Last request %@</string>
 	<key>Last request (time unavailable)</key>
 	<string>Last request (time unavailable)</string>
+	<key>Last request total</key>
+	<string>Last request total</string>
+	<key>Last request total unavailable</key>
+	<string>Last request total unavailable</string>
 	<key>Likely cold</key>
 	<string>Likely cold</string>
 	<key>Likely warm</key>
@@ -386,6 +404,8 @@
 	<string>Manage keys</string>
 	<key>Management key</key>
 	<string>Management key</string>
+	<key>Manual capacity in use</key>
+	<string>Manual capacity in use</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marks today as the date you verified this renewal on your billing platform.</string>
 	<key>Measured reuse</key>
@@ -400,6 +420,8 @@
 	<string>Model</string>
 	<key>Model changed</key>
 	<string>Model changed</string>
+	<key>Model changed. Waiting for new usage.</key>
+	<string>Model changed. Waiting for new usage.</string>
 	<key>Monitor selected profiles</key>
 	<string>Monitor selected profiles</string>
 	<key>Month to date (UTC)</key>
@@ -524,6 +546,14 @@
 	<string>Renews on</string>
 	<key>Report an issue</key>
 	<string>Report an issue</string>
+	<key>Report time unavailable</key>
+	<string>Report time unavailable</string>
+	<key>Reported %@</key>
+	<string>Reported %@</string>
+	<key>Reported by Codex when available</key>
+	<string>Reported by Codex when available</string>
+	<key>Reported context window</key>
+	<string>Reported context window</string>
 	<key>Reporting may be delayed. Priority Tier costs excluded.</key>
 	<string>Reporting may be delayed. Priority Tier costs excluded.</string>
 	<key>Reporting may lag the Anthropic website. Priority Tier costs excluded.</key>

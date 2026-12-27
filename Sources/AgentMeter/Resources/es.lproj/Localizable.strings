@@ -168,6 +168,8 @@
 	<string>La CLI de Antigravity está desactualizada — actualiza agy a 1.1.11 o superior</string>
 	<key>Antigravity CLI timed out</key>
 	<string>La CLI de Antigravity agotó el tiempo de espera</string>
+	<key>Antigravity cache lifetime: %d minutes</key>
+	<string>Duración de la caché de Antigravity: %d minutos</string>
 	<key>Apple</key>
 	<string>Apple</string>
 	<key>Approximately %d seconds remaining</key>
@@ -246,6 +248,8 @@
 	<string>Límite de solicitudes de informes de Claude API alcanzado (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Los informes de Claude API devolvieron HTTP %@</string>
+	<key>Clear a manual capacity to use the window reported by Codex when available.</key>
+	<string>Borra la capacidad manual para usar la ventana que indique Codex cuando esté disponible.</string>
 	<key>Clear capacity</key>
 	<string>Borrar capacidad</string>
 	<key>Codex</key>
@@ -260,10 +264,16 @@
 	<string>El app-server de Codex se cerró inesperadamente</string>
 	<key>Codex app-server timed out</key>
 	<string>Se agotó el tiempo de espera del servidor de Codex</string>
+	<key>Codex lists the default home and configured accounts, even if no sessions exist. Showing quotas does not enable monitoring.</key>
+	<string>Codex muestra el perfil predeterminado y las cuentas configuradas, aunque no haya sesiones. Mostrar las cuotas no activa la supervisión.</string>
+	<key>Codex profile %d</key>
+	<string>Perfil de Codex %d</string>
 	<key>Codex protocol error</key>
 	<string>Error de protocolo de Codex</string>
 	<key>Codex sign-in unverified</key>
 	<string>Inicio de sesión de Codex sin verificar</string>
+	<key>Codex · Default</key>
+	<string>Codex · Predeterminado</string>
 	<key>Command-line tool installed at %@</key>
 	<string>Herramienta de línea de comandos instalada en %@</string>
 	<key>Command-line tool not on your PATH.</key>
@@ -284,12 +294,16 @@
 	<string>Capacidad de contexto: %@</string>
 	<key>Context remaining</key>
 	<string>Contexto restante</string>
+	<key>Context reset. Waiting for new usage.</key>
+	<string>Contexto restablecido. A la espera de nuevos datos de uso.</string>
 	<key>Context tokens</key>
 	<string>Tokens de contexto</string>
 	<key>Context tokens unavailable</key>
 	<string>Tokens de contexto no disponibles</string>
 	<key>Context used</key>
 	<string>Contexto usado</string>
+	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
+	<string>El contexto usa el total de la última solicitud registrada. La entrada incluye los tokens en caché. El seguimiento se basa en los cambios de archivos, sin detectar la ventana activa.</string>
 	<key>Copied</key>
 	<string>Copiado</string>
 	<key>Copies redacted troubleshooting info to the clipboard — never includes keys or tokens.</key>
@@ -484,6 +498,10 @@
 	<string>Última solicitud %@</string>
 	<key>Last request (time unavailable)</key>
 	<string>Última solicitud (hora no disponible)</string>
+	<key>Last request total</key>
+	<string>Total de la última solicitud</string>
+	<key>Last request total unavailable</key>
+	<string>Total de la última solicitud no disponible</string>
 	<key>Launch at Login</key>
 	<string>Abrir al iniciar sesión</string>
 	<key>Likely cold</key>
@@ -506,6 +524,8 @@
 	<string>Administrar claves</string>
 	<key>Management key</key>
 	<string>Clave de administración</string>
+	<key>Manual capacity in use</key>
+	<string>Capacidad manual en uso</string>
 	<key>Marks today as the date you verified this renewal on your billing platform.</key>
 	<string>Marca hoy como la fecha en que verificaste esta renovación en tu plataforma de facturación.</string>
 	<key>Measured reuse</key>
@@ -524,6 +544,8 @@
 	<string>Modelo</string>
 	<key>Model changed</key>
 	<string>Cambió el modelo</string>
+	<key>Model changed. Waiting for new usage.</key>
+	<string>El modelo cambió. A la espera de nuevos datos de uso.</string>
 	<key>Monitor selected profiles</key>
 	<string>Supervisar perfiles seleccionados</string>
 	<key>Month to date (UTC)</key>
@@ -694,6 +716,14 @@
 	<string>Se renueva el</string>
 	<key>Report an issue</key>
 	<string>Reportar un problema</string>
+	<key>Report time unavailable</key>
+	<string>Hora del registro no disponible</string>
+	<key>Reported %@</key>
+	<string>Registrado %@</string>
+	<key>Reported by Codex when available</key>
+	<string>La que indique Codex si está disponible</string>
+	<key>Reported context window</key>
+	<string>Ventana de contexto indicada</string>
 	<key>Reporting may be delayed. Priority Tier costs excluded.</key>
 	<string>Los informes pueden demorarse. No incluyen los costos de Priority Tier.</string>
 	<key>Reporting may lag the Anthropic website. Priority Tier costs excluded.</key>

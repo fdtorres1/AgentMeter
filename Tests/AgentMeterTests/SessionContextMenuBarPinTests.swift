@@ -224,7 +224,7 @@ private actor PinReadFixture {
 
     func catalog(_ source: SessionContextSource) -> SessionSourceDiscovery.Catalog {
         .init(entries: [.init(id: "fixture", number: 1, modifiedAt: now)],
-              transcriptURLs: ["fixture": source.brainURL.appendingPathComponent("fixture.jsonl")], wasLimited: false)
+              transcriptURLs: ["fixture": source.sessionsURL.appendingPathComponent("fixture.jsonl")], wasLimited: false)
     }
 
     func read(_ source: SessionContextSource) -> SessionTranscriptReadResult {
