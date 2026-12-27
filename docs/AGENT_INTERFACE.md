@@ -325,6 +325,7 @@ filesystems).
 
 ```
 agentmeter status [--json]
+agentmeter recommend [--json]
 agentmeter refresh [--wait SECONDS]
 agentmeter doctor
 agentmeter skill
@@ -335,6 +336,7 @@ agentmeter --help
 | Command | Description |
 |---------|-------------|
 | `status` | Print human-readable table (default) or raw JSON (`--json`) |
+| `recommend` | Rank included pools, show metered observations and explain exclusions. See [recommendations](RECOMMENDATIONS.md) and the [JSON schema](schemas/recommendation.schema.json). |
 | `refresh` | Ask the running app to refresh. With `--wait N`, wait up to N seconds for the app to write the requested snapshot. |
 | `doctor` | Redacted environment and snapshot report |
 | `skill` | Print the agent skill markdown for Codex, Claude Code, or Cursor |
@@ -343,11 +345,12 @@ agentmeter --help
 
 | Code | Meaning |
 |------|---------|
-| 0 | Success |
+| 0 | Success, including a valid recommendation to defer |
 | 1 | Usage error |
-| 2 | No snapshot (app not writing — enable agent access) |
+| 2 | Missing, unreadable or invalid snapshot, or data unavailable |
 | 3 | AgentMeter not running (`refresh` only) |
 | 4 | Refresh wait timed out |
+| 5 | Unsupported snapshot version for `recommend` |
 
 `status` prints a staleness warning when `generatedAt` is older than 10 minutes.
 

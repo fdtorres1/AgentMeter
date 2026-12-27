@@ -19,10 +19,11 @@ starting work you cannot finish within the user's remaining quota.
 
 Check once per task, not once per step. The app refreshes itself.
 
-## Command
+## Commands
 
 ```bash
-agentmeter status --json
+agentmeter recommend --json   # advisory quota ranking
+agentmeter status --json      # detailed usage and balances
 ```
 
 If `agentmeter` is not on PATH, try these in order:
@@ -37,17 +38,40 @@ Exit codes:
 
 | Code | Meaning | What to do |
 |------|---------|------------|
-| 0 | Success | Read the JSON. |
-| 2 | No snapshot | Tell the user to turn on Settings → General → "Enable agent & CLI access" in AgentMeter, then retry. |
+| 0 | Success, including `decision: "defer"` | Read stdout. Defer when there is no suitable, authorized pool. |
+| 1 | Usage error | Check `agentmeter --help`. |
+| 2 | Snapshot or data unavailable | For a missing snapshot, check Settings → General → "Enable agent & CLI access". For other failures, use the error code. |
 | 3 | App not running (`refresh` only) | Ask the user to launch AgentMeter. |
+| 4 | Refresh timed out (`refresh --wait` only) | Treat the requested update as unconfirmed. |
+| 5 | Unsupported snapshot version (`recommend` only) | Check that the CLI and app versions match. |
 | 127 / not found | CLI not installed | Suggest `brew install --cask fdtorres1/tap/agentmeter` or the Settings → General "Install Command-Line Tool" button. |
 
-If the snapshot is unavailable, say so and proceed with the task as normal.
+If the snapshot is unavailable, report that quota could not be checked.
 Never work around a missing snapshot by reading `~/.codex`, `~/.claude`,
 Cursor's local database, OAuth credential files, or the Keychain, and never
 call provider APIs yourself. The snapshot is the only sanctioned source.
 
-## Reading the output
+## Using recommendations
+
+`recommend --json` reads the saved snapshot without refreshing. It returns a
+versioned advisory report on stdout. For errors, read `error.code` on stderr.
+
+- Bind routes to a verified provider ID and pool using your own authorized route
+  inventory. Filter for model suitability and task permissions before choosing
+  among ranked pools. If the binding is uncertain, defer that route.
+- Count all `providerIds` in a row as one `poolKey`. Check active work against
+  the applicable limits before assigning a job. The report makes no reservation.
+- Check every window, the measurement time and `validUntil`. Rerun expired
+  decisions against a new observation. A passed reset needs a new measurement,
+  and percentages cannot tell you how many jobs will fit.
+- Review `excluded[].reasonCodes` for blocked pools. A valid defer is an
+  instruction to wait or revisit the constraints. If a refresh is useful and
+  authorized, request it separately and reassess once.
+- Treat metered observations and extra credits as funding evidence. Spending
+  requires authorization, a verified route and budget enforcement outside the
+  recommendation. Never infer approval from a positive balance.
+
+## Reading status output
 
 Top-level fields: `schemaVersion` (1), `generatedAt` (ISO 8601), `appVersion`,
 `providers[]`.
@@ -84,17 +108,15 @@ Each provider:
 
 Multiple Codex accounts: the user may monitor several Codex subscriptions.
 The default account has `id` `codex`; extra accounts have ids like
-`codex:<uuid>` and display names like `Codex — work`, each with its own
-`accountEmail`. If you are running as Codex, find your own entry by matching
-`accountEmail` against `codex login status` (run with the same `CODEX_HOME`
-you were started with); when unsure, report the most constrained Codex
-account and say which email it is.
+`codex:<uuid>`. Use a route binding you already know to be accurate. If you
+cannot identify the route, report the available usage without claiming it
+belongs to the current worker. Keep account emails and labels private.
 
-Freshness: if `generatedAt` is more than 10 minutes old, run
+For status, if `generatedAt` is more than 10 minutes old, run
 `agentmeter refresh --wait 15` once, then read the snapshot again. Do not
 refresh more than once per task.
 
-## Decision guidance
+## Interpreting usage and balances
 
 - Any window with `usedPercent` ≥ 85: warn the user before starting, quote the
   `resetsAt` time, and suggest waiting or using a provider with more headroom.

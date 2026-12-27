@@ -1,0 +1,7 @@
+{
+  "recommendationVersion": 1,
+  "error": {
+    "code": "snapshot_missing",
+    "message": "No saved snapshot. Check Enable agent & CLI access in AgentMeter Settings → General."
+  }
+}

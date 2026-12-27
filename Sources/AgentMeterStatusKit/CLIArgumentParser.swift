@@ -4,6 +4,7 @@ public enum CLICommand: Equatable, Sendable {
     case help
     case version
     case status(json: Bool)
+    case recommend(json: Bool)
     case refresh(waitSeconds: Int)
     case doctor
     case skill
@@ -22,6 +23,18 @@ public enum CLIArgumentParser {
             return .success(.version)
         case "status":
             return parseStatus(Array(arguments.dropFirst()))
+        case "recommend":
+            switch Array(arguments.dropFirst()) {
+            case []:
+                return .success(.recommend(json: false))
+            case ["--json"]:
+                return .success(.recommend(json: true))
+            case ["-h"], ["--help"], ["--json", "-h"], ["--json", "--help"],
+                 ["-h", "--json"], ["--help", "--json"]:
+                return .success(.help)
+            default:
+                return .failure(.usage)
+            }
         case "refresh":
             return parseRefresh(Array(arguments.dropFirst()))
         case "doctor":
@@ -83,6 +96,8 @@ public enum CLIHelp {
 
     Usage:
       agentmeter status [--json]
+      agentmeter recommend [--json]
+      agentmeter recommend --help
       agentmeter refresh [--wait SECONDS]
       agentmeter doctor
       agentmeter skill
@@ -91,15 +106,20 @@ public enum CLIHelp {
 
     Commands:
       status    Print the usage snapshot (table by default, --json for raw JSON)
+      recommend Rank included quota pools from the saved snapshot (table or --json)
       refresh   Ask the running app to refresh (agentmeter://refresh)
       doctor    Print a redacted environment and snapshot report
       skill     Print the agent skill markdown (e.g. agentmeter skill > ~/.codex/skills/agentmeter/SKILL.md)
 
     Exit codes:
-      0  success
+      0  success (including a recommendation to defer)
       1  usage error
-      2  no snapshot (enable agent access in AgentMeter Settings → General)
+      2  snapshot missing or data unavailable (agent access is in Settings → General)
       3  AgentMeter app is not running
       4  refresh timed out waiting for an updated snapshot
+      5  unsupported snapshot version (recommend)
+
+    recommend reads only the saved snapshot and never refreshes it. With --json,
+    decisions go to stdout and structured errors go to stderr.
     """
 }
