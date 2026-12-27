@@ -31,6 +31,9 @@ final class LocalizationTests: XCTestCase {
         let sampleKeys = [
             "Refresh",
             "Weekly limit",
+            "Refresh automatically with Claude Code",
+            "Run /usage in Claude Code to load your limits.",
+            "Run /usage in Claude Code to update these limits.",
             "resets soon",
             "% left",
             "Balance",

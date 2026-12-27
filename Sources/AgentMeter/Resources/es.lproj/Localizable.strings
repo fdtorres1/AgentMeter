@@ -122,10 +122,6 @@
 	<string>Una clave de administrador muestra más detalle de facturación, pero es más poderosa — cámbiala solo si necesitas ese detalle extra.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>Una clave de inferencia es la opción más segura por defecto: permite que las apps ejecuten modelos, pero limita el acceso a facturación y administración de claves. AgentMeter solo lee tu saldo mediante un punto de acceso de solo lectura; no puede gastar créditos.</string>
-	<key>Anthropic rate-limited the usage request</key>
-	<string>Anthropic limitó la solicitud de uso</string>
-	<key>Anthropic returned HTTP %lld</key>
-	<string>Anthropic devolvió HTTP %lld</string>
 	<key>Antigravity %d</key>
 	<string>Antigravity %d</string>
 	<key>Antigravity CLI %d</key>
@@ -204,8 +200,6 @@
 	<string>Límite de solicitudes de informes de Claude API alcanzado (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Los informes de Claude API devolvieron HTTP %@</string>
-	<key>Claude token refresh failed (HTTP %lld)</key>
-	<string>Error al actualizar el token de Claude (HTTP %lld)</string>
 	<key>Codex CLI not found</key>
 	<string>No se encontró la CLI de Codex</string>
 	<key>Codex accounts</key>
@@ -258,6 +252,8 @@
 	<string>No se pudo verificar la clave</string>
 	<key>Couldn't install the command-line tool: %@</key>
 	<string>No se pudo instalar la herramienta de línea de comandos: %@</string>
+	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
+	<string>No se pudo leer el uso local de Claude Code. Ejecuta /usage en Claude Code.</string>
 	<key>Count direction</key>
 	<string>Dirección del conteo</string>
 	<key>Credits</key>
@@ -592,6 +588,8 @@
 	<string>Solo lee el saldo prepagado.</string>
 	<key>Refresh</key>
 	<string>Actualizar</string>
+	<key>Refresh automatically with Claude Code</key>
+	<string>Actualizar automáticamente con Claude Code</string>
 	<key>Refresh interval</key>
 	<string>Intervalo de actualización</string>
 	<key>Reinstall Command-Line Tool…</key>
@@ -632,6 +630,12 @@
 	<string>Reutilización no disponible</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>El enrutamiento, la eliminación de caché o los cambios de instrucciones pueden afectar su reutilización. Una caché fría no significa que se haya perdido la conversación.</string>
+	<key>Run /usage in Claude Code to load your limits.</key>
+	<string>Ejecuta /usage en Claude Code para ver tus límites.</string>
+	<key>Run /usage in Claude Code to update these limits.</key>
+	<string>Ejecuta /usage en Claude Code para actualizar estos límites.</string>
+	<key>Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item.</key>
+	<string>Ejecuta /usage en Claude Code para actualizar tus límites. AgentMeter lee el uso guardado sin acceder a la entrada de Claude Code en el llavero.</string>
 	<key>Run from AgentMeter.app to install the command-line tool.</key>
 	<string>Ejecuta desde AgentMeter.app para instalar la herramienta de línea de comandos.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
@@ -730,8 +734,6 @@
 	<string>Por debajo del ritmo esperado</string>
 	<key>Unexpected Claude API report</key>
 	<string>Informe inesperado de Claude API</string>
-	<key>Unexpected response from Anthropic</key>
-	<string>Respuesta inesperada de Anthropic</string>
 	<key>Unexpected response from Antigravity CLI</key>
 	<string>Respuesta inesperada de la CLI de Antigravity</string>
 	<key>Unexpected response from DeepSeek</key>
@@ -788,6 +790,8 @@
 	<string>Semanal (Opus)</string>
 	<key>Weekly limit</key>
 	<string>Límite semanal</string>
+	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
+	<string>Si faltan datos de uso o están desactualizados, AgentMeter puede pedir una actualización a la CLI como máximo una vez cada cinco minutos. Claude Code puede solicitar acceso al llavero.</string>
 	<key>Window</key>
 	<string>Ventana</string>
 	<key>Works for usage monitoring.</key>

@@ -23,6 +23,7 @@ final class UsageStore: ObservableObject {
     private var wakeObserver: NSObjectProtocol?
     private var refreshRequestObserver: NSObjectProtocol?
     private var codexAccountsObserver: AnyCancellable?
+    private var claudeUpdatesObserver: AnyCancellable?
     private var credentialGenerations: [String: Int] = [:]
 
     init(
@@ -30,7 +31,7 @@ final class UsageStore: ObservableObject {
         providers: [any UsageProvider]? = nil
     ) {
         self.settings = settings
-        self.providers = providers ?? Self.defaultProviders(extraAccounts: settings.codexExtraAccounts)
+        self.providers = providers ?? Self.defaultProviders(for: settings)
         for provider in self.providers {
             states[provider.id] = .loading
         }
@@ -42,6 +43,10 @@ final class UsageStore: ObservableObject {
             .sink { [weak self] _ in
                 self?.rebuildProviders()
             }
+        claudeUpdatesObserver = settings.$claudeCLIUpdatesEnabled
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in self?.refreshClaudeUsage() }
         credentialsObserver = NotificationCenter.default.addObserver(
             forName: .providerCredentialsChanged,
             object: nil,
@@ -69,13 +74,22 @@ final class UsageStore: ObservableObject {
         defaultProviders(extraAccounts: [])
     }
 
-    nonisolated static func defaultProviders(extraAccounts: [CodexAccountConfig]) -> [any UsageProvider] {
+    private static func defaultProviders(for settings: SettingsStore) -> [any UsageProvider] {
+        let claude = ClaudeProvider(updatesEnabled: {
+            settings.claudeCLIUpdatesEnabled && settings.mode(for: "claude") != .off
+        })
+        return defaultProviders(extraAccounts: settings.codexExtraAccounts, claude: claude)
+    }
+
+    nonisolated static func defaultProviders(
+        extraAccounts: [CodexAccountConfig], claude: ClaudeProvider = ClaudeProvider()
+    ) -> [any UsageProvider] {
         var result: [any UsageProvider] = [CodexProvider()]
         for config in extraAccounts {
             result.append(CodexProvider(accountConfig: config))
         }
         let others: [any UsageProvider] = [
-            CursorProvider(), ClaudeProvider(), ClaudeAPIProvider(), GeminiProvider(), AntigravityProvider(),
+            CursorProvider(), claude, ClaudeAPIProvider(), GeminiProvider(), AntigravityProvider(),
             OpenRouterProvider(), DeepSeekProvider(), MoonshotProvider(),
             ZaiProvider(), VeniceProvider(),
         ]
@@ -84,7 +98,7 @@ final class UsageStore: ObservableObject {
     }
 
     func rebuildProviders() {
-        let newProviders = Self.defaultProviders(extraAccounts: settings.codexExtraAccounts)
+        let newProviders = Self.defaultProviders(for: settings)
         let oldIDs = Set(providers.map(\.id))
         let newIDs = Set(newProviders.map(\.id))
         providers = newProviders
@@ -140,8 +154,25 @@ final class UsageStore: ObservableObject {
         refresh()
     }
 
+    /// Changing the Claude Code update preference must not fetch other providers.
+    private func refreshClaudeUsage() {
+        guard let claude = providers.first(where: { $0 is ClaudeProvider }),
+              settings.mode(for: claude.id).isVisible(detected: claude.isDetected) else { return }
+        Task {
+            await refreshProvider(claude, forceRefresh: false)
+            StatusSnapshotWriter.writeIfEnabled(store: self, settings: settings)
+        }
+    }
+
     func refresh(forceRefresh: Bool = false) {
         let providers = visibleProviders
+        if let claude = self.providers.first(where: { $0 is ClaudeProvider }),
+           !providers.contains(where: { $0.id == claude.id }) {
+            // If the profile disappeared or was turned off, also clear diagnostics
+            // and invalidate any CLI request that was already running.
+            credentialGenerations[claude.id, default: 0] += 1
+            if states[claude.id] != .loading { states[claude.id] = .loading }
+        }
         watchNewestCodexSession()
         lastRefreshed = Date()
         Task {
@@ -159,6 +190,12 @@ final class UsageStore: ObservableObject {
     }
 
     private func refreshProvider(_ provider: any UsageProvider, forceRefresh: Bool) async {
+        // A local Claude Code account switch can happen during a CLI update.
+        // Only the most recently started read may publish a result.
+        if provider is ClaudeProvider {
+            guard settings.mode(for: provider.id).isVisible(detected: provider.isDetected) else { return }
+            credentialGenerations[provider.id, default: 0] += 1
+        }
         let generation = credentialGenerations[provider.id, default: 0]
         do {
             let usage = try await provider.fetch(forceRefresh: forceRefresh)
@@ -171,6 +208,10 @@ final class UsageStore: ObservableObject {
             )
         } catch {
             guard credentialGenerations[provider.id, default: 0] == generation else { return }
+            if let claudeError = error as? ClaudeError {
+                states[provider.id] = claudeError.providerState
+                return
+            }
             let previous = states[provider.id] ?? .loading
             states[provider.id] = ProviderState.nextState(
                 after: previous,

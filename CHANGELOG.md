@@ -7,8 +7,9 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Changed
 
-- Session Context uses a compact menu summary and one session switcher, with
-  exact request metrics and estimate assumptions in Usage Details.
+- Session Context shows last-request context and one session switcher in the
+  menu. A user-configured capacity enables a used or remaining meter. Usage
+  Details shows exact request metrics, measured reuse and cache estimates.
 - Session Context settings detect supported standard profiles, leave new
   profiles unchecked until confirmation, and support optional nicknames.
 
@@ -16,6 +17,16 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 - Limited-history guidance identifies the active blocker and clears after a
   fresh completed request establishes a cache estimate.
+- Claude Code usage checks no longer ask macOS for access to Claude Code’s
+  Keychain item. AgentMeter reads the current account’s saved limits, shows
+  when Claude Code measured them and marks them stale after five minutes.
+  Run `/usage` in Claude Code if a reading is missing or out of date.
+
+### Added
+
+- **Refresh automatically with Claude Code** in Settings → Providers → Claude.
+  This optional switch lets AgentMeter ask the installed CLI to update
+  missing or stale limits at most once every five minutes. It defaults to off.
 
 ## [1.15.0] — 2026-12-04
 
