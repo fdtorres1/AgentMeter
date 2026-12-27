@@ -1,6 +1,9 @@
 # AgentMeter Agent & CLI Interface
 
-AgentMeter exposes a read-only local interface for scripts and coding agents. The menu bar app is the only process that reads credentials or calls provider APIs. The CLI reads a snapshot file and can poke the app via URL schemes.
+AgentMeter exposes a read-only local interface for scripts and coding agents.
+The menu bar app handles provider access, including requests to providers’ own
+CLIs. The `agentmeter` CLI reads a snapshot file and can ask the app to
+refresh via URL schemes.
 
 ## Security model
 
@@ -41,7 +44,7 @@ Top-level object:
 | `state` | `String` | `ready`, `stale`, `error`, or `loading` |
 | `windows` | `[WindowStatus]` | Rate-limit windows |
 | `balance` | `BalanceStatus?` | Pay-as-you-go balance, if any |
-| `asOf` | `String?` (ISO 8601) | Data timestamp; for Claude API this is the last check time, not report coverage |
+| `asOf` | `String?` (ISO 8601) | Data timestamp. Claude Code uses the saved measurement time. Claude API uses the last check time. See `apiUsage.periodEnd` for report coverage. |
 | `staleSince` | `String?` (ISO 8601) | Present when `state` is `stale` |
 | `error` | `String?` | Redacted error message for `error` / `stale` |
 | `accountEmail` | `String?` | Signed-in account email — Codex accounts only (added in 1.11.0) |
@@ -245,6 +248,17 @@ the cached app-server reading if it is younger than 5 minutes. For Claude API
 and Antigravity, explicit menu/CLI refresh (`agentmeter refresh` or the Refresh
 button) bypasses the five-minute success cache. Automatic polling retains
 caching; retries after failures wait through a one-minute cooldown.
+
+For Claude Code (`claude`), every refresh rereads Claude Code’s saved limits.
+Check `state` and `asOf` even when `generatedAt` has just changed. At five
+minutes the reading becomes `stale`. Windows that have reset, readings older
+than 24 hours and readings for a different account are excluded. No account ID
+or plan is exported for this provider. A missing reading can be populated by
+running `/usage` in Claude Code.
+
+Only users who enable **Refresh automatically with Claude Code** allow the
+app to ask that CLI for an update. Neither the Refresh button nor
+`agentmeter refresh` overrides this setting or the five-minute cooldown.
 
 ### Debugging
 

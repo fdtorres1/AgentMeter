@@ -54,6 +54,7 @@ enum Diagnostics {
 
     nonisolated private static func authKindCaseName(_ kind: ProviderAuthKind) -> String {
         switch kind {
+        case .localUsage: return "localUsage"
         case .localCredentials: return "localCredentials"
         case .apiKey: return "apiKey"
         case .oauth: return "oauth"

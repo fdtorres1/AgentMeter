@@ -150,6 +150,8 @@
 	<string>Couldn't check key</string>
 	<key>Couldn't install the command-line tool: %@</key>
 	<string>Couldn't install the command-line tool: %@</string>
+	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
+	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
 	<key>Default (~/.codex)</key>
 	<string>Default (~/.codex)</string>
 	<key>Default Codex account, %@</key>
@@ -344,6 +346,8 @@
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Reads prepaid balance only.</string>
+	<key>Refresh automatically with Claude Code</key>
+	<string>Refresh automatically with Claude Code</string>
 	<key>Reinstall Command-Line Tool…</key>
 	<string>Reinstall Command-Line Tool…</string>
 	<key>Remind me</key>
@@ -368,6 +372,12 @@
 	<string>Reset</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</string>
+	<key>Run /usage in Claude Code to load your limits.</key>
+	<string>Run /usage in Claude Code to load your limits.</string>
+	<key>Run /usage in Claude Code to update these limits.</key>
+	<string>Run /usage in Claude Code to update these limits.</string>
+	<key>Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item.</key>
+	<string>Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item.</string>
 	<key>Run from AgentMeter.app to install the command-line tool.</key>
 	<string>Run from AgentMeter.app to install the command-line tool.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
@@ -472,6 +482,8 @@
 	<string>Waiting for browser authorization…</string>
 	<key>Website &amp; source code</key>
 	<string>Website &amp; source code</string>
+	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
+	<string>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</string>
 	<key>Works for usage monitoring.</key>
 	<string>Works for usage monitoring.</string>
 	<key>Writes a machine-readable usage snapshot (never credentials) to Application Support for the agentmeter command-line tool and other local agents.</key>
