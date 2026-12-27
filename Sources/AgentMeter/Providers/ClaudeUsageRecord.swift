@@ -110,7 +110,7 @@ struct ClaudeUsageRecord: Sendable {
             let windows = [
                 utilization.fiveHour?.window(L("5h limit"), duration: 5 * 3_600, now: now),
                 utilization.sevenDay?.window(L("Weekly limit"), duration: 7 * 86_400, now: now),
-                utilization.sevenDayOpus?.window(L("Weekly (Opus)"), duration: 7 * 86_400, now: now),
+                utilization.sevenDayOpus?.window(L("Weekly (Opus)"), duration: 7 * 86_400, now: now, pool: .opus),
             ].compactMap { $0 }
             guard !windows.isEmpty else { return nil }
             return ProviderUsage(planName: nil, windows: windows, asOf: fetchedAt)
@@ -153,7 +153,7 @@ struct ClaudeUsageRecord: Sendable {
             resetsAt = try fields.decodeIfPresent(String.self, forKey: .resetsAt)
         }
 
-        func window(_ label: String, duration: TimeInterval, now: Date) -> UsageWindow? {
+        func window(_ label: String, duration: TimeInterval, now: Date, pool: UsageWindow.Pool = .shared) -> UsageWindow? {
             guard (0...100).contains(utilization) else { return nil }
             var reset: Date?
             if let resetsAt {
@@ -161,7 +161,7 @@ struct ClaudeUsageRecord: Sendable {
                         ?? ISO8601DateFormatter.plain.date(from: resetsAt), parsed > now else { return nil }
                 reset = parsed
             }
-            return UsageWindow(label: label, usedPercent: utilization, resetsAt: reset, windowDuration: duration)
+            return UsageWindow(label: label, usedPercent: utilization, resetsAt: reset, windowDuration: duration, pool: pool)
         }
     }
 }

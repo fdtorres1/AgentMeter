@@ -136,31 +136,72 @@ struct RenewalTracker {
 final class NotificationManager {
     private var tracker = ThresholdTracker()
     private var renewalTracker = RenewalTracker()
-    private var authorizationRequested = false
+    private let status: () async -> UNAuthorizationStatus
+    private let requestPermission: () async -> Bool
+    private let sendReset: (UNNotificationRequest) -> Void
+    private var requestingPermission = false
+
+    init(
+        status: @escaping () async -> UNAuthorizationStatus = {
+            await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        },
+        requestPermission: @escaping () async -> Bool = {
+            (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true
+        },
+        sendReset: @escaping (UNNotificationRequest) -> Void = { UNUserNotificationCenter.current().add($0) }
+    ) {
+        self.status = status
+        self.requestPermission = requestPermission
+        self.sendReset = sendReset
+    }
+
+    /// Only a deliberate change to the master switch can trigger a prompt.
+    func canDeliver(requestIfNeeded: Bool = false) async -> Bool {
+        switch await status() {
+        case .authorized, .provisional: return true
+        case .notDetermined where requestIfNeeded && !requestingPermission:
+            requestingPermission = true
+            defer { requestingPermission = false }
+            return await requestPermission()
+        default: return false
+        }
+    }
 
     func notifyIfNeeded(
         provider: any UsageProvider,
         usage: ProviderUsage,
-        settings: SettingsStore
-    ) {
-        guard settings.notificationsEnabled else { return }
-
-        let crossings = tracker.crossings(
-            providerID: provider.id,
-            usage: usage,
-            threshold: settings.notificationThreshold
-        )
-        for window in crossings {
-            postNotification(provider: provider, window: window)
+        settings: SettingsStore,
+        previousCodexIdentity: CodexAccountIdentity? = nil,
+        isCurrent: () -> Bool
+    ) async {
+        // A profile can switch logins without changing its provider ID. Do not
+        // carry exhaustion from the previous login into the new account.
+        if provider is CodexProvider, settings.quotaRecoveryEnabled,
+           usage.codexAccountIdentity == nil || (previousCodexIdentity != nil &&
+               previousCodexIdentity?.comparisonEmail != usage.codexAccountIdentity?.comparisonEmail) {
+            settings.resetAlerts.clearPendingRecovery(for: provider.id)
         }
+        guard settings.notificationsEnabled, await canDeliver(),
+              settings.notificationsEnabled, isCurrent() else { return }
 
-        if let balance = usage.balance,
-           tracker.balanceCrossings(
-               providerID: provider.id,
-               balance: balance,
-               threshold: settings.balanceNotificationThreshold
-           ) {
-            postBalanceNotification(provider: provider, balance: balance)
+        if settings.thresholdAlertsEnabled {
+            let crossings = tracker.crossings(
+                providerID: provider.id,
+                usage: usage,
+                threshold: settings.notificationThreshold
+            )
+            for window in crossings {
+                postNotification(provider: provider, window: window)
+            }
+
+            if let balance = usage.balance,
+               tracker.balanceCrossings(
+                   providerID: provider.id,
+                   balance: balance,
+                   threshold: settings.balanceNotificationThreshold
+               ) {
+                postBalanceNotification(provider: provider, balance: balance)
+            }
         }
 
         if let renewal = settings.renewal(for: provider.id),
@@ -174,12 +215,24 @@ final class NotificationManager {
                 renewalDate: renewalDate
             )
         }
-    }
 
-    func requestAuthorizationIfNeeded() {
-        guard !authorizationRequested else { return }
-        authorizationRequested = true
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        guard settings.approachingResetEnabled || settings.quotaRecoveryEnabled else { return }
+        let now = Date()
+        // A recent session log can still supply the meter after sign-out.
+        if provider is CodexProvider, CodexAccountIdentity.current(in: .ready(usage), at: now) == nil {
+            return
+        }
+        for reading in ResetGuidance.readings(providerID: provider.id, usage: usage, now: now) {
+            guard let event = settings.resetAlerts.event(
+                for: reading, now: now, approaching: settings.approachingResetEnabled,
+                recovery: settings.quotaRecoveryEnabled
+            ) else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = event.title(for: reading)
+            content.body = reading.summary(now: now)
+            content.sound = .default
+            sendReset(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+        }
     }
 
     private func postNotification(provider: any UsageProvider, window: UsageWindow) {

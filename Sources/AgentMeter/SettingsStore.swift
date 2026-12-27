@@ -48,8 +48,28 @@ final class SettingsStore: ObservableObject {
     }
 
     @Published var notificationsEnabled: Bool {
-        didSet { defaults.set(notificationsEnabled, forKey: Keys.notificationsEnabled) }
+        didSet {
+            defaults.set(notificationsEnabled, forKey: Keys.notificationsEnabled)
+            if !notificationsEnabled { resetAlerts.clearPendingRecovery() }
+        }
     }
+
+    @Published var thresholdAlertsEnabled: Bool {
+        didSet { defaults.set(thresholdAlertsEnabled, forKey: Keys.thresholdAlertsEnabled) }
+    }
+
+    @Published var approachingResetEnabled: Bool {
+        didSet { defaults.set(approachingResetEnabled, forKey: Keys.approachingResetEnabled) }
+    }
+
+    @Published var quotaRecoveryEnabled: Bool {
+        didSet {
+            defaults.set(quotaRecoveryEnabled, forKey: Keys.quotaRecoveryEnabled)
+            if !quotaRecoveryEnabled { resetAlerts.clearPendingRecovery() }
+        }
+    }
+
+    let resetAlerts: ResetAlertTracker
 
     @Published var notificationThreshold: Double {
         didSet { defaults.set(notificationThreshold, forKey: Keys.notificationThreshold) }
@@ -122,6 +142,9 @@ final class SettingsStore: ObservableObject {
         static let sessionContext = "sessionContext.v1"
         static let refreshInterval = "refreshInterval"
         static let notificationsEnabled = "notificationsEnabled"
+        static let thresholdAlertsEnabled = "thresholdAlertsEnabled"
+        static let approachingResetEnabled = "approachingResetEnabled"
+        static let quotaRecoveryEnabled = "quotaRecoveryEnabled"
         static let notificationThreshold = "notificationThreshold"
         static let countDirection = "countDirection"
         static let resetTimeStyle = "resetTimeStyle"
@@ -145,6 +168,10 @@ final class SettingsStore: ObservableObject {
         let stored = defaults.double(forKey: Keys.refreshInterval)
         self.refreshInterval = stored > 0 ? stored : 60
         self.notificationsEnabled = defaults.bool(forKey: Keys.notificationsEnabled)
+        self.resetAlerts = ResetAlertTracker(defaults: defaults)
+        self.thresholdAlertsEnabled = defaults.object(forKey: Keys.thresholdAlertsEnabled) as? Bool ?? true
+        self.approachingResetEnabled = defaults.bool(forKey: Keys.approachingResetEnabled)
+        self.quotaRecoveryEnabled = defaults.bool(forKey: Keys.quotaRecoveryEnabled)
         let storedThreshold = defaults.double(forKey: Keys.notificationThreshold)
         self.notificationThreshold = Self.notificationThresholdOptions.contains(storedThreshold)
             ? storedThreshold
@@ -187,6 +214,7 @@ final class SettingsStore: ObservableObject {
     }
 
     func removeCodexAccount(id: UUID) {
+        resetAlerts.clearPendingRecovery(for: "codex:\(id.uuidString)")
         removeRenewal(for: "codex:\(id.uuidString)")
         codexExtraAccounts.removeAll { $0.id == id }
     }
@@ -212,6 +240,7 @@ final class SettingsStore: ObservableObject {
     }
 
     func setMode(_ mode: ProviderMode, for providerID: String) {
+        if mode == .off { resetAlerts.clearPendingRecovery(for: providerID) }
         modeCache[providerID] = mode
         defaults.set(mode.rawValue, forKey: Keys.mode(providerID))
         objectWillChange.send()

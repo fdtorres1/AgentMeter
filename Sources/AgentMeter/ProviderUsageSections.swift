@@ -83,6 +83,7 @@ struct ProviderSection: View {
                     usage: usage,
                     settings: settings
                 )
+                ResetGuidanceRows(providerID: provider.id, usage: usage)
                 subscriptionRenewalRow
             case .stale(let usage, let error, let since):
                 UsageMetersView(
@@ -120,6 +121,43 @@ struct ProviderSection: View {
             return L("error")
         case .loading, .ready:
             return nil
+        }
+    }
+}
+
+struct ResetGuidanceRows: View {
+    let providerID: String
+    let usage: ProviderUsage
+
+    var body: some View {
+        let now = Date()
+        let readings = ResetGuidance.readings(providerID: providerID, usage: usage, now: now)
+        ForEach(readings, id: \.pool) { reading in
+            // Expire even if the menu stays open between provider refreshes.
+            let expiry = min(reading.nextReset, reading.measured.addingTimeInterval(ResetGuidance.freshness))
+            let lead = reading.nextReset.addingTimeInterval(-ResetGuidance.reminderLead)
+            let dates = lead > now && lead < expiry ? [now, lead, expiry] : [now, expiry]
+            TimelineView(.explicit(dates)) { context in
+                if context.date < expiry && reading.shouldShow(at: context.date) {
+                    let summary = reading.summary(now: context.date)
+                    let label = reading.poolName ?? L("Before reset")
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 1) {
+                            if let name = reading.poolName { Text(name).fontWeight(.medium) }
+                            Text(summary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .font(.caption)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(label)
+                    .accessibilityValue(summary)
+                    .onChange(of: reading.exhausted) { _, _ in
+                        AccessibilityNotification.Announcement(L("\(label) · \(summary)")).post()
+                    }
+                }
+            }
         }
     }
 }

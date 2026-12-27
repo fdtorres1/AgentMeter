@@ -121,6 +121,26 @@ refreshes on wake.
   [docs/AGENT_INTERFACE.md](docs/AGENT_INTERFACE.md).
 - **Bilingual** — English and Spanish, following your macOS language.
 
+### Before a quota reset
+
+The menu and Usage Details show which limit resets first and which has
+the smaller percentage left. For example, a five-hour reset in 20 minutes
+still leaves you subject to a weekly limit with 8% remaining. The percentages
+refer to different allowances. AgentMeter checks each Codex account, Claude
+Code’s shared limits and the two Antigravity pools separately. A separate
+Opus limit is excluded. For a single Codex limit (5 hours, 7 days or 30 days),
+guidance appears only near reset or at exhaustion. Readings expire after
+five minutes.
+
+In **Settings → Alerts**, you can turn on either reminder independently.
+Both start off. One reminds you during the last 30 minutes before a reset
+if all applicable limits have room. The other waits for a fresh reading
+after an observed exhaustion and its scheduled reset, with room in that
+window and any overlapping limit.
+Reminders run on refresh and remember previous alerts across restarts.
+Codex reset reminders require a recent sign-in check. A session log alone
+can still supply the meter.
+
 ## Privacy and trust
 
 Session Context is an optional local Antigravity/T3 monitor in Settings.

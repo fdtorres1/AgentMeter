@@ -31,6 +31,11 @@ final class LocalizationTests: XCTestCase {
         let sampleKeys = [
             "Refresh",
             "Weekly limit",
+            "Remind me in the last 30 minutes if quota remains",
+            "Notify me when exhausted quota recovers",
+            "%@ reset coming up",
+            "%@ quota available again",
+            "%@ stays tighter · %@ until %@",
             "Refresh automatically with Claude Code",
             "Run /usage in Claude Code to load your limits.",
             "Codex sign-in unverified",

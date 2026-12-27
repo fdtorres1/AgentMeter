@@ -22,6 +22,7 @@ final class ClaudeUsageRecordTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(usage.asOf).timeIntervalSince(now), -20.877, accuracy: 0.001)
         XCTAssertEqual(usage.windows.map(\.label), [L("5h limit"), L("Weekly limit"), L("Weekly (Opus)")])
         XCTAssertEqual(usage.windows.map(\.windowDuration), [18_000, 604_800, 604_800])
+        XCTAssertEqual(usage.windows.map(\.pool), [.shared, .shared, .opus])
         XCTAssertEqual(usage.windows.map(\.usedPercent), [42, 3.75, 100])
         XCTAssertEqual(usage.windows.map(\.resetsAt), [now.addingTimeInterval(3_600.25), now.addingTimeInterval(172_800), nil])
         XCTAssertNil(usage.planName)

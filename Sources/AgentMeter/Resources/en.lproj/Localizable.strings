@@ -8,12 +8,26 @@
 	<string>%@ balance</string>
 	<key>%@ context tokens</key>
 	<string>%@ context tokens</string>
+	<key>%@ quota available again</key>
+	<string>%@ quota available again</string>
+	<key>%@ reached. Check again after %@.</key>
+	<string>%@ reached. Check again after %@.</string>
 	<key>%@ renews %@ via %@.</key>
 	<string>%@ renews %@ via %@.</string>
+	<key>%@ reset coming up</key>
+	<string>%@ reset coming up</string>
+	<key>%@ stays tighter · %@ until %@</key>
+	<string>%@ stays tighter · %@ until %@</string>
+	<key>%@ still applies · %@</key>
+	<string>%@ still applies · %@</string>
 	<key>%@ tokens over capacity</key>
 	<string>%@ tokens over capacity</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
+	<key>%@ · %@ recovered</key>
+	<string>%@ · %@ recovered</string>
+	<key>%@ · %@ until %@</key>
+	<string>%@ · %@ until %@</string>
 	<key>%@ · updated %@</key>
 	<string>%@ · updated %@</string>
 	<key>%@%@ used</key>
@@ -36,8 +50,12 @@
 	<string>1 day before</string>
 	<key>3 days before</key>
 	<string>3 days before</string>
+	<key>30-day limit</key>
+	<string>30-day limit</string>
 	<key>7 days before</key>
 	<string>7 days before</string>
+	<key>A fresh reading must show room in each applicable limit.</key>
+	<string>A fresh reading must show room in each applicable limit.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
 	<string>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</string>
 	<key>A request record is incomplete.</key>
@@ -70,12 +88,16 @@
 	<string>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</string>
 	<key>Ahead of pace</key>
 	<string>Ahead of pace</string>
+	<key>Allow AgentMeter in System Settings → Notifications.</key>
+	<string>Allow AgentMeter in System Settings → Notifications.</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
 	<string>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</string>
+	<key>Antigravity</key>
+	<string>Antigravity</string>
 	<key>Antigravity %d</key>
 	<string>Antigravity %d</string>
 	<key>Antigravity CLI %d</key>
@@ -100,8 +122,16 @@
 	<string>Balance works through the limited rate-limits endpoint.</string>
 	<key>Based on assumed lifetime</key>
 	<string>Based on assumed lifetime</string>
+	<key>Before %@ · %@, %@</key>
+	<string>Before %@ · %@, %@</string>
+	<key>Before reset</key>
+	<string>Before reset</string>
 	<key>Billed through</key>
 	<string>Billed through</string>
+	<key>Both limits reached. Check again after %@.</key>
+	<string>Both limits reached. Check again after %@.</string>
+	<key>Both reset at %@ · %@, %@ · %@, %@</key>
+	<string>Both reset at %@ · %@, %@ · %@, %@</string>
 	<key>Cache creation tokens</key>
 	<string>Cache creation tokens</string>
 	<key>Cache estimate: %@</key>
@@ -132,6 +162,10 @@
 	<string>Choose a source</string>
 	<key>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</key>
 	<string>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</string>
+	<key>Claude</key>
+	<string>Claude</string>
+	<key>Claude &amp; GPT</key>
+	<string>Claude &amp; GPT</string>
 	<key>Claude &amp; GPT (5h)</key>
 	<string>Claude &amp; GPT (5h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
@@ -144,6 +178,10 @@
 	<string>Claude API reporting rate limited (HTTP 429)</string>
 	<key>Claude API reporting returned HTTP %@</key>
 	<string>Claude API reporting returned HTTP %@</string>
+	<key>Codex</key>
+	<string>Codex</string>
+	<key>Codex (extra account)</key>
+	<string>Codex (extra account)</string>
 	<key>Codex CLI not found</key>
 	<string>Codex CLI not found</string>
 	<key>Codex accounts</key>
@@ -208,6 +246,10 @@
 	<string>Enable a source in Session Context settings.</string>
 	<key>Enable agent &amp; CLI access</key>
 	<string>Enable agent &amp; CLI access</string>
+	<key>Enable notifications</key>
+	<string>Enable notifications</string>
+	<key>Enable notifications and usage alerts to change this.</key>
+	<string>Enable notifications and usage alerts to change this.</string>
 	<key>Enable notifications to change this.</key>
 	<string>Enable notifications to change this.</string>
 	<key>Enter 0 for unknown. No model capacity is inferred.</key>
@@ -220,6 +262,8 @@
 	<string>Estimated limit %@</string>
 	<key>Estimates</key>
 	<string>Estimates</string>
+	<key>Excluding Opus</key>
+	<string>Excluding Opus</string>
 	<key>Execution</key>
 	<string>Execution</string>
 	<key>Expected usage %@</key>
@@ -252,6 +296,8 @@
 	<string>GLM Coding Plan API key</string>
 	<key>GLM Coding Plan key</key>
 	<string>GLM Coding Plan key</string>
+	<key>Gemini</key>
+	<string>Gemini</string>
 	<key>Gemini (5h)</key>
 	<string>Gemini (5h)</string>
 	<key>Gemini (weekly)</key>
@@ -368,6 +414,8 @@
 	<string>Not signed in to Antigravity — run 'agy' in Terminal</string>
 	<key>Not signed in — run the login command in Settings</key>
 	<string>Not signed in — run the login command in Settings</string>
+	<key>Notify me when exhausted quota recovers</key>
+	<string>Notify me when exhausted quota recovers</string>
 	<key>Observed</key>
 	<string>Observed</string>
 	<key>Off / unknown</key>
@@ -436,6 +484,8 @@
 	<string>Reinstall Command-Line Tool…</string>
 	<key>Remind me</key>
 	<string>Remind me</string>
+	<key>Remind me in the last 30 minutes if quota remains</key>
+	<string>Remind me in the last 30 minutes if quota remains</string>
 	<key>Remove</key>
 	<string>Remove</string>
 	<key>Remove %@</key>
@@ -562,6 +612,8 @@
 	<string>Usage</string>
 	<key>Usage Details</key>
 	<string>Usage Details</string>
+	<key>Usage and balance alerts</key>
+	<string>Usage and balance alerts</string>
 	<key>User-configured capacity</key>
 	<string>User-configured capacity</string>
 	<key>Valid key</key>
@@ -618,6 +670,8 @@
 	<string>low balance</string>
 	<key>nearly used up</key>
 	<string>nearly used up</string>
+	<key>under 1% left</key>
+	<string>under 1% left</string>
 	<key>~%@ projected by reset</key>
 	<string>~%@ projected by reset</string>
 </dict>
