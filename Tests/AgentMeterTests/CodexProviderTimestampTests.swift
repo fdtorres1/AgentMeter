@@ -4,7 +4,7 @@ import XCTest
 final class CodexProviderTimestampTests: XCTestCase {
     private let measuredAt = Date(timeIntervalSince1970: 1_800_000_000)
     private let reading = CodexAccountReading(
-        email: nil,
+        email: "alex@example.com",
         planType: "pro",
         rateLimits: CodexRateLimits(
             primary: CodexWindow(usedPercent: 42, windowMinutes: 300, resetsAt: nil),
@@ -27,10 +27,12 @@ final class CodexProviderTimestampTests: XCTestCase {
                 self.reading
             }
             XCTAssertEqual(fresh.asOf, measuredAt)
+            XCTAssertEqual(fresh.codexAccountIdentity?.observedAt, measuredAt)
             let cached = try await provider.fetch(
                 now: generatedAt, cache: cache, logReader: logReader, readAccount: unexpectedPoll
             )
             XCTAssertEqual(cached.asOf, measuredAt, provider.id)
+            XCTAssertEqual(cached.codexAccountIdentity?.observedAt, measuredAt)
             XCTAssertEqual(cached.windows.first?.usedPercent, 42)
             inputs.append(.init(id: provider.id, displayName: provider.displayName, state: .ready(cached)))
         }
@@ -54,6 +56,7 @@ final class CodexProviderTimestampTests: XCTestCase {
         let corrected = measuredAt.addingTimeInterval(-60)
         let usage = try await provider.fetch(now: corrected, cache: cache, logReader: reader) { _ in self.reading }
         XCTAssertEqual(usage.asOf, corrected)
+        XCTAssertEqual(usage.codexAccountIdentity?.observedAt, corrected)
     }
 
     @MainActor
@@ -73,6 +76,7 @@ final class CodexProviderTimestampTests: XCTestCase {
             self.reading
         }
         XCTAssertEqual(fresh.asOf, sessionTime)
+        XCTAssertEqual(fresh.codexAccountIdentity?.observedAt, measuredAt)
         XCTAssertEqual(fresh.windows.first?.usedPercent, 23)
 
         let generatedAt = measuredAt.addingTimeInterval(60)
@@ -80,6 +84,7 @@ final class CodexProviderTimestampTests: XCTestCase {
             now: generatedAt, cache: cache, logReader: logReader, readAccount: unexpectedPoll
         )
         XCTAssertEqual(cached.asOf, sessionTime)
+        XCTAssertEqual(cached.codexAccountIdentity?.observedAt, measuredAt)
         XCTAssertEqual(cached.windows.first?.usedPercent, 23)
         let snapshot = StatusSnapshotWriter.makeSnapshot(
             providers: [.init(id: provider.id, displayName: provider.displayName, state: .ready(cached))],
@@ -93,7 +98,16 @@ final class CodexProviderTimestampTests: XCTestCase {
             self.reading
         }
         XCTAssertEqual(refreshed.asOf, nextPoll)
+        XCTAssertEqual(refreshed.codexAccountIdentity?.observedAt, nextPoll)
         XCTAssertEqual(refreshed.windows.first?.usedPercent, 42)
+
+        let expired = nextPoll.addingTimeInterval(CodexAppServerClient.pollInterval)
+        let fallback = try await provider.fetch(now: expired, cache: cache, logReader: logReader) { _ in
+            throw CodexAppServerError.notSignedIn
+        }
+        XCTAssertEqual(fallback.asOf, sessionTime)
+        XCTAssertNil(fallback.codexAccountIdentity)
+        XCTAssertNil(cache.lastEmail(for: provider.id))
     }
 
     private func fixtureRoot() -> URL {

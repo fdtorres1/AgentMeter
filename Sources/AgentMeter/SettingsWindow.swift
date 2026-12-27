@@ -187,18 +187,8 @@ private struct ProvidersSettingsTab: View {
         Form {
             ForEach(store.providers, id: \.id) { provider in
                 Section {
-                    Picker(L("Mode"), selection: Binding(
-                        get: { settings.mode(for: provider.id) },
-                        set: { newValue in
-                            settings.setMode(newValue, for: provider.id)
-                            store.refresh()
-                        }
-                    )) {
-                        ForEach(ProviderMode.allCases) { mode in
-                            Text(mode.label).tag(mode)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    ProviderVisibilityPicker(providerID: provider.id, store: store, settings: settings)
+                        .pickerStyle(.segmented)
 
                     if settings.mode(for: provider.id) != .off {
                         Toggle(L("Show in menu bar"), isOn: Binding(
@@ -238,6 +228,8 @@ private struct CodexAccountsSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
+            duplicateReview
+
             primaryAccountRow
 
             ForEach(settings.codexExtraAccounts) { account in
@@ -272,6 +264,30 @@ private struct CodexAccountsSection: View {
     }
 
     @State private var discoveredAccounts: [CodexAccountDiscovery.Candidate] = []
+
+    @ViewBuilder private var duplicateReview: some View {
+        let profiles = store.providers.compactMap { $0 as? CodexProvider }.map { provider in
+            CodexDuplicateProfiles.Profile(
+                id: provider.id,
+                title: provider.accountConfig?.label ?? L("Default (~/.codex)"),
+                homePath: provider.accountConfig?.codexHomePath ?? "~/.codex",
+                isVisible: settings.mode(for: provider.id).isVisible(detected: provider.isDetected)
+            )
+        }
+        let now = Date()
+        let matches = CodexDuplicateProfiles.matches(profiles: profiles, states: store.states, now: now)
+        if !matches.isEmpty {
+            let updates = [now] + Set(matches.flatMap(\.expirationDates)).sorted()
+            TimelineView(.explicit(updates)) { _ in
+                let currentMatches = CodexDuplicateProfiles.matches(profiles: profiles, states: store.states, now: Date())
+                if !currentMatches.isEmpty {
+                    CodexDuplicateReview(matches: currentMatches) { profile in
+                        ProviderVisibilityPicker(providerID: profile.id, store: store, settings: settings)
+                    }
+                }
+            }
+        }
+    }
 
     private func refreshDiscovered() {
         discoveredAccounts = CodexAccountDiscovery.discover(configured: settings.codexExtraAccounts)
@@ -355,31 +371,20 @@ private struct CodexAccountsSection: View {
     }
 
     private func codexAccountStatus(providerID: String) -> String {
-        if let state = store.states[providerID] {
-            switch state {
-            case .error(let message):
-                return message
-            case .loading:
-                return L("Loading…")
-            case .ready(let usage), .stale(let usage, _, _):
-                if let email = CodexAccountCache.shared.lastEmail(for: providerID) {
-                    let plan = usage.planName ?? CodexPlan.displayName(
-                        CodexAccountCache.shared.lastPlanType(for: providerID)
-                    )
-                    if let plan {
-                        return "\(email) · \(plan)"
-                    }
-                    return email
-                }
-                return L("Not signed in")
+        if settings.mode(for: providerID) == .off { return ProviderMode.off.label }
+        let state = store.state(for: providerID)
+        switch state {
+        case .error(let message), .stale(_, let message, _):
+            return message
+        case .loading:
+            return L("Loading…")
+        case .ready(let usage):
+            guard let identity = CodexAccountIdentity.current(in: state, at: Date()) else {
+                return L("Codex sign-in unverified")
             }
+            if let plan = usage.planName { return "\(identity.email) · \(plan)" }
+            return identity.email
         }
-        if let email = CodexAccountCache.shared.lastEmail(for: providerID) {
-            let plan = CodexPlan.displayName(CodexAccountCache.shared.lastPlanType(for: providerID))
-            if let plan { return "\(email) · \(plan)" }
-            return email
-        }
-        return L("Not signed in")
     }
 
     private var addAccountForm: some View {

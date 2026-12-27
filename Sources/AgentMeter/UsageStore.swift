@@ -40,8 +40,8 @@ final class UsageStore: ObservableObject {
         codexAccountsObserver = settings.$codexExtraAccounts
             .dropFirst()
             .removeDuplicates()
-            .sink { [weak self] _ in
-                self?.rebuildProviders()
+            .sink { [weak self] accounts in
+                self?.rebuildProviders(extraAccounts: accounts)
             }
         claudeUpdatesObserver = settings.$claudeCLIUpdatesEnabled
             .dropFirst()
@@ -74,11 +74,13 @@ final class UsageStore: ObservableObject {
         defaultProviders(extraAccounts: [])
     }
 
-    private static func defaultProviders(for settings: SettingsStore) -> [any UsageProvider] {
+    private static func defaultProviders(
+        for settings: SettingsStore, extraAccounts: [CodexAccountConfig]? = nil
+    ) -> [any UsageProvider] {
         let claude = ClaudeProvider(updatesEnabled: {
             settings.claudeCLIUpdatesEnabled && settings.mode(for: "claude") != .off
         })
-        return defaultProviders(extraAccounts: settings.codexExtraAccounts, claude: claude)
+        return defaultProviders(extraAccounts: extraAccounts ?? settings.codexExtraAccounts, claude: claude)
     }
 
     nonisolated static func defaultProviders(
@@ -97,12 +99,13 @@ final class UsageStore: ObservableObject {
         return result
     }
 
-    func rebuildProviders() {
-        let newProviders = Self.defaultProviders(for: settings)
+    private func rebuildProviders(extraAccounts: [CodexAccountConfig]) {
+        let newProviders = Self.defaultProviders(for: settings, extraAccounts: extraAccounts)
         let oldIDs = Set(providers.map(\.id))
         let newIDs = Set(newProviders.map(\.id))
         providers = newProviders
         for removed in oldIDs.subtracting(newIDs) {
+            credentialGenerations[removed, default: 0] += 1
             states.removeValue(forKey: removed)
             CodexAccountCache.shared.clear(providerID: removed)
         }
@@ -190,10 +193,11 @@ final class UsageStore: ObservableObject {
     }
 
     private func refreshProvider(_ provider: any UsageProvider, forceRefresh: Bool) async {
-        // A local Claude Code account switch can happen during a CLI update.
+        // A local account switch can happen during a CLI read.
         // Only the most recently started read may publish a result.
-        if provider is ClaudeProvider {
-            guard settings.mode(for: provider.id).isVisible(detected: provider.isDetected) else { return }
+        if provider is ClaudeProvider || provider is CodexProvider {
+            guard providers.contains(where: { $0.id == provider.id }),
+                  settings.mode(for: provider.id).isVisible(detected: provider.isDetected) else { return }
             credentialGenerations[provider.id, default: 0] += 1
         }
         let generation = credentialGenerations[provider.id, default: 0]

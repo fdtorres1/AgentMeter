@@ -126,6 +126,7 @@ final class CodexAccountCache {
     }
 
     private var entries: [String: Entry] = [:]
+    private var pendingReads: [String: UUID] = [:]
 
     func cachedReading(
         for providerID: String,
@@ -140,8 +141,19 @@ final class CodexAccountCache {
         return (entry.reading, entry.timestamp)
     }
 
-    func store(_ reading: CodexAccountReading, for providerID: String, at timestamp: Date = Date()) {
-        entries[providerID] = Entry(reading: reading, timestamp: timestamp)
+    func beginRead(for providerID: String) -> UUID {
+        let readID = UUID()
+        pendingReads[providerID] = readID
+        return readID
+    }
+
+    /// A late response must not replace a newer observation or restore a removed profile.
+    @discardableResult
+    func finishRead(_ reading: CodexAccountReading?, for providerID: String, id: UUID, at timestamp: Date) -> Bool {
+        guard pendingReads[providerID] == id else { return false }
+        pendingReads.removeValue(forKey: providerID)
+        entries[providerID] = reading.map { Entry(reading: $0, timestamp: timestamp) }
+        return true
     }
 
     func lastEmail(for providerID: String) -> String? {
@@ -155,5 +167,6 @@ final class CodexAccountCache {
 
     func clear(providerID: String) {
         entries.removeValue(forKey: providerID)
+        pendingReads.removeValue(forKey: providerID)
     }
 }

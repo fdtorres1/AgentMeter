@@ -73,27 +73,35 @@ struct CodexProvider: UsageProvider {
             now: now
         )
         if let cached {
+            var usage = CodexAppServerClient.usage(from: cached.reading, now: cached.timestamp)
             if primary, let logUsage = try? logReader.readUsage(),
                let logAsOf = logUsage.asOf,
                logAsOf > cached.timestamp {
-                return logUsage
+                usage = logUsage
             }
-            return CodexAppServerClient.usage(from: cached.reading, now: cached.timestamp)
+            usage.codexAccountIdentity = CodexAccountIdentity(email: cached.reading.email, observedAt: cached.timestamp)
+            return usage
         }
 
+        let readID = await cache.beginRead(for: providerID)
         do {
             let reading = try await readAccount(home)
             DebugLog.write("codex app-server \(providerID): ok (email present: \(reading.email != nil), limits: \(reading.rateLimits != nil))")
-            await cache.store(reading, for: providerID, at: now)
-            let usage = CodexAppServerClient.usage(from: reading, now: now)
-
+            let isCurrent = await cache.finishRead(reading, for: providerID, id: readID, at: now)
+            var usage = CodexAppServerClient.usage(from: reading, now: now)
             if primary, let logUsage = try? logReader.readUsage(),
                let logAsOf = logUsage.asOf,
                logAsOf > now {
-                return logUsage
+                usage = logUsage
+            }
+            // A newer log can supply the numbers while the separate app-server
+            // observation still supplies recent identity for this home.
+            if isCurrent {
+                usage.codexAccountIdentity = CodexAccountIdentity(email: reading.email, observedAt: now)
             }
             return usage
         } catch {
+            await cache.finishRead(nil, for: providerID, id: readID, at: now)
             DebugLog.write("codex app-server \(providerID): failed: \(error)")
             if primary {
                 return try logReader.readUsage()
