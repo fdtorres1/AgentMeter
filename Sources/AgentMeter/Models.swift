@@ -93,18 +93,26 @@ struct UsageWindow: Equatable {
         resetDescription(style: .relative)
     }
 
+    /// Both the provider meter and the next-reset summary round up to the
+    /// next minute. A window still open for a few seconds must not read 0m.
+    static func countdown(until reset: Date, now: Date, spoken: Bool = false) -> String? {
+        let seconds = reset.timeIntervalSince(now)
+        guard seconds.isFinite, seconds > 0 else { return nil }
+        if seconds < 60 { return spoken ? L("less than a minute") : L("<1m") }
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.day, .hour, .minute]
+        formatter.maximumUnitCount = 2
+        formatter.zeroFormattingBehavior = .dropAll
+        formatter.unitsStyle = spoken ? .full : .abbreviated
+        return formatter.string(from: ceil(seconds / 60) * 60)
+    }
+
     func resetDescription(style: ResetTimeStyle, now: Date = Date()) -> String? {
         guard let resetsAt else { return nil }
         switch style {
         case .relative:
-            let interval = resetsAt.timeIntervalSince(now)
-            guard interval > 0 else { return L("resets soon") }
-            let days = Int(interval) / 86400
-            let hours = (Int(interval) % 86400) / 3600
-            let minutes = (Int(interval) % 3600) / 60
-            if days > 0 { return L("resets in \(String(days))d \(String(hours))h") }
-            if hours > 0 { return L("resets in \(String(hours))h \(String(minutes))m") }
-            return L("resets in \(String(minutes))m")
+            guard let duration = Self.countdown(until: resetsAt, now: now) else { return L("resets soon") }
+            return L("resets in \(duration)")
         case .absolute:
             let calendar = Calendar.current
             let includeYear = calendar.component(.year, from: resetsAt)

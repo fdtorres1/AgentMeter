@@ -28,13 +28,7 @@ enum NextQuota {
         }
 
         func timeToReset(at now: Date, spoken: Bool = false) -> String {
-            let formatter = DateComponentsFormatter()
-            formatter.allowedUnits = [.day, .hour, .minute]
-            formatter.maximumUnitCount = 2
-            formatter.zeroFormattingBehavior = .dropAll
-            formatter.unitsStyle = spoken ? .full : .abbreviated
-            let minutes = ceil(reading.nextReset.timeIntervalSince(now) / 60)
-            return formatter.string(from: max(1, minutes) * 60) ?? L("resets soon")
+            UsageWindow.countdown(until: reading.nextReset, now: now, spoken: spoken) ?? L("resets soon")
         }
 
         func firstLimit(at now: Date, spoken: Bool = false) -> String {

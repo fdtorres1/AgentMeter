@@ -1,6 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "resets in %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"resets in %@"}},"es":{"stringUnit":{"state":"translated","value":"se reinicia en %@"}}}},
+    "<1m": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"<1m"}},"es":{"stringUnit":{"state":"translated","value":"<1 min"}}}},
     "What to use next": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"What to use next"}},"es":{"stringUnit":{"state":"translated","value":"Qué usar ahora"}}}},
     "5-hour limit": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"5-hour limit"}},"es":{"stringUnit":{"state":"translated","value":"Límite de 5 horas"}}}},
     "No fresh usable quota with a known reset.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"No fresh usable quota with a known reset."}},"es":{"stringUnit":{"state":"translated","value":"No hay cuota disponible con datos recientes y un reinicio previsto."}}}},

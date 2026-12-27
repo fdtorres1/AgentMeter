@@ -76,6 +76,8 @@
 	<string>7 days before</string>
 	<key>&lt;%@</key>
 	<string>&lt;%@</string>
+	<key>&lt;1m</key>
+	<string>&lt;1m</string>
 	<key>&gt;%@</key>
 	<string>&gt;%@</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
@@ -758,6 +760,8 @@
 	<string>nearly used up</string>
 	<key>paused</key>
 	<string>paused</string>
+	<key>resets in %@</key>
+	<string>resets in %@</string>
 	<key>stale</key>
 	<string>stale</string>
 	<key>under 1% left</key>

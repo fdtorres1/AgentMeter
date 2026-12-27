@@ -110,6 +110,8 @@
 	<string>7 días antes</string>
 	<key>&lt;%@</key>
 	<string>&lt;%@</string>
+	<key>&lt;1m</key>
+	<string>&lt;1 min</string>
 	<key>&gt;%@</key>
 	<string>&gt;%@</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
@@ -1002,6 +1004,8 @@
 	<string>se restablece %@</string>
 	<key>resets %@ (%@)</key>
 	<string>se restablece %@ (%@)</string>
+	<key>resets in %@</key>
+	<string>se reinicia en %@</string>
 	<key>resets in %@d %@h</key>
 	<string>se restablece en %@d %@h</string>
 	<key>resets in %@h %@m</key>

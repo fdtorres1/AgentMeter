@@ -105,6 +105,21 @@ final class NextQuotaTests: XCTestCase {
         XCTAssertEqual(NextQuota.rank([distinct, primary], at: now).choices.count, 2)
     }
 
+    func testMeterAndRecommendationAgreeAcrossMinuteBoundaries() throws {
+        for seconds in [1199.9, 60.1, 60, 59.9, 0.1] {
+            let windows = pair(20, 40, reset: seconds)
+            let ranked = NextQuota.rank([source("claude", windows)], at: now)
+            let choice = try XCTUnwrap(ranked.choices.first)
+            let duration = choice.timeToReset(at: now)
+            XCTAssertEqual(windows[0].resetDescription(style: .relative, now: now), L("resets in \(duration)"))
+            XCTAssertTrue(choice.firstLimit(at: now).contains(duration))
+            if seconds < 60 {
+                XCTAssertEqual(duration, L("<1m"))
+                XCTAssertEqual(choice.timeToReset(at: now, spoken: true), L("less than a minute"))
+            }
+        }
+    }
+
     func testTimelineSchedulesCountdownAndExactEligibilityBoundaries() throws {
         let early = source("claude", pair(10, 20, reset: 150))
         let later = source("antigravity", pair(20, 30, reset: 302, pool: .gemini), measured: -60)
