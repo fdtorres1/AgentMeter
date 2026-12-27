@@ -581,11 +581,18 @@ private struct ProviderCredentialSection: View {
     init(provider: any UsageProvider, store: UsageStore) {
         self.provider = provider
         self.store = store
-        _hasKey = State(initialValue: KeychainStore.exists(provider.keychainAccount))
+        switch provider.authKind {
+        case .localUsage, .localCredentials:
+            _hasKey = State(initialValue: false)
+        case .apiKey, .oauth:
+            _hasKey = State(initialValue: KeychainStore.exists(provider.keychainAccount))
+        }
     }
 
     var body: some View {
         switch provider.authKind {
+        case .localUsage:
+            ClaudeUsageSettings(provider: provider, settings: store.settings)
         case .localCredentials:
             LabeledContent(L("Status"), value: provider.isDetected ? L("Detected") : L("Not detected"))
         case .apiKey(let keyURL):
@@ -710,6 +717,26 @@ private struct ProviderCredentialSection: View {
         hasKey = false
         store.credentialDidChange(for: provider.id)
         AccessibilityNotification.Announcement(L("API key removed")).post()
+    }
+}
+
+private struct ClaudeUsageSettings: View {
+    let provider: any UsageProvider
+    @ObservedObject var settings: SettingsStore
+
+    var body: some View {
+        if settings.mode(for: provider.id) != .off {
+            LabeledContent(L("Status"), value: provider.isDetected ? L("Detected") : L("Not detected"))
+            Text(L("Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Toggle(L("Refresh automatically with Claude Code"), isOn: $settings.claudeCLIUpdatesEnabled)
+            Text(L("When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

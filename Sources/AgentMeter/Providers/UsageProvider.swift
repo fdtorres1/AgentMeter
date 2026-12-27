@@ -2,6 +2,8 @@ import Foundation
 
 /// How a provider authenticates, which determines its Settings UI.
 enum ProviderAuthKind: Equatable {
+    /// Reads usage recorded independently by the provider's own app.
+    case localUsage
     /// Reads credentials another app already stores locally (original model).
     case localCredentials
     /// User pastes an API key, stored in the app's own Keychain items.
@@ -76,9 +78,10 @@ enum ProviderMode: String, CaseIterable, Identifiable {
         }
     }
 
-    func isVisible(detected: Bool) -> Bool {
+    /// Explicit modes do not need to probe the provider's local files or Keychain.
+    func isVisible(detected: @autoclosure () -> Bool) -> Bool {
         switch self {
-        case .auto: return detected
+        case .auto: return detected()
         case .on: return true
         case .off: return false
         }

@@ -31,6 +31,10 @@ enum MenuBarStyle: String {
 /// User preferences: per-provider visibility and refresh cadence.
 @MainActor
 final class SettingsStore: ObservableObject {
+    @Published var claudeCLIUpdatesEnabled: Bool {
+        didSet { defaults.set(claudeCLIUpdatesEnabled, forKey: Keys.claudeCLIUpdatesEnabled) }
+    }
+
     @Published var sessionContext: SessionContextConfiguration {
         didSet {
             if let data = try? JSONEncoder().encode(sessionContext) {
@@ -114,6 +118,7 @@ final class SettingsStore: ObservableObject {
     static let balanceThresholdOptions: [Double] = [1, 5, 10]
 
     private enum Keys {
+        static let claudeCLIUpdatesEnabled = "claudeCLIUpdatesEnabled"
         static let sessionContext = "sessionContext.v1"
         static let refreshInterval = "refreshInterval"
         static let notificationsEnabled = "notificationsEnabled"
@@ -133,6 +138,7 @@ final class SettingsStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.claudeCLIUpdatesEnabled = defaults.bool(forKey: Keys.claudeCLIUpdatesEnabled)
         self.sessionContext = defaults.data(forKey: Keys.sessionContext)
             .flatMap { try? JSONDecoder().decode(SessionContextConfiguration.self, from: $0) }
             ?? SessionContextConfiguration()

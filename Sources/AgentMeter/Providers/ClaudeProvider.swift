@@ -1,382 +1,114 @@
 import Foundation
-import Security
 
-/// Claude Code usage from Anthropic's OAuth usage endpoint, authenticated with
-/// the token that the Claude CLI stores locally (credentials file or Keychain).
-///
-/// The token is read fresh on each fetch, refreshed in memory when expired, and
-/// never written back to disk by this app.
+/// Claude Code owns authentication. The only source of quota numbers and their
+/// timestamp is its account-matched local usage record, including after a CLI update.
 struct ClaudeProvider: UsageProvider {
     let id = "claude"
     let displayName = "Claude"
     let shortCode = "Cl"
+    let authKind = ProviderAuthKind.localUsage
+    let dashboardURL = URL(string: "https://claude.ai/settings/usage")
 
-    var credentialsPath: String
-    var keychainService: String
-    private let fileReader: @Sendable (String) -> Data?
-    private let fileExists: @Sendable (String) -> Bool
-    private let keychainExists: @Sendable (String) -> Bool
-    private let keychainReader: @Sendable (String) -> Data?
+    static let freshnessInterval: TimeInterval = 5 * 60
+    private let configURL: URL?
     private let clock: @Sendable () -> Date
-    private let transport: @Sendable (URLRequest) async throws -> (Data, URLResponse)
-
-    static let usageURL = URL(string: "https://api.anthropic.com/api/oauth/usage")!
-    static let tokenURL = URL(string: "https://platform.claude.com/v1/oauth/token")!
-    static let oauthClientID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
-    static let betaHeader = "oauth-2025-04-20"
-    static let userAgent = "claude-code/2.1.0"
+    private let updatesEnabled: @MainActor @Sendable () -> Bool
+    private let updater: ClaudeUsageUpdater
 
     init(
-        credentialsPath: String = NSHomeDirectory() + "/.claude/.credentials.json",
-        keychainService: String = "Claude Code-credentials",
-        fileReader: @escaping @Sendable (String) -> Data? = { FileManager.default.contents(atPath: $0) },
-        fileExists: @escaping @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
-        keychainExists: @escaping @Sendable (String) -> Bool = { ClaudeProvider.keychainItemExists(service: $0) },
-        keychainReader: @escaping @Sendable (String) -> Data? = { ClaudeProvider.keychainSecret(service: $0) },
+        configURL: URL? = ClaudeUsageRecord.configURL(),
         clock: @escaping @Sendable () -> Date = { Date() },
-        transport: @escaping @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
-            try await HTTP.session.data(for: request)
-        }
+        updatesEnabled: @escaping @MainActor @Sendable () -> Bool = { false },
+        updater: ClaudeUsageUpdater = .shared
     ) {
-        self.credentialsPath = credentialsPath
-        self.keychainService = keychainService
-        self.fileReader = fileReader
-        self.fileExists = fileExists
-        self.keychainExists = keychainExists
-        self.keychainReader = keychainReader
+        self.configURL = configURL
         self.clock = clock
-        self.transport = transport
+        self.updatesEnabled = updatesEnabled
+        self.updater = updater
     }
 
     var isDetected: Bool {
-        fileExists(credentialsPath) || keychainExists(keychainService)
-    }
-
-    var dashboardURL: URL? {
-        URL(string: "https://claude.ai/settings/usage")
+        guard let configURL else { return false }
+        return FileManager.default.fileExists(atPath: configURL.path)
     }
 
     func fetch() async throws -> ProviderUsage {
-        let now = clock()
-        let selection = try selectPrimaryAndLoadedFallback(at: now)
-        var attemptedRefreshTokens = Set<String>()
-        var attemptedAccessTokens = Set<String>()
-
-        do {
-            return try await fetch(
-                using: selection.primary, now: now,
-                attemptedRefreshTokens: &attemptedRefreshTokens,
-                attemptedAccessTokens: &attemptedAccessTokens
-            )
-        } catch let primaryError as ClaudeError where primaryError.allowsCredentialFallback {
-            let fallback = selection.fallback ?? (selection.keychainLoaded ? nil : loadKeychainCredentials().map {
-                SourcedCredentials(source: .keychain, credentials: $0)
-            })
-            guard let fallback, fallback.credentials.canAuthenticate(at: now) else { throw primaryError }
-
-            if fallback.credentials.isExpired(at: now) {
-                guard let refreshToken = fallback.credentials.refreshToken,
-                      !attemptedRefreshTokens.contains(refreshToken) else { throw primaryError }
-            } else {
-                guard !attemptedAccessTokens.contains(fallback.credentials.accessToken) else { throw primaryError }
-            }
-
-            DebugLog.write("claude: \(selection.primary.source.rawValue) auth failed; falling back to \(fallback.source.rawValue)")
-            return try await fetch(
-                using: fallback, now: now,
-                attemptedRefreshTokens: &attemptedRefreshTokens,
-                attemptedAccessTokens: &attemptedAccessTokens
-            )
-        }
-    }
-
-    private func fetch(
-        using sourced: SourcedCredentials,
-        now: Date,
-        attemptedRefreshTokens: inout Set<String>,
-        attemptedAccessTokens: inout Set<String>
-    ) async throws -> ProviderUsage {
-        var creds = sourced.credentials
-        if creds.isExpired(at: now) {
-            guard let refreshToken = creds.refreshToken else { throw ClaudeError.notSignedIn }
-            attemptedRefreshTokens.insert(refreshToken)
-            creds = try await Self.refresh(
-                refreshToken: refreshToken, plan: creds.subscriptionType, now: now, transport: transport
-            )
-        }
-        attemptedAccessTokens.insert(creds.accessToken)
-        let response = try await Self.fetchUsage(accessToken: creds.accessToken, transport: transport)
-        return Self.usage(from: response, plan: creds.subscriptionType, now: now)
-    }
-
-    // MARK: - Credentials
-
-    enum CredentialSource: String, Equatable, Sendable {
-        case file, keychain
-    }
-
-    private struct SourcedCredentials: Equatable {
-        let source: CredentialSource
-        var credentials: Credentials
-    }
-
-    private struct CredentialSelection {
-        let primary: SourcedCredentials
-        let fallback: SourcedCredentials?
-        let keychainLoaded: Bool
-    }
-
-    struct Credentials: Equatable, Sendable {
-        var accessToken: String
-        var refreshToken: String?
-        var expiresAt: Date?
-        var subscriptionType: String?
-
-        func isExpired(at now: Date) -> Bool {
-            guard let expiresAt else { return false }
-            // Refresh a minute early to avoid racing the expiry.
-            return expiresAt.timeIntervalSince(now) < 60
+        guard let configURL else { throw ClaudeError.invalidRecord }
+        var now = clock()
+        var record = try ClaudeUsageRecord.read(from: configURL, now: now)
+        if !Self.isFresh(record.usage, at: now), await updatesEnabled() {
+            try Task.checkCancellation()
+            await updater.requestUpdate()
+            try Task.checkCancellation()
+            // A CLI success can be a cache hit. Recheck both IDs and fetchedAtMs,
+            // including when the user signed out or switched during the request.
+            now = clock()
+            record = try ClaudeUsageRecord.read(from: configURL, now: now)
         }
 
-        var isExpired: Bool { isExpired(at: Date()) }
-
-        func canAuthenticate(at now: Date) -> Bool {
-            !isExpired(at: now) || refreshToken != nil
+        guard let usage = record.usage, let asOf = usage.asOf else {
+            DebugLog.write("claude: no matching saved usage")
+            throw ClaudeError.usageUnavailable
         }
+        guard Self.isFresh(usage, at: now) else {
+            DebugLog.write("claude: stale saved usage")
+            throw ClaudeError.staleUsage(usage, since: asOf.addingTimeInterval(Self.freshnessInterval))
+        }
+        DebugLog.write("claude: current saved usage")
+        return usage
     }
 
-    private struct CredentialsFile: Decodable {
-        struct OAuth: Decodable {
-            let accessToken: String
-            let refreshToken: String?
-            let expiresAt: Double?
-            let subscriptionType: String?
-        }
-        let claudeAiOauth: OAuth
+    private static func isFresh(_ usage: ProviderUsage?, at now: Date) -> Bool {
+        guard let asOf = usage?.asOf else { return false }
+        return now.timeIntervalSince(asOf) < freshnessInterval
+    }
+}
+
+/// The app's timer, wake observer, menu and agent URL can all refresh at once.
+/// They share one attempt and the same cooldown, even on failure or forced reads.
+actor ClaudeUsageUpdater {
+    static let shared = ClaudeUsageUpdater { await ClaudeCLIClient.requestUsageUpdate() }
+    private let update: @Sendable () async -> Void
+    private var inFlight: Task<Void, Never>?
+    private var lastAttempt: ContinuousClock.Instant?
+
+    init(update: @escaping @Sendable () async -> Void) {
+        self.update = update
     }
 
-    func loadCredentials() throws -> Credentials {
-        try selectPrimaryAndLoadedFallback(at: clock()).primary.credentials
-    }
-
-    private func loadFileCredentials() -> Credentials? {
-        fileReader(credentialsPath).flatMap(Self.decodeCredentials)
-    }
-
-    private func loadKeychainCredentials() -> Credentials? {
-        keychainReader(keychainService).flatMap(Self.decodeCredentials)
-    }
-
-    private func selectPrimaryAndLoadedFallback(at now: Date) throws -> CredentialSelection {
-        let file = loadFileCredentials().map { SourcedCredentials(source: .file, credentials: $0) }
-        if let file, !file.credentials.isExpired(at: now) {
-            return CredentialSelection(primary: file, fallback: nil, keychainLoaded: false)
-        }
-
-        let keychain = loadKeychainCredentials().map { SourcedCredentials(source: .keychain, credentials: $0) }
-        guard let file, let keychain else {
-            guard let primary = file ?? keychain else { throw ClaudeError.notSignedIn }
-            return CredentialSelection(primary: primary, fallback: nil, keychainLoaded: true)
-        }
-
-        let preferKeychain: Bool
-        let fileCanRefresh = file.credentials.refreshToken != nil
-        let keychainCanRefresh = keychain.credentials.refreshToken != nil
-        if !keychain.credentials.isExpired(at: now) {
-            preferKeychain = true
-        } else if fileCanRefresh != keychainCanRefresh {
-            preferKeychain = keychainCanRefresh
-        } else if let keychainExpiry = keychain.credentials.expiresAt, let fileExpiry = file.credentials.expiresAt {
-            preferKeychain = keychainExpiry > fileExpiry
-        } else {
-            preferKeychain = keychain.credentials.expiresAt != nil && file.credentials.expiresAt == nil
-        }
-
-        return CredentialSelection(
-            primary: preferKeychain ? keychain : file,
-            fallback: preferKeychain ? file : keychain,
-            keychainLoaded: true
-        )
-    }
-
-    static func decodeCredentials(_ data: Data) -> Credentials? {
-        guard let file = try? JSONDecoder().decode(CredentialsFile.self, from: data),
-              !file.claudeAiOauth.accessToken.isEmpty else {
-            return nil
-        }
-        let refreshToken = file.claudeAiOauth.refreshToken.flatMap { $0.isEmpty ? nil : $0 }
-        let expiresAt = file.claudeAiOauth.expiresAt.map {
-            // Anthropic stores expiry in milliseconds since epoch.
-            Date(timeIntervalSince1970: $0 / 1000)
-        }
-        return Credentials(
-            accessToken: file.claudeAiOauth.accessToken,
-            refreshToken: refreshToken,
-            expiresAt: expiresAt,
-            subscriptionType: file.claudeAiOauth.subscriptionType
-        )
-    }
-
-    // MARK: - Networking
-
-    static func refresh(
-        refreshToken: String,
-        plan: String?,
-        now: Date = Date(),
-        transport: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await HTTP.session.data(for: $0) }
-    ) async throws -> Credentials {
-        var request = URLRequest(url: tokenURL)
-        request.httpMethod = "POST"
-        request.timeoutInterval = 20
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        var components = URLComponents()
-        components.queryItems = [
-            URLQueryItem(name: "grant_type", value: "refresh_token"),
-            URLQueryItem(name: "refresh_token", value: refreshToken),
-            URLQueryItem(name: "client_id", value: oauthClientID),
-        ]
-        request.httpBody = (components.percentEncodedQuery ?? "").data(using: .utf8)
-
-        let (data, response) = try await transport(request)
-        guard let http = response as? HTTPURLResponse else { throw ClaudeError.badResponse }
-        guard http.statusCode == 200 else {
-            if http.statusCode == 429 { throw ClaudeError.rateLimited }
-            throw ClaudeError.refreshFailed(http.statusCode)
-        }
-
-        struct TokenResponse: Decodable {
-            let accessToken: String
-            let refreshToken: String?
-            let expiresIn: Double?
-            enum CodingKeys: String, CodingKey {
-                case accessToken = "access_token"
-                case refreshToken = "refresh_token"
-                case expiresIn = "expires_in"
-            }
-        }
-        let token = try JSONDecoder().decode(TokenResponse.self, from: data)
-        return Credentials(
-            accessToken: token.accessToken,
-            refreshToken: token.refreshToken ?? refreshToken,
-            expiresAt: token.expiresIn.map { now.addingTimeInterval($0) },
-            subscriptionType: plan
-        )
-    }
-
-    static func fetchUsage(
-        accessToken: String,
-        transport: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await HTTP.session.data(for: $0) }
-    ) async throws -> UsageResponse {
-        var request = URLRequest(url: usageURL)
-        request.timeoutInterval = 20
-        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue(betaHeader, forHTTPHeaderField: "anthropic-beta")
-        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-
-        let (data, response) = try await transport(request)
-        guard let http = response as? HTTPURLResponse else { throw ClaudeError.badResponse }
-        if http.statusCode == 401 { throw ClaudeError.notSignedIn }
-        if http.statusCode == 429 { throw ClaudeError.rateLimited }
-        guard http.statusCode == 200 else { throw ClaudeError.httpStatus(http.statusCode) }
-        return try JSONDecoder().decode(UsageResponse.self, from: data)
-    }
-
-    // MARK: - Response mapping
-
-    /// Windows are keyed dynamically; we pull the ones we display.
-    struct UsageResponse: Decodable {
-        struct Window: Decodable {
-            let utilization: Double?
-            let resetsAt: String?
-            enum CodingKeys: String, CodingKey {
-                case utilization
-                case resetsAt = "resets_at"
-            }
-        }
-        let fiveHour: Window?
-        let sevenDay: Window?
-        let sevenDayOpus: Window?
-
-        enum CodingKeys: String, CodingKey {
-            case fiveHour = "five_hour"
-            case sevenDay = "seven_day"
-            case sevenDayOpus = "seven_day_opus"
-        }
-    }
-
-    static func usage(from response: UsageResponse, plan: String?, now: Date) -> ProviderUsage {
-        func window(_ w: UsageResponse.Window?, _ label: String, duration: TimeInterval) -> UsageWindow? {
-            guard let w, let utilization = w.utilization else { return nil }
-            let resetsAt = w.resetsAt.flatMap {
-                ISO8601DateFormatter.flexible.date(from: $0) ?? ISO8601DateFormatter.plain.date(from: $0)
-            }
-            return UsageWindow(
-                label: label,
-                usedPercent: max(0, min(100, utilization)),
-                resetsAt: resetsAt,
-                windowDuration: duration
-            )
-        }
-
-        let windows = [
-            window(response.fiveHour, L("5h limit"), duration: 5 * 3_600),
-            window(response.sevenDay, L("Weekly limit"), duration: 7 * 86_400),
-            window(response.sevenDayOpus, L("Weekly (Opus)"), duration: 7 * 86_400),
-        ].compactMap { $0 }
-
-        return ProviderUsage(planName: plan?.capitalized, windows: windows, asOf: now)
-    }
-
-    // MARK: - Keychain
-
-    static func keychainItemExists(service: String) -> Bool {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecReturnData as String: false,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
-    }
-
-    static func keychainSecret(service: String) -> Data? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
-        return result as? Data
+    func requestUpdate(at now: ContinuousClock.Instant = .now) async {
+        if let inFlight { return await inFlight.value }
+        if let lastAttempt, now - lastAttempt < .seconds(ClaudeProvider.freshnessInterval) { return }
+        lastAttempt = now
+        DebugLog.write("claude: requesting CLI update")
+        let task = Task { await update() }
+        inFlight = task
+        await task.value
+        inFlight = nil
     }
 }
 
 enum ClaudeError: LocalizedError, Equatable {
     case notSignedIn
-    case rateLimited
-    case refreshFailed(Int)
-    case badResponse
-    case httpStatus(Int)
-
-    var allowsCredentialFallback: Bool {
-        switch self {
-        case .notSignedIn, .refreshFailed(400), .refreshFailed(401):
-            return true
-        case .rateLimited, .refreshFailed, .badResponse, .httpStatus:
-            return false
-        }
-    }
+    case invalidRecord
+    case usageUnavailable
+    case staleUsage(ProviderUsage, since: Date)
 
     var errorDescription: String? {
         switch self {
         case .notSignedIn: return L("Not signed in to Claude Code")
-        case .rateLimited: return L("Anthropic rate-limited the usage request")
-        case .refreshFailed(let code): return L("Claude token refresh failed (HTTP \(code))")
-        case .badResponse: return L("Unexpected response from Anthropic")
-        case .httpStatus(let code): return L("Anthropic returned HTTP \(code))")
+        case .invalidRecord: return L("Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.")
+        case .usageUnavailable: return L("Run /usage in Claude Code to load your limits.")
+        case .staleUsage: return L("Run /usage in Claude Code to update these limits.")
         }
+    }
+
+    /// Only the current file can vouch for a previous reading's account.
+    /// Never carry old usage through sign-out, a missing cache or a profile switch.
+    var providerState: ProviderState {
+        if case .staleUsage(let usage, let since) = self {
+            return .stale(usage, error: localizedDescription, since: since)
+        }
+        return .error(localizedDescription)
     }
 }

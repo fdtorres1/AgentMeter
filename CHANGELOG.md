@@ -3,6 +3,21 @@
 All notable changes to AgentMeter. Format follows [Keep a Changelog](https://keepachangelog.com);
 versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
+## [Unreleased]
+
+### Fixed
+
+- Claude Code usage checks no longer ask macOS for access to Claude Code’s
+  Keychain item. AgentMeter reads the current account’s saved limits, shows
+  when Claude Code measured them and marks them stale after five minutes.
+  Run `/usage` in Claude Code if a reading is missing or out of date.
+
+### Added
+
+- **Refresh automatically with Claude Code** in Settings → Providers → Claude.
+  This optional switch lets AgentMeter ask the installed CLI to update
+  missing or stale limits at most once every five minutes. It defaults to off.
+
 ## [1.15.0] — 2026-12-04
 
 ### Added

@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current release line:
-1.15.x (see CHANGELOG.md). Test suite: 287 tests (`swift test`).
+1.15.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -100,15 +100,23 @@ announcement drafts, environment specifics) and complements this file.
   `individualUsage.plan.{totalPercentUsed,autoPercentUsed,apiPercentUsed}`,
   with fallbacks to `individualUsage.overall` and `teamUsage.pooled`
   (used/limit cents) for team/enterprise accounts.
-- **Claude**: OAuth creds from `~/.claude/.credentials.json`, falling back to
-  Keychain item `Claude Code-credentials`. `expiresAt` is in **milliseconds**.
-  Refresh: POST form-encoded to `https://platform.claude.com/v1/oauth/token`
-  with client_id `9d1c250a-e61b-44d9-88ed-5944d1962f5e` (public). Usage:
-  `GET https://api.anthropic.com/api/oauth/usage` with
-  `anthropic-beta: oauth-2025-04-20` and a `claude-code/x.y.z` User-Agent;
-  windows `five_hour`/`seven_day`/`seven_day_opus` with `utilization` percent
-  and `resets_at` ISO8601. NOTE: the token endpoint rate-limits aggressively
-  (HTTP 429 even for invalid tokens), so treat refresh failures gently.
+- **Claude** (`claude`): `ClaudeUsageRecord` reads `~/.claude.json` or an
+  inherited absolute `$CLAUDE_CONFIG_DIR/.claude.json`. Match
+  `cachedUsageUtilization.accountUuid` to `oauthAccount.accountUuid` before
+  using `utilization.{five_hour,seven_day,seven_day_opus}`. Keep the original
+  `fetchedAtMs` as `asOf`. Mark readings stale at five minutes and exclude
+  expired windows and readings older than a day. Never retain the previous
+  account’s usage on a missing or mismatched record.
+  `claudeCLIUpdatesEnabled` defaults to false. On opt-in only, missing or stale
+  usage for a signed-in profile may trigger the installed CLI’s experimental
+  `get_usage` control request through `IsolatedCLIProcess` (15-second timeout,
+  no chat input, discard output). Use the CLI's individual telemetry, error
+  reporting and software update opt-outs. Preserve an inherited
+  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, which can prevent a fresh
+  reading. Coalesce concurrent attempts and cap them
+  at one every five minutes, even on failure or manual refresh. Reread the
+  file afterwards. Never infer freshness from the exit code. Both the file
+  format and request can change. Keep `/usage` as the manual recovery path.
 - **Claude API** (`claude-api`, v1.12.0): separate from subscription Claude.
   Keychain API key must have organization reporting access. Read-only GET
   `/v1/organizations/cost_report` and `/v1/organizations/usage_report/messages`
@@ -158,9 +166,9 @@ announcement drafts, environment specifics) and complements this file.
 - Credentials are read fresh from the other apps' own stores on each refresh,
   never written to disk, never logged, never sent anywhere except that
   provider's own API. Refreshed tokens live in memory only.
-- `isDetected` must be cheap and prompt-free: file existence only. No Keychain
-  reads (prompts), no network. (Claude's Keychain check uses
-  `SecItemCopyMatching` without returning data, which does not prompt.)
+- `isDetected` must be cheap and prompt-free. For Claude Code check only
+  file existence. Never read Claude Code’s Keychain item or credentials
+  file, call its OAuth endpoints or modify its configuration.
 - No analytics/telemetry, no third-party dependencies.
 - Reading the desktop app containers (Claude.app cookies, Gemini.app auth blob)
   was considered and REJECTED: values are AES-encrypted via Keychain
@@ -173,8 +181,10 @@ announcement drafts, environment specifics) and complements this file.
 swift build                 # NOTE: run outside the tool sandbox; SwiftPM's own
                             # sandbox conflicts and errors with "sandbox_apply:
                             # Operation not permitted". Use full permissions.
-swift test                  # network/local-transcript tests are opt-in via env
+swift test                  # live tests are opt-in via env
                             # (CURSOR_LIVE_TEST=1 / CODEX_LOCAL_SESSION_TEST=1).
+# CLAUDE_LOCAL_USAGE_TEST=1 reads the saved record only. CLAUDE_CLI_USAGE_TEST=1
+# also asks the installed CLI for usage and can contact Anthropic.
 scripts/bundle.sh [--install]   # builds AgentMeter.app (ad-hoc signed by default)
 ```
 

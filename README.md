@@ -26,7 +26,7 @@ For the story behind AgentMeter, read my Field Note: [Building AgentMeter](https
 |----------|--------|-------------------|
 | **Codex** (`Cx`, `CxW`, …) | Your own Codex CLI via its app-server protocol; session logs as offline fallback | Live limits, plan, and signed-in email, polled every 5 minutes through a ~1-second `codex app-server` call. **Multiple accounts**: sign in extra Codex homes and each gets its own meter. Optional subscription renewal-date tracking with reminders. See [docs/CODEX_ACCOUNTS.md](docs/CODEX_ACCOUNTS.md). |
 | **Cursor** (`Cu`) | `cursor.com/api/usage-summary` | Uses the session token Cursor stores locally; included/auto/API usage + billing reset. Team/enterprise pools supported. |
-| **Claude** (`Cl`) | `api.anthropic.com/api/oauth/usage` | Uses the Claude Code OAuth token (credentials file or Keychain); 5h + weekly (+Opus) windows. |
+| **Claude** (`Cl`) | [Claude Code’s saved usage](#claude-code-usage) | Shows the five-hour, weekly and weekly Opus limits when available. Automatic requests to the CLI are optional. |
 | **Claude API** (`ClA`) | Anthropic organization Usage & Cost API | Paste an organization reporting key; shows current UTC calendar-month spending and input/output/cache tokens. Prepaid credits are unavailable via the public API; a link opens Console billing. |
 | **Gemini** (`Ge`) | Cloud Code quota API | Uses the Gemini CLI OAuth token (`~/.gemini/oauth_creds.json`); Pro/Flash/Flash-Lite daily quotas. |
 | **Antigravity** (`Ag`) | Antigravity CLI (`agy`) | Runs `agy -p /usage --output-format json` in an isolated subprocess; Gemini and Claude & GPT 5h/weekly quotas. |
@@ -39,6 +39,30 @@ For the story behind AgentMeter, read my Field Note: [Building AgentMeter](https
 Subscription-style providers show percent-of-limit meters; pay-as-you-go
 (API-key) providers show reported balance or spending, since there is no limit
 percentage to measure.
+
+### Claude Code usage
+
+AgentMeter reads the usage Claude Code saves on your Mac. By default, AgentMeter
+doesn't launch Claude Code or contact Anthropic for subscription limits. If the
+numbers are missing or out of date, run [`/usage`](https://code.claude.com/docs/en/commands)
+in Claude Code, then click **Refresh** in AgentMeter.
+
+Some versions of Claude Code update this reading on their own. For other
+setups, enable **Settings → Providers → Claude → Refresh automatically with
+Claude Code**. When a signed-in profile has missing or stale usage, AgentMeter
+can ask the installed CLI for an update at most once every five minutes.
+The request sends no chat prompt. Claude Code handles its own sign-in and may
+access its Keychain item or contact Anthropic. The CLI request is experimental
+and may leave the saved reading unchanged. AgentMeter asks the CLI to disable
+telemetry, error reporting and software updates for that request. An inherited
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` setting is respected and can also
+prevent the CLI from updating usage.
+
+The **Data as of** time comes from Claude Code. AgentMeter marks readings stale
+after five minutes, drops windows that have reset and hides readings older than
+24 hours. It only shows usage that matches the active account. The saved usage
+format can change and doesn't reliably identify the subscription tier, so
+AgentMeter omits the plan badge.
 
 ### Claude API setup
 
@@ -108,7 +132,12 @@ usage metadata is retained. See [setup and limitations](docs/SESSION_CONTEXT.md)
 
 AgentMeter is open source (MIT) so you can verify exactly what it does:
 
-- For Cursor, Claude, and Gemini, credentials are **read fresh on each
+- For Claude Code subscription limits, AgentMeter reads usage and matches
+  account IDs in `~/.claude.json` (or `$CLAUDE_CONFIG_DIR/.claude.json` if
+  AgentMeter inherits an absolute override). It never reads Claude Code’s
+  credentials file or Keychain item, changes its settings or exports its account
+  ID. The separate **Claude API** provider uses its own reporting key.
+- For Cursor and Gemini, credentials are **read fresh on each
   refresh** from the locations the official CLIs/apps already use. They are
   **never written anywhere** by AgentMeter and never leave your machine except
   as the `Authorization`/`Cookie` header on the request to that provider's own
@@ -125,9 +154,8 @@ AgentMeter is open source (MIT) so you can verify exactly what it does:
   protocol; Codex handles auth and talks to OpenAI itself. Session-log
   parsing remains as a fully offline fallback. AgentMeter never performs
   logins — you sign in extra accounts with `codex login` yourself.
-- Nothing runs in the background besides the menu bar app itself: the Codex
-  helper exits after each ~1-second query, and the `agentmeter` CLI is a
-  read-only client that never sees credentials.
+- AgentMeter launches short-lived CLI helpers as needed. The `agentmeter` CLI
+  is a read-only client that never sees credentials.
 - No analytics, no telemetry, no accounts.
 
 ## Requirements
