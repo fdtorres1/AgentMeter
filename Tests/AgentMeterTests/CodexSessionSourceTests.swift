@@ -162,6 +162,7 @@ final class CodexSessionSourceTests: XCTestCase {
         store.selectSession(pin)
         XCTAssertNil(store.configuration.selectedSessionID)
         settings.codexExtraAccounts.removeLast()
+        XCTAssertTrue(quotas.providers.isEmpty, "A session edit must not replace injected providers")
         XCTAssertNil(store.transcript.lastRequest)
         XCTAssertNil(store.selectedSource)
         XCTAssertEqual(store.availability, .noSource)
