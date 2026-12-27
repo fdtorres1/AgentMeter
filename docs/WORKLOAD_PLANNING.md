@@ -42,7 +42,10 @@ planner in addition to schema validation.
 
 ### Preferences
 
-Omit `policy` or individual settings to use local preferences. The first four
+Enable **Settings → General → Enable agent & CLI access** and open
+**Planning preferences…** to set local defaults. Saving updates the
+snapshot immediately. On an older snapshot with no policy, paid suggestions
+are disabled. Omit `policy` or individual settings to use local preferences. The first four
 settings can be overridden per request. Paid authorization always requires
 both local settings and a fresh request.
 
@@ -141,11 +144,20 @@ The [response schema](schemas/workload-response.schema.json) uses
 | `unknown_pool`, `ambiguous_pool`, `unknown_funding`, `excluded_pool` | Verify profile bindings, scope and engine support. |
 | `invalid_windows`, `stale_observation`, `reset_passed`, `unverified_identity` and other engine exclusions | Resolve the missing evidence and evaluate again. Treat unfamiliar exclusions as blocked. |
 | `metered_disabled`, `missing_cost_bound`, `unknown_balance`, `budget_exceeded`, `insufficient_balance` | Keep paid work deferred until authority, bounds and funds all suffice. |
+| `key_cap`, `spend_only`, `empty_balance`, `unsupported_balance` | Never route paid work using a key limit, past spend, zero or an unverified balance. |
+
+The CLI writes one plan to stdout and exits 0 even when all jobs defer.
+On failure stdout stays empty. Parse `error.code` from the
+[JSON error envelope](schemas/recommendation.schema.json) on stderr.
+Exit 1 indicates invalid input, 2 indicates a snapshot or evaluation failure
+and 5 indicates an unsupported snapshot or request version. Correct invalid
+input before retrying. Use a compatible CLI and app for version mismatches.
 
 A malformed request produces no plan. The Swift API throws
 `WorkloadValidationError` with a fixed `rawValue` of `request_too_large`,
 `invalid_request`, `unsupported_request_version`, `invalid_policy`,
 `invalid_route`, `invalid_job`, `invalid_in_flight` or `invalid_report`.
+The CLI maps an invalid internal report to `recommendation_unavailable`.
 Do not log stdin or underlying decoder errors.
 
 AgentMeter does not dispatch, switch accounts, spend or reserve anything.

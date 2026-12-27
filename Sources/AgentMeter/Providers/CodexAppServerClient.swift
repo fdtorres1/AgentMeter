@@ -1,4 +1,5 @@
 import Foundation
+import AgentMeterStatusKit
 
 struct CodexAccountReading: Equatable, Sendable {
     let email: String?
@@ -23,7 +24,7 @@ struct CodexWindow: Equatable, Sendable {
 struct CodexCredits: Equatable, Sendable {
     let hasCredits: Bool
     let unlimited: Bool
-    let balance: String
+    let balance: String?
 }
 
 enum CodexPlan {
@@ -145,24 +146,21 @@ enum CodexAppServerClient {
             ))
         }
 
-        var balance: BalanceInfo?
-        if let credits = reading.rateLimits?.credits, credits.hasCredits {
-            let amount = Double(credits.balance) ?? 0
-            balance = BalanceInfo(
-                remaining: amount,
-                used: nil,
-                currencySymbol: "$",
-                kind: .remaining
-            )
-        }
-
         let rawPlan = reading.planType ?? reading.rateLimits?.planType
-        return ProviderUsage(
-            planName: CodexPlan.displayName(rawPlan),
-            windows: windows,
-            asOf: now,
-            balance: balance
-        )
+        var usage = ProviderUsage(planName: CodexPlan.displayName(rawPlan), windows: windows, asOf: now)
+        if let credits = reading.rateLimits?.credits {
+            if credits.unlimited {
+                usage.codexCredits = CodexCreditsStatus(remainingCredits: nil, unlimited: true, asOf: now)
+            } else if let amount = credits.balance.flatMap(Double.init), amount.isFinite,
+                      amount >= 0, credits.hasCredits || amount == 0 {
+                usage.codexCredits = CodexCreditsStatus(remainingCredits: amount, unlimited: false, asOf: now)
+                if credits.hasCredits {
+                    usage.balance = BalanceInfo(remaining: amount, used: nil, currencySymbol: "$",
+                                                unit: "codex_credit", scope: "account")
+                }
+            }
+        }
+        return usage
     }
 
     // MARK: - Parsing (pure)
@@ -203,11 +201,13 @@ enum CodexAppServerClient {
         let limitId = dict["limitId"] as? String
         let planType = dict["planType"] as? String
         var credits: CodexCredits?
-        if let creditsDict = dict["credits"] as? [String: Any] {
+        if let creditsDict = dict["credits"] as? [String: Any],
+           let hasCredits = creditsDict["hasCredits"] as? Bool,
+           let unlimited = creditsDict["unlimited"] as? Bool {
             credits = CodexCredits(
-                hasCredits: creditsDict["hasCredits"] as? Bool ?? false,
-                unlimited: creditsDict["unlimited"] as? Bool ?? false,
-                balance: creditsDict["balance"] as? String ?? "0"
+                hasCredits: hasCredits,
+                unlimited: unlimited,
+                balance: creditsDict["balance"] as? String
             )
         }
         return CodexRateLimits(

@@ -7,17 +7,21 @@ public struct StatusSnapshot: Codable, Equatable, Sendable {
     public var generatedAt: Date
     public var appVersion: String
     public var providers: [ProviderStatus]
+    /// Optional user defaults for advisory batch requests. Absence disables paid suggestions.
+    public var planningPolicy: WorkloadPolicy?
 
     public init(
         schemaVersion: Int = statusSnapshotSchemaVersion,
         generatedAt: Date,
         appVersion: String,
-        providers: [ProviderStatus]
+        providers: [ProviderStatus],
+        planningPolicy: WorkloadPolicy? = nil
     ) {
         self.schemaVersion = schemaVersion
         self.generatedAt = generatedAt
         self.appVersion = appVersion
         self.providers = providers
+        self.planningPolicy = planningPolicy
     }
 }
 
@@ -40,6 +44,11 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
     public var apiUsage: APIUsageStatus?
     /// Antigravity AI Premium credits. A missing observation is unavailable.
     public var antigravityCredits: AntigravityCreditsStatus?
+    /// Recent app-server evidence. Never derived from the saved accountEmail.
+    public var codexIdentity: CodexIdentityStatus?
+    public var codexCredits: CodexCreditsStatus?
+    /// Wire-only precision for the legacy whole-second ISO 8601 format.
+    var subseconds: ObservationFractions?
 
     public init(
         id: String,
@@ -54,7 +63,9 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
         planType: String? = nil,
         renewal: RenewalStatus? = nil,
         apiUsage: APIUsageStatus? = nil,
-        antigravityCredits: AntigravityCreditsStatus? = nil
+        antigravityCredits: AntigravityCreditsStatus? = nil,
+        codexIdentity: CodexIdentityStatus? = nil,
+        codexCredits: CodexCreditsStatus? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -69,6 +80,32 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
         self.renewal = renewal
         self.apiUsage = apiUsage
         self.antigravityCredits = antigravityCredits
+        self.codexIdentity = codexIdentity
+        self.codexCredits = codexCredits
+    }
+}
+
+public struct CodexIdentityStatus: Codable, Equatable, Sendable {
+    public var groupId: String
+    public var observedAt: Date
+    public var expiresAt: Date
+
+    public init(groupId: String, observedAt: Date, expiresAt: Date) {
+        self.groupId = groupId
+        self.observedAt = observedAt
+        self.expiresAt = expiresAt
+    }
+}
+
+public struct CodexCreditsStatus: Codable, Equatable, Sendable {
+    public var remainingCredits: Double?
+    public var unlimited: Bool
+    public var asOf: Date
+
+    public init(remainingCredits: Double?, unlimited: Bool, asOf: Date) {
+        self.remainingCredits = remainingCredits
+        self.unlimited = unlimited
+        self.asOf = asOf
     }
 }
 
@@ -134,6 +171,7 @@ public struct RenewalStatus: Codable, Equatable, Sendable {
 
 public struct WindowStatus: Codable, Equatable, Sendable {
     public var label: String
+    public var pool: String?
     public var usedPercent: Double
     public var resetsAt: Date?
     /// Known duration of this usage window, in seconds.
@@ -155,9 +193,11 @@ public struct WindowStatus: Codable, Equatable, Sendable {
         pace: String? = nil,
         expectedUsedPercent: Double? = nil,
         projectedEndPercent: Double? = nil,
-        projectedLimitAt: Date? = nil
+        projectedLimitAt: Date? = nil,
+        pool: String? = nil
     ) {
         self.label = label
+        self.pool = pool
         self.usedPercent = usedPercent
         self.resetsAt = resetsAt
         self.windowDurationSeconds = windowDurationSeconds
@@ -172,10 +212,14 @@ public struct BalanceStatus: Codable, Equatable, Sendable {
     public var amount: Double
     public var currency: String
     public var kind: String
+    public var unit: String?
+    public var scope: String?
 
-    public init(amount: Double, currency: String, kind: String) {
+    public init(amount: Double, currency: String, kind: String, unit: String? = nil, scope: String? = nil) {
         self.amount = amount
         self.currency = currency
         self.kind = kind
+        self.unit = unit
+        self.scope = scope
     }
 }

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter recommendation v1",
+  "description": "A recommendation on stdout or a command error on stderr.",
+  "oneOf": [
+    { "$ref": "#/$defs/report" },
+    { "$ref": "#/$defs/errorEnvelope" }
+  ],
+  "$defs": {
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommendationVersion", "evaluatedAt", "generatedAt", "advisory", "decision", "ranked", "metered", "excluded"],
+      "properties": {
+        "recommendationVersion": { "const": 1 },
+        "evaluatedAt": { "$ref": "#/$defs/timestamp" },
+        "generatedAt": { "$ref": "#/$defs/timestamp" },
+        "advisory": { "const": true },
+        "decision": { "enum": ["recommend", "defer"] },
+        "ranked": { "type": "array", "items": { "$ref": "#/$defs/pool" } },
+        "metered": { "type": "array", "items": { "$ref": "#/$defs/pool" } },
+        "excluded": { "type": "array", "items": { "$ref": "#/$defs/pool" } }
+      },
+      "if": { "properties": { "decision": { "const": "recommend" } } },
+      "then": { "properties": { "ranked": { "minItems": 1 } } },
+      "else": { "properties": { "ranked": { "maxItems": 0 } } }
+    },
+    "pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["poolKey", "providerId", "providerIds", "pool", "funding", "windows", "resources", "reasonCodes"],
+      "properties": {
+        "poolKey": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]*/[A-Za-z0-9][A-Za-z0-9_-]*$" },
+        "providerId": { "$ref": "#/$defs/identifier" },
+        "providerIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "pool": { "$ref": "#/$defs/identifier" },
+        "funding": { "$ref": "#/$defs/identifier" },
+        "measuredAt": { "$ref": "#/$defs/timestamp" },
+        "validUntil": { "$ref": "#/$defs/timestamp" },
+        "earliestResetAt": { "$ref": "#/$defs/timestamp" },
+        "limitingWindow": { "$ref": "#/$defs/identifier" },
+        "remainingPercent": { "$ref": "#/$defs/percent" },
+        "windows": { "type": "array", "items": { "$ref": "#/$defs/window" } },
+        "resources": { "type": "array", "items": { "$ref": "#/$defs/resource" } },
+        "reasonCodes": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$" }
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window", "remainingPercent", "resetsAt"],
+      "properties": {
+        "window": { "$ref": "#/$defs/identifier" },
+        "remainingPercent": { "$ref": "#/$defs/percent" },
+        "resetsAt": { "$ref": "#/$defs/timestamp" },
+        "pace": { "enum": ["under", "on", "ahead"] },
+        "projectedLimitAt": { "$ref": "#/$defs/timestamp" },
+        "projectedEndPercent": { "type": "number", "minimum": 0 }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "unit", "scope"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/identifier" },
+        "unit": { "$ref": "#/$defs/identifier" },
+        "scope": { "$ref": "#/$defs/identifier" },
+        "amount": { "type": "number" },
+        "measuredAt": { "$ref": "#/$defs/timestamp" },
+        "validUntil": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "errorEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommendationVersion", "error"],
+      "properties": {
+        "recommendationVersion": { "const": 1 },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_arguments",
+                "snapshot_missing",
+                "snapshot_unreadable",
+                "snapshot_invalid",
+                "snapshot_unsupported",
+                "recommendation_unavailable",
+                "request_too_large",
+                "invalid_request",
+                "unsupported_request_version",
+                "invalid_policy",
+                "invalid_route",
+                "invalid_job",
+                "invalid_in_flight"
+              ]
+            },
+            "message": { "type": "string" }
+          }
+        }
+      }
+    },
+    "identifier": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]*$" },
+    "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

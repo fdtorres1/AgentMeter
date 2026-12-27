@@ -30,13 +30,35 @@ enum StatusSnapshotWriter {
     nonisolated static func makeSnapshot(
         providers: [ProviderInput],
         appVersion: String,
-        generatedAt: Date = Date()
+        generatedAt: Date = Date(),
+        planningPolicy: WorkloadPolicy? = nil
     ) -> StatusSnapshot {
         StatusSnapshot(
             generatedAt: generatedAt,
             appVersion: appVersion,
-            providers: providers.map { mapProvider($0, now: generatedAt) }
+            providers: mapProviders(providers, at: generatedAt),
+            planningPolicy: planningPolicy
         )
+    }
+
+    /// Use existing profile IDs as opaque keys. Comparisons never leave the app.
+    nonisolated static func mapProviders(_ inputs: [ProviderInput], at now: Date) -> [ProviderStatus] {
+        var groups: [String: String] = [:]
+        for input in inputs where QuotaRules.isCodex(input.id) {
+            guard let identity = CodexAccountIdentity.current(in: input.state, at: now) else { continue }
+            let key = identity.comparisonEmail
+            groups[key] = min(groups[key] ?? input.id, input.id)
+        }
+        return inputs.map { input in
+            var status = mapProvider(input, now: now)
+            if QuotaRules.isCodex(input.id),
+               let identity = CodexAccountIdentity.current(in: input.state, at: now),
+               let group = groups[identity.comparisonEmail] {
+                status.codexIdentity = CodexIdentityStatus(groupId: group, observedAt: identity.observedAt,
+                                                          expiresAt: identity.expiresAt)
+            }
+            return status
+        }
     }
 
     nonisolated static func mapProvider(_ input: ProviderInput, now: Date = Date()) -> ProviderStatus {
@@ -115,7 +137,8 @@ enum StatusSnapshotWriter {
                     pace: pace?.status.rawValue,
                     expectedUsedPercent: pace?.expectedUsedPercent,
                     projectedEndPercent: pace?.projectedEndPercent,
-                    projectedLimitAt: pace?.projectedLimitAt
+                    projectedLimitAt: pace?.projectedLimitAt,
+                    pool: $0.pool.rawValue
                 )
             },
             balance: usage.balance.map(mapBalance),
@@ -126,7 +149,8 @@ enum StatusSnapshotWriter {
             apiUsage: usage.apiUsage.map(mapAPIUsage),
             antigravityCredits: usage.antigravityCredits.map {
                 AntigravityCreditsStatus(remainingCredits: $0.remaining, asOf: $0.asOf)
-            }
+            },
+            codexCredits: usage.codexCredits
         )
     }
 
@@ -158,7 +182,9 @@ enum StatusSnapshotWriter {
         BalanceStatus(
             amount: balance.remaining,
             currency: balance.currencySymbol,
-            kind: balance.kind == .remaining ? "remaining" : "spent"
+            kind: balance.kind == .remaining ? "remaining" : "spent",
+            unit: balance.unit,
+            scope: balance.scope
         )
     }
 
@@ -180,7 +206,8 @@ enum StatusSnapshotWriter {
         }
         let snapshot = makeSnapshot(
             providers: providers,
-            appVersion: appVersion
+            appVersion: appVersion,
+            planningPolicy: settings.workloadPolicy
         )
 
         do {

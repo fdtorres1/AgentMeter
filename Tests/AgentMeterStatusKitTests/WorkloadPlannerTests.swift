@@ -303,6 +303,21 @@ final class WorkloadPlannerTests: XCTestCase {
         XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("path"))
     }
 
+    func testWalletExclusionsKeepKnownReasonsAndHidePrivateOnes() throws {
+        var observed = try report()
+        var wallet = observed.metered.removeFirst()
+        let input = try request(jobs: [job("review", ["api"], cost: 1)])
+        for code in ["key_cap", "spend_only", "empty_balance", "unsupported_balance", "not_ready"] {
+            wallet.reasonCodes = ["private@example.invalid", code]
+            observed.excluded = [wallet]
+            let result = try plan(input, observed, defaults: paid).decisions[0]
+            XCTAssertEqual(result.decision, "defer")
+            XCTAssertEqual(result.blocked.first?.reasonCodes, [code])
+        }
+        observed.excluded[0].reasonCodes = ["private@example.invalid"]
+        XCTAssertEqual(try plan(input, observed).decisions[0].blocked.first?.reasonCodes, ["excluded_pool"])
+    }
+
     func testOvercommitmentBlocksOnlyAffectedWork() throws {
         let input = try request(
             jobs: [job("a", ["api", "build", "gemini"], cost: 1)],

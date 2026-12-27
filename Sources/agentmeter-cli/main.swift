@@ -21,6 +21,11 @@ enum AgentMeterCLI {
     static func run(arguments: [String] = Array(CommandLine.arguments.dropFirst())) -> Int32 {
         switch CLIArgumentParser.parse(arguments) {
         case .failure(.usage):
+            if arguments.first == "recommend" {
+                return emitRecommendation(RecommendationCommand.renderError(
+                    .invalidArguments, json: arguments.dropFirst().contains("--json")
+                ))
+            }
             if arguments.isEmpty {
                 fputs(CLIHelp.text + "\n", stdout)
             } else {
@@ -36,6 +41,14 @@ enum AgentMeterCLI {
             return 0
         case .success(.status(let json)):
             return runStatus(json: json)
+        case .success(.recommend(let json)):
+            return emitRecommendation(RecommendationCommand.run(
+                snapshotURL: StatusPaths.snapshotFileURL, json: json, now: Date()
+            ))
+        case .success(.workload):
+            return emitRecommendation(RecommendationCommand.plan(
+                snapshotURL: StatusPaths.snapshotFileURL, input: .standardInput
+            ))
         case .success(.refresh(let waitSeconds)):
             return runRefresh(waitSeconds: waitSeconds)
         case .success(.doctor):
@@ -44,6 +57,12 @@ enum AgentMeterCLI {
             print(AgentSkill.markdown, terminator: "")
             return 0
         }
+    }
+
+    private static func emitRecommendation(_ result: RecommendationCommand.Result) -> Int32 {
+        if let output = result.stdout { print(output) }
+        if let error = result.stderr { fputs(error + "\n", stderr) }
+        return result.exitCode
     }
 
     private static func runStatus(json: Bool) -> Int32 {

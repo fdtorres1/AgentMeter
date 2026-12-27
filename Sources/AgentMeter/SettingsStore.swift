@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import AgentMeterStatusKit
 
 enum CountDirection: String {
     case used, remaining
@@ -120,6 +121,16 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    @Published private(set) var workloadPolicy: WorkloadPolicy
+
+    func saveWorkloadPolicy(_ policy: WorkloadPolicy) {
+        guard (try? policy.validate()) != nil,
+              !policy.allowMetered || policy.maxSpendUSD > 0,
+              let data = try? JSONEncoder().encode(policy) else { return }
+        defaults.set(data, forKey: Keys.workloadPolicy)
+        workloadPolicy = policy
+    }
+
     @Published var codexExtraAccounts: [CodexAccountConfig] {
         didSet {
             removeUnconfiguredCodexSources()
@@ -171,6 +182,7 @@ final class SettingsStore: ObservableObject {
         static let showPaceIndicator = "showPaceIndicator"
         static let showNextReset = "showNextReset"
         static let agentAccessEnabled = "agentAccessEnabled"
+        static let workloadPolicy = "workloadPolicy.v1"
         static let codexExtraAccounts = "codexExtraAccounts"
         static let subscriptionRenewals = "subscriptionRenewals"
         static let compactMenuBar = "compactMenuBar"
@@ -213,6 +225,14 @@ final class SettingsStore: ObservableObject {
             self.menuBarStyle = .full
         }
         self.agentAccessEnabled = defaults.bool(forKey: Keys.agentAccessEnabled)
+        if let data = defaults.data(forKey: Keys.workloadPolicy),
+           let policy = try? JSONDecoder().decode(WorkloadPolicy.self, from: data),
+           (try? policy.validate()) != nil,
+           !policy.allowMetered || policy.maxSpendUSD > 0 {
+            self.workloadPolicy = policy
+        } else {
+            self.workloadPolicy = WorkloadPolicy()
+        }
         self.showPaceIndicator = defaults.object(forKey: Keys.showPaceIndicator) as? Bool ?? true
         self.showNextReset = defaults.bool(forKey: Keys.showNextReset)
         if let data = defaults.data(forKey: Keys.codexExtraAccounts),

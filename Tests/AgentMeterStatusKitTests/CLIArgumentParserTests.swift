@@ -18,6 +18,16 @@ final class CLIArgumentParserTests: XCTestCase {
         XCTAssertEqual(CLIArgumentParser.parse(["status", "--verbose"]), .failure(.usage))
     }
 
+    func testRecommendParsing() {
+        XCTAssertEqual(CLIArgumentParser.parse(["recommend"]), .success(.recommend(json: false)))
+        XCTAssertEqual(CLIArgumentParser.parse(["recommend", "--json"]), .success(.recommend(json: true)))
+        XCTAssertEqual(CLIArgumentParser.parse(["recommend", "--help"]), .success(.help))
+        XCTAssertEqual(CLIArgumentParser.parse(["recommend", "--json", "-h"]), .success(.help))
+        XCTAssertEqual(CLIArgumentParser.parse(["recommend", "--json", "--json"]), .failure(.usage))
+        XCTAssertEqual(CLIArgumentParser.parse(["recommend", "--json", "--wait"]), .failure(.usage))
+        XCTAssertTrue(CLIHelp.text.contains("agentmeter recommend [--json]"))
+    }
+
     func testRefreshWaitParsing() {
         XCTAssertEqual(CLIArgumentParser.parse(["refresh"]), .success(.refresh(waitSeconds: 0)))
         XCTAssertEqual(CLIArgumentParser.parse(["refresh", "--wait", "5"]), .success(.refresh(waitSeconds: 5)))

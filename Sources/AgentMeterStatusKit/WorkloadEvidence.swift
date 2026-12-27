@@ -112,7 +112,10 @@ struct WorkloadBinding {
                     "stale_observation", "expired_reset", "expired_identity", "identity_unverified",
                     "unknown_identity", "ambiguous_identity", "incomplete_windows", "exhausted",
                     "quota_exhausted", "window_expired", "missing_observation", "unsupported_pool",
-                    "unverified_identity", "reset_passed", "excludes_opus"
+                    "unverified_identity", "reset_passed", "excludes_opus", "not_ready",
+                    "invalid_window", "unsupported_usage", "conflicting_observations", "future_observation",
+                    "key_cap", "spend_only", "empty_balance", "unsupported_balance",
+                    "future_snapshot", "unsupported_schema", "unsupported_provider", "duplicate_provider"
                 ]
                 let reason = pool.reasonCodes.first(where: known.contains) ?? "excluded_pool"
                 bindings[route.routeId] = Self(blocked: reason, pool: pool)

@@ -162,6 +162,8 @@ struct OpenRouterProvider: UsageProvider {
 
     nonisolated static func usage(from response: CreditsResponse, now: Date) -> ProviderUsage {
         let remaining = max(0, response.data.totalCredits - response.data.totalUsage)
+        let valid = response.data.totalCredits.isFinite && response.data.totalUsage.isFinite
+            && response.data.totalCredits >= 0 && response.data.totalUsage >= 0
         return ProviderUsage(
             planName: L("Credits"),
             windows: [],
@@ -169,7 +171,8 @@ struct OpenRouterProvider: UsageProvider {
             balance: BalanceInfo(
                 remaining: remaining,
                 used: response.data.totalUsage,
-                currencySymbol: "$"
+                currencySymbol: "$",
+                unit: valid ? "USD" : nil, scope: "account"
             )
         )
     }
@@ -185,7 +188,7 @@ struct OpenRouterProvider: UsageProvider {
                 planName: L("API key"),
                 windows: [UsageWindow(label: L("Key limit"), usedPercent: percent, resetsAt: nil)],
                 asOf: now,
-                balance: BalanceInfo(remaining: remaining, used: used, currencySymbol: "$")
+                balance: BalanceInfo(remaining: remaining, used: used, currencySymbol: "$", unit: "USD", scope: "key")
             )
         }
 
@@ -200,7 +203,7 @@ struct OpenRouterProvider: UsageProvider {
                 remaining: periodSpend,
                 used: nil,
                 currencySymbol: "$",
-                kind: .spent
+                kind: .spent, unit: "USD", scope: "key"
             )
         )
     }
