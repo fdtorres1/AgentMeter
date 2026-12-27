@@ -74,9 +74,10 @@ struct CodexProvider: UsageProvider {
         )
         if let cached {
             var usage = CodexAppServerClient.usage(from: cached.reading, now: cached.timestamp)
-            if primary, let logUsage = try? logReader.readUsage(),
+            if primary, var logUsage = try? logReader.readUsage(),
                let logAsOf = logUsage.asOf,
                logAsOf > cached.timestamp {
+                logUsage.codexCredits = usage.codexCredits
                 usage = logUsage
             }
             usage.codexAccountIdentity = CodexAccountIdentity(email: cached.reading.email, observedAt: cached.timestamp)
@@ -89,9 +90,10 @@ struct CodexProvider: UsageProvider {
             DebugLog.write("codex app-server \(providerID): ok (email present: \(reading.email != nil), limits: \(reading.rateLimits != nil))")
             let isCurrent = await cache.finishRead(reading, for: providerID, id: readID, at: now)
             var usage = CodexAppServerClient.usage(from: reading, now: now)
-            if primary, let logUsage = try? logReader.readUsage(),
+            if primary, var logUsage = try? logReader.readUsage(),
                let logAsOf = logUsage.asOf,
                logAsOf > now {
+                logUsage.codexCredits = usage.codexCredits
                 usage = logUsage
             }
             // A newer log can supply the numbers while the separate app-server

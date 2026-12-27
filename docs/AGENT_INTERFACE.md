@@ -57,6 +57,42 @@ Top-level object:
 | `renewal` | `RenewalStatus?` | User-entered subscription renewal — billing information, NOT a usage window; do not use it for quota decisions (Codex accounts; added in 1.11.0) |
 | `apiUsage` | `APIUsageStatus?` | Claude organization API usage report, when available; does not represent prepaid credits |
 | `antigravityCredits` | `AntigravityCreditsStatus?` | Last available AI Premium credits observation from the Antigravity CLI |
+| `codexIdentity` | `CodexIdentityStatus?` | Recent sign-in evidence for this profile, independent of the quota observation |
+| `codexCredits` | `CodexCreditsStatus?` | Codex provider credits from the app-server, independent of the quota windows |
+| `subseconds` | `Object?` | Optional fractional seconds for observation and reset times, described below |
+
+`CodexIdentityStatus`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `groupId` | `String` | An existing Codex profile ID shared by profiles with the same recently observed sign-in. Treat it as opaque within this snapshot. |
+| `observedAt` | `String` (ISO 8601) | Time of the successful app-server observation |
+| `expiresAt` | `String` (ISO 8601) | Exclusive upper bound on sign-in evidence, at most five minutes after observation |
+
+The app compares recent sign-ins locally. A matching sign-in suggests a
+possible shared allowance but cannot establish workspace equivalence. Neither
+a saved `accountEmail` nor a session log verifies a sign-in. Cached checks
+retain the original timestamps. A newer log can update quota without renewing
+identity or credits.
+
+`CodexCreditsStatus`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `remainingCredits` | `Number?` | Explicit nonnegative count, including zero. Omitted for unlimited credits. |
+| `unlimited` | `Bool` | Whether the provider reported unbounded credits |
+| `asOf` | `String` (ISO 8601) | Time of the credit observation |
+
+Missing or invalid counts do not imply zero. Use `codexCredits` for Codex
+credit information. Its older `balance.currency` display prefix may be `$`.
+
+The optional `subseconds` object preserves the order of observations made
+within one second without changing legacy ISO strings. Add each present
+fraction in [0, 1) to its corresponding date. Keys are `asOf`, `observedAt`
+and `expiresAt` (the latter two for `codexIdentity`), `creditsAsOf` for the
+provider's credit observation, and `resetsAt`, an array aligned with
+`windows` with nulls for whole seconds or absent resets. `StatusJSON.decode`
+applies these fractions.
 
 `AntigravityCreditsStatus`:
 
@@ -110,6 +146,7 @@ does not imply a balance or remaining credit amount. The `claude-api`
 | Field | Type | Description |
 |-------|------|-------------|
 | `label` | `String` | Window name (e.g. `5h`, `Weekly`) |
+| `pool` | `String?` | Machine scope within a provider. `shared`, `gemini`, `thirdParty`, or the separate Claude `opus` constraint. |
 | `usedPercent` | `Number` | Used percent, 0–100 (always “used”, not “remaining”) |
 | `resetsAt` | `String?` (ISO 8601) | Reset time, if known |
 | `windowDurationSeconds` | `Number?` | Known duration of the window in seconds |
@@ -135,6 +172,59 @@ reset, including when pace is inside the classification deadband.
 | `amount` | `Number` | Balance or spend amount |
 | `currency` | `String` | Symbol prefix (e.g. `$`, `¥`) |
 | `kind` | `String` | `remaining` or `spent` |
+| `unit` | `String?` | Provider-confirmed unit such as `USD`, `CNY`, `DIEM` or `codex_credit`. The display symbol cannot supply this field. |
+| `scope` | `String?` | `account`, `key` or `organization`. Missing scope gives no evidence of usable account funding. |
+
+### Shared recommendation rules
+
+`RecommendationEngine.evaluate(_:at:)` evaluates one snapshot against a supplied
+clock. The menu shares its window validation, profile grouping and ordering.
+The engine makes no requests and cannot authorize work or spending. The
+recommendation report omits emails, labels, plans, paths, error messages,
+billing dates, session data and unknown provider IDs. The raw status snapshot
+still includes display and account fields.
+
+- Only `ready` observations aged at least zero and less than 300 seconds
+  qualify. Rewriting the file cannot extend a measurement. Every applicable
+  window needs an explicit pool, 0–100% used, a known duration and a future
+  reset at most one duration plus five seconds from the measurement.
+  A passed reset requires a new reading. Exhaustion in either overlapping
+  window blocks that pool.
+- Codex `shared` accepts one `5h`, `weekly` or `30d` window or a `5h` and
+  `weekly` pair. Claude `shared` and the independent Antigravity `gemini` and
+  `thirdParty` pools each require the pair. Claude advice does not establish
+  Opus availability. Legacy windows without explicit scope cannot qualify.
+- Each Codex profile needs current sign-in evidence. Within a group, the
+  newest complete observation **as a whole** controls the result. An
+  incomplete or exhausted newest reading blocks fallback to older readings.
+  Tied observations must agree on limits. The lowest profile ID breaks equal
+  ties. `providerIds` starts with the representative and lists eligible
+  aliases. Count the allowance once. The opaque `poolKey` uses the lowest
+  participating profile ID followed by `/` and the pool code.
+- Included pools rank by earliest reset, then representative ID and pool.
+  `remainingPercent` describes the tightest window. `earliestResetAt`
+  describes the first reset, which can belong to another window. Pace and
+  projections are descriptive only. `validUntil` is exclusive and bounded by
+  the earliest contributing measurement expiry, reset or identity expiry.
+- Credit resources use `codex_credit` or `antigravity_ai_premium_credit`
+  with their own five-minute expiry. Zero remains zero. Missing, invalid or
+  expired resources are omitted. Unlimited credits have no amount. Credits
+  never unlock exhausted quota. The Antigravity pools share one account
+  credit reading.
+- The separate `metered` list accepts only positive, fresh `remaining`
+  account amounts with explicit `USD` units in a `wallet` pool. OpenRouter
+  account credits, available DeepSeek USD balances and accessible Venice USD
+  balances can qualify. Key caps, spend, unverified access and ambiguous
+  currencies cannot. A wallet alone still yields `defer`.
+
+| Reason codes | Meaning |
+|--------------|---------|
+| `included_quota`, `grouped_profiles`, `excludes_opus` | Included allowance, possible shared sign-in, or a separate Opus constraint |
+| `metered_balance`, `empty_balance`, `key_cap`, `spend_only`, `unsupported_balance` | Account dollars, known zero, key allowance, historical spend or insufficient funding evidence |
+| `not_ready`, `stale_observation`, `missing_observation`, `future_observation` | State or measurement time prevents use |
+| `unverified_identity`, `conflicting_observations` | Missing or expired sign-in evidence, or unresolved ties |
+| `unsupported_pool`, `unsupported_usage`, `invalid_window`, `incomplete_windows`, `reset_passed`, `exhausted` | Pool cannot be evaluated or has no headroom |
+| `unsupported_provider`, `duplicate_provider`, `future_snapshot`, `unsupported_schema` | No supported mapping or inconsistent input |
 
 ### Example
 
@@ -193,8 +283,8 @@ reset, including when pace is inside the classification deadband.
 
 Notes for consumers:
 
-- Window labels are localized to the app's UI language; match on `id` and
-  window position/`resetsAt`, not on label text, if you need stability.
+- Window labels are localized. Use `id`, `pool` and `windowDurationSeconds`
+  for supported quota mappings.
 - `usedPercent` is always *used*; the app's "count down" display setting does
   not affect the snapshot.
 - Codex `asOf` is the time of the last live app-server read (or the newest
@@ -211,6 +301,7 @@ Within `schemaVersion` 1, changes are **additive only** (new optional fields). B
 | 1.12.0 | Added optional Claude API `apiUsage` report on `ProviderStatus` |
 | 1.14.0 | Added optional usage pace and exhaustion estimate fields on `WindowStatus` |
 | 1.17.0 | Added optional `antigravityCredits` on `ProviderStatus` |
+| Unreleased | Added optional Codex identity and credits, observation fractions, window pools, balance units and scopes |
 
 ## URL schemes
 
