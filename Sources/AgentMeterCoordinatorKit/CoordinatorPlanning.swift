@@ -14,12 +14,17 @@ package struct CoordinatorPreview: Encodable {
     let reservations: [ReservationRecord]?
     package let plan: WorkloadPlan
     package let targets: [CoordinatorTarget]
+    let retryGuidance: RetryGuidance.ByJob
 
-    init(reservations: [ReservationRecord]? = nil, plan: WorkloadPlan, targets: [CoordinatorTarget]) {
+    init(
+        reservations: [ReservationRecord]? = nil, plan: WorkloadPlan, targets: [CoordinatorTarget],
+        retryGuidance: RetryGuidance.ByJob
+    ) {
         self.dryRun = reservations == nil
         self.reservations = reservations
         self.plan = plan
         self.targets = targets
+        self.retryGuidance = retryGuidance
     }
 }
 
@@ -74,8 +79,9 @@ package struct CoordinatorPlanning {
             return CoordinatorTarget(jobId: decision.jobId, routeId: id,
                                      instanceId: binding.instanceId, model: binding.model)
         }
+        let guidance = RetryGuidance.evaluate(plan: plan, report: report, policy: policy)
         return Self(request: request, policy: policy, report: report,
-                    preview: CoordinatorPreview(reservations: nil, plan: plan, targets: targets))
+                    preview: CoordinatorPreview(plan: plan, targets: targets, retryGuidance: guidance))
     }
 
     func proposal() throws -> ReservationProposal {

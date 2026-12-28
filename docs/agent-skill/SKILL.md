@@ -166,6 +166,13 @@ was cancelled or never started. `validUntil` expires advice, never a hold.
 Neither command runs jobs. The separate `agentmeter recommend` command is
 stateless and cannot see these holds.
 
+For deferred jobs, read `retryGuidance[jobId][routeId].actions`.
+`wait_for_slot` needs completion or release. For `check_usage_after_reset`,
+seek fresh measurements at or after `recheckAfter` and replan. Use at most
+one timed check per continuous deferral. Otherwise wait for a relevant
+change in evidence, active work, permissions, policy or route availability.
+Never infer recovery from time alone or retry a job automatically.
+
 ## Reading status output
 
 Top-level fields: `schemaVersion` (1), `generatedAt` (ISO 8601), `appVersion`,

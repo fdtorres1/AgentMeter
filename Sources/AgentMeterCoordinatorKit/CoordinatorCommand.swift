@@ -35,7 +35,9 @@ package enum CoordinatorCommand {
     With --preferences, supply queueVersion 1, jobs (jobId, taskType, priority)
     and inFlight. Each job can narrow its saved list with eligibleRouteIds.
     Check the exact instance and model in T3 before relying on a target.
-    A deferred job has no target. No command dispatches work or spends funds.
+    Deferred jobs have retryGuidance[JOB][ROUTE] and no target. Replan on a
+    relevant change or after a suggested reset with fresh evidence.
+    No command dispatches work or spends funds.
     Plan is read-only. Reserve holds slots and cost bounds in a local ledger.
     Include only outside work in inFlight. Inspect reservations after interruption.
     Release by ID after confirming completion, cancellation or that work never started.
@@ -135,7 +137,8 @@ package enum CoordinatorCommand {
                 return try evaluation.proposal()
             }
             guard let preview = selection else { throw ReservationError.commitUnconfirmed }
-            return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets))
+            return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets,
+                                                  retryGuidance: preview.retryGuidance))
         } catch let failure as RoutingPreferencesError {
             let unsupported = failure == .unsupportedPreferencesVersion || failure == .unsupportedQueueVersion
             return .failure(failure.rawValue, exit: unsupported ? 5 : 1)

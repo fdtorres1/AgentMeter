@@ -124,6 +124,11 @@ without replanning. If a binding, capability, commitment, policy or reading
 changes, or evidence expires, repeat verification and rerun the whole queue.
 A passed reset alone cannot restore eligibility.
 
+Read [retry guidance](RETRY_GUIDANCE.md) from `retryGuidance[jobId][routeId]`
+for deferred jobs. An optional `recheckAfter` tells the caller when to seek
+fresh usage for that route. Replan before acting. Both `plan` and `reserve`
+return this map, including an empty object when all jobs were assigned.
+
 [Metered proposals](WORKLOAD_PLANNING.md#paid-work) require both opt-ins, both
 positive caps, an explicit cost bound and fresh account USD. Active paid
 commitments consume the available budget. Credits, key limits and reported
