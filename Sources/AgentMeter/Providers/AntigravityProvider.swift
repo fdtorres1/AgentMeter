@@ -1,6 +1,6 @@
 import Foundation
 
-struct AntigravityProvider: UsageProvider {
+struct AntigravityProvider: CachedQuotaProvider {
     let id = "antigravity"
     let displayName = "Antigravity"
     let shortCode = "Ag"
@@ -36,6 +36,10 @@ struct AntigravityProvider: UsageProvider {
 
     var isDetected: Bool { detector() }
     var dashboardURL: URL? { URL(string: "https://antigravity.google") }
+
+    func quotaRefreshDate(for usage: ProviderUsage) -> Date? {
+        usage.asOf?.addingTimeInterval(AntigravityUsageCache.successTTL)
+    }
 
     func fetch() async throws -> ProviderUsage {
         try await fetch(forceRefresh: false)

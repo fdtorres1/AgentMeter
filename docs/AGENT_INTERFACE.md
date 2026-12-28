@@ -426,6 +426,20 @@ and Antigravity, explicit menu/CLI refresh (`agentmeter refresh` or the Refresh
 button) bypasses the five-minute success cache. Automatic polling retains
 caching; retries after failures wait through a one-minute cooldown.
 
+The repeating timer can start just before the first observation. With a
+60-second interval, the fifth tick can still see a cache age just under
+300 seconds. AgentMeter also schedules one check when the earliest visible
+Codex profile or Antigravity quota cache expires. It groups profiles already
+due and uses the normal cached fetch. A newer Codex session log does not
+move the app-server deadline. Overlapping reads share a request, including
+across a wake. Failed Codex polls count toward the five-minute limit and
+the primary profile can still read local logs. Failed checks leave retries
+to the regular refresh path. Sleep cancels the pending timer and wake
+checks visible providers again. No extra provider or CLI access is enabled.
+During a slow check, expired evidence remains ineligible. The separate
+[coordinator wait](COORDINATOR.md#waiting-for-fresh-evidence) can observe
+the next publication without requesting a refresh.
+
 For Claude Code (`claude`), every refresh rereads Claude Code’s saved limits.
 Check `state` and `asOf` even when `generatedAt` has just changed. At five
 minutes the reading becomes `stale`. Windows that have reset, readings older

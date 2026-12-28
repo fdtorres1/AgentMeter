@@ -37,6 +37,12 @@ protocol UsageProvider: Sendable {
     var dashboardURL: URL? { get }
 }
 
+/// Only providers whose normal automatic fetch has a fixed quota cache lifetime.
+/// A session log, a credits update and a successful cache hit cannot extend it.
+protocol CachedQuotaProvider: UsageProvider {
+    @MainActor func quotaRefreshDate(for usage: ProviderUsage) -> Date?
+}
+
 extension UsageProvider {
     func fetch(forceRefresh: Bool) async throws -> ProviderUsage { try await fetch() }
     func retryUsage() async throws -> ProviderUsage { try await fetch(forceRefresh: true) }

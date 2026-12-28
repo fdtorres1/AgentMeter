@@ -2,7 +2,7 @@ import Foundation
 
 /// Codex/ChatGPT usage via the Codex CLI app-server protocol, with session-log
 /// fallback for the primary account.
-struct CodexProvider: UsageProvider {
+struct CodexProvider: CachedQuotaProvider {
     let accountConfig: CodexAccountConfig?
     let id: String
     let displayName: String
@@ -26,6 +26,11 @@ struct CodexProvider: UsageProvider {
     }
 
     var isPrimary: Bool { accountConfig == nil }
+
+    @MainActor func quotaRefreshDate(for usage: ProviderUsage) -> Date? {
+        // A newer primary log can replace asOf without renewing identity.
+        CodexAccountCache.shared.nextPoll(for: id)
+    }
 
     @MainActor var accountEmail: String? {
         CodexAccountCache.shared.lastEmail(for: id)
@@ -61,18 +66,16 @@ struct CodexProvider: UsageProvider {
         now: Date,
         cache: CodexAccountCache,
         logReader: CodexUsageReader,
-        readAccount: (URL) async throws -> CodexAccountReading
+        readAccount: @escaping (URL) async throws -> CodexAccountReading
     ) async throws -> ProviderUsage {
         let providerID = id
         let primary = isPrimary
         let home = codexHome
 
-        let cached = await cache.cachedReading(
-            for: providerID,
-            maxAge: CodexAppServerClient.pollInterval,
-            now: now
-        )
-        if let cached {
+        do {
+            let cached = try await cache.read(for: providerID, now: now) {
+                try await readAccount(home)
+            }
             var usage = CodexAppServerClient.usage(from: cached.reading, now: cached.timestamp)
             if primary, var logUsage = try? logReader.readUsage(),
                let logAsOf = logUsage.asOf,
@@ -82,34 +85,12 @@ struct CodexProvider: UsageProvider {
             }
             usage.codexAccountIdentity = CodexAccountIdentity(email: cached.reading.email, observedAt: cached.timestamp)
             return usage
-        }
-
-        let readID = await cache.beginRead(for: providerID)
-        do {
-            let reading = try await readAccount(home)
-            DebugLog.write("codex app-server \(providerID): ok (email present: \(reading.email != nil), limits: \(reading.rateLimits != nil))")
-            let isCurrent = await cache.finishRead(reading, for: providerID, id: readID, at: now)
-            var usage = CodexAppServerClient.usage(from: reading, now: now)
-            if primary, var logUsage = try? logReader.readUsage(),
-               let logAsOf = logUsage.asOf,
-               logAsOf > now {
-                logUsage.codexCredits = usage.codexCredits
-                usage = logUsage
-            }
-            // A newer log can supply the numbers while the separate app-server
-            // observation still supplies recent identity for this home.
-            if isCurrent {
-                usage.codexAccountIdentity = CodexAccountIdentity(email: reading.email, observedAt: now)
-            }
-            return usage
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
-            await cache.finishRead(nil, for: providerID, id: readID, at: now)
-            DebugLog.write("codex app-server \(providerID): failed: \(error)")
+            DebugLog.write("codex app-server \(providerID): failed")
             if primary {
                 return try logReader.readUsage()
-            }
-            if case CodexAppServerError.notSignedIn = error {
-                throw CodexAppServerError.notSignedIn
             }
             throw error
         }
