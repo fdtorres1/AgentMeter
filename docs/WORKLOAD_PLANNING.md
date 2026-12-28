@@ -55,8 +55,37 @@ both local settings and a fresh request.
 | `prioritizeExpiringQuota` | `true` | Order included options by earliest reset, retaining caller order for ties. When false, use caller order. |
 | `minimumRemainingPercent` | `10` | Every applicable window must be strictly above this percentage, from 0 to 100. |
 | `maxConcurrentPerPool` | `1` | Allow 1–64 simultaneous jobs per shared pool, including active work. |
+| `maxConcurrentTotal` | Off (omitted) | **Settings only.** Allow 1–64 simultaneous jobs across all included and paid pools together. |
 | `allowMetered` | `false` | Both settings and request must explicitly enable metered work. |
 | `maxSpendUSD` | `0` | Both ceilings must be positive. The smaller ceiling covers all active paid work and proposals together. |
+
+### Limit total workers
+
+Turn on **Limit total workers across all pools** in Planning preferences
+and choose a maximum. New installs and upgrades start with this option off.
+The per-pool limit still applies. Neither a workload request nor a routing
+queue can set or override the total. Lowering it leaves running jobs and
+reservations intact. New work waits until the count falls below the limit.
+Turning it off removes the total constraint from subsequent plans and
+admissions, even with outstanding reservations.
+
+For example, with a total of three, one included job and one paid job
+already running leave room for one new job. The highest-priority eligible
+job wins. An alternative replaces its proposed assignment and consumes the
+same slot. A quota reset alone cannot free a slot.
+
+- `agentmeter recommend --json --request -` counts only `inFlight` and
+  the proposed jobs. It never reads the reservation ledger. Supply **all**
+  outstanding work each time. Independent recommendations can overlap.
+- [Coordinator](COORDINATOR.md) previews and admissions also count each
+  local hold once, even for pools absent from the queue. Declare only
+  additional outside work in `inFlight` on every call.
+- This coordinates cooperating clients sharing a ledger under one macOS
+  user on this Mac. Other users, other machines and unreported processes
+  are outside its scope. Older helpers may ignore the setting. Check for
+  `workloadLimits.maxConcurrentTotal` in each helper's `capabilities --json`
+  before relying on enforcement. Its value is the supported maximum, not
+  the user's setting.
 
 ### Paid work
 
@@ -141,6 +170,7 @@ The [response schema](schemas/workload-response.schema.json) uses
 | `included_quota`, `above_reserve`, `grouped_profiles`, `excludes_opus` | Respect the group and scope. A route marked `excludes_opus` cannot justify an Opus job. |
 | `metered_authorized`, `within_budget` | Recheck and enforce both limits before starting. |
 | `pool_slots_full`, `below_reserve`, `exhausted`, `quota_exhausted` | Wait for a slot or fresh headroom. |
+| `total_slots_full` | Wait for work to finish across any pool. Update `inFlight`, release confirmed completed holds and replan. |
 | `unknown_pool`, `ambiguous_pool`, `unknown_funding`, `excluded_pool` | Verify profile bindings, scope and engine support. |
 | `missing_reset` | Check Antigravity's `/usage` and refresh AgentMeter. Require fresh, complete reset data for that pool. Never infer availability from 0% used. |
 | `invalid_windows`, `stale_observation`, `reset_passed`, `unverified_identity` and other engine exclusions | Resolve the missing evidence and evaluate again. Treat unfamiliar exclusions as blocked. |

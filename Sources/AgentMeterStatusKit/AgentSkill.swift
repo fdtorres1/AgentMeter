@@ -124,6 +124,10 @@ is running.
    assignment in `inFlight`. Declare those routes too. Use unique job IDs.
 2. Omit `policy` to keep local defaults for included work. Initially each
    window must have more than 10% left and each pool gets one concurrent job.
+   The optional Settings-only `planningPolicy.maxConcurrentTotal` counts
+   included and paid jobs together. Never send it in a request. Check for
+   `workloadLimits.maxConcurrentTotal` in each helper's capabilities before
+   relying on it. The read-only helper sees only the work you declare.
    Preserve the user's reserves and priorities. Treat `excludes_opus` as a
    restriction on which jobs can use the shared Claude pool.
 3. Leave paid routes disabled unless explicitly authorized. They require
@@ -220,7 +224,9 @@ the waiting queue. Check the final plan, funding, targets and any new
 reservations even after timeout. Stale active work can still block planning.
 
 For deferred jobs, read `retryGuidance[jobId][routeId].actions`.
-`wait_for_slot` needs completion or release. For `check_usage_after_reset`,
+`wait_for_slot` needs completion or release. For `total_slots_full`,
+work in any pool can free a slot. Update outside work and release only
+confirmed terminal holds before replanning. For `check_usage_after_reset`,
 seek fresh measurements at or after `recheckAfter` and replan. Use at most
 one timed check per continuous deferral. Otherwise wait for a relevant
 change in evidence, active work, permissions, policy or route availability.

@@ -29,7 +29,7 @@ object. The original plan and raw `agentmeter` v1 JSON are unchanged.
 
 | Action | When to re-evaluate |
 | --- | --- |
-| `wait_for_slot` | A relevant shared-pool slot becomes available after a completion or release. Use current active commitments and usage in the new plan. |
+| `wait_for_slot` | For `pool_slots_full`, wait for capacity in that shared pool. For `total_slots_full`, completion in any pool can help. Release confirmed terminal holds, update outside work and replan when capacity is available. Neither reason supplies a retry time. |
 | `check_usage_after_reset` | At or after `recheckAfter`, seek a fresh observation and replan with measurements from after the applicable resets. |
 | `refresh_usage` | Fresh, usable evidence is available. This covers stale or missing observations, identity observations needing renewal, incomplete or malformed windows, a passed reset, and quota blocks with unreliable reset timing. |
 | `fix_binding` | The operator verifies or corrects the worker's provider profile, pool or binding and resolves any ambiguity. |

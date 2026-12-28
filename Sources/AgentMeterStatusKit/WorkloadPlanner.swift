@@ -144,6 +144,7 @@ private struct QueueEntry {
 private struct Ledger {
     let policy: WorkloadPolicy
     private let limits: [String: Int]
+    private let selectionLimit: Int?
     private let ceiling: Decimal
     private var active: [String: Int]
     private var committed: [String: Decimal]
@@ -160,6 +161,9 @@ private struct Ledger {
         committed = commitments.costs
         total = commitments.total
         limits = commitments.limits
+        selectionLimit = policy.maxConcurrentTotal.map {
+            $0 - commitments.slots.values.reduce(0, +) - activeWork.count
+        }
         ceiling = min(policy.maxSpendUSD, commitments.ceiling ?? policy.maxSpendUSD)
         for work in activeWork {
             guard let binding = bindings[work.routeId], let key = binding.key else {
@@ -182,7 +186,12 @@ private struct Ledger {
         }
     }
 
+    // Count jobs, not routes. Removing a winner for reassignment or an
+    // alternative returns exactly its own slot, including across funding types.
+    var totalFull: Bool { selectionLimit.map { selected.count >= $0 } ?? false }
+
     func blocker(for option: Option) -> String? {
+        if totalFull { return "total_slots_full" }
         let key = option.key
         let limit = min(policy.maxConcurrentPerPool, limits[key] ?? policy.maxConcurrentPerPool)
         if active[key, default: 0] + (occupants[key]?.count ?? 0) >= limit {
@@ -240,6 +249,8 @@ private struct Matching {
             return a.job.jobId < b.job.jobId
         }
         for job in order {
+            // No alternating path can increase the total number of slots.
+            if ledger.totalFull { break }
             var visited = Set<String>()
             if ledger.policy.preferSubscriptions, augment(job, includedOnly: true, visited: &visited) { continue }
             visited.removeAll()

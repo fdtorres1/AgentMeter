@@ -112,6 +112,9 @@ snapshot or outcomes into a real deployment.
 
 ## Checks beyond JSON Schema
 
+- `workloadLimits.maxConcurrentTotal` advertises support for a Settings-only
+  total worker limit up to 64. Older helpers can omit it. Never put this
+  field in a request, routing queue or quota policy.
 - Enforce `limits` and `workloadLimits` on raw UTF-8, including whitespace.
   Require regular files with no final symlink, unique keys and no trailing
   commas. Except for the [T3 catalog](T3_ROUTE_DISCOVERY.md), use literal

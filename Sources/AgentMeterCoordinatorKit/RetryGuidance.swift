@@ -148,7 +148,7 @@ private struct RetryEvidence {
 
     private static func action(for reason: String) -> RetryAction {
         switch reason {
-        case "pool_slots_full":
+        case "pool_slots_full", "total_slots_full":
             return .waitForSlot
         case "stale_observation", "missing_observation", "future_observation", "future_snapshot", "not_ready",
              "unverified_identity", "identity_unverified", "expired_identity", "unknown_identity",

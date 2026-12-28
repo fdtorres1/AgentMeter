@@ -308,8 +308,8 @@
 	<string>Couldn't install the command-line tool: %@</string>
 	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
 	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
-	<key>Count running jobs toward the limit. Profiles that share a quota count together.</key>
-	<string>Count running jobs toward the limit. Profiles that share a quota count together.</string>
+	<key>Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots.</key>
+	<string>Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots.</string>
 	<key>Ctx %@</key>
 	<string>Ctx %@</string>
 	<key>Default (~/.codex)</key>
@@ -454,6 +454,8 @@
 	<string>Likely cold</string>
 	<key>Likely warm</key>
 	<string>Likely warm</string>
+	<key>Limit total workers across all pools</key>
+	<string>Limit total workers across all pools</string>
 	<key>Limited history. Waiting for a new completed request.</key>
 	<string>Limited history. Waiting for a new completed request.</string>
 	<key>Limited key</key>
@@ -478,6 +480,8 @@
 	<string>Maximum per plan (USD)</string>
 	<key>Maximum total cost (USD)</key>
 	<string>Maximum total cost (USD)</string>
+	<key>Maximum total workers</key>
+	<string>Maximum total workers</string>
 	<key>Measured reuse</key>
 	<string>Measured reuse</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
@@ -614,6 +618,8 @@
 	<string>Profiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</string>
+	<key>Profiles that share a quota count together. Agents can adjust this limit per request.</key>
+	<string>Profiles that share a quota count together. Agents can adjust this limit per request.</string>
 	<key>Provider checked %@</key>
 	<string>Provider checked %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
@@ -770,8 +776,6 @@
 	<string>T3 profile %d</string>
 	<key>The key was rejected by Venice.</key>
 	<string>The key was rejected by Venice.</string>
-	<key>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</key>
-	<string>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>These slots stay reserved. Check job outcomes before releasing them.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>

@@ -351,6 +351,44 @@ final class ReservationTests: XCTestCase {
         XCTAssertEqual(attempts, [initial & ~O_CREAT])
     }
 
+    func testIndependentAdmissionCountsHoldsOutsideWorkAndEveryNewClaim() throws {
+        let held = try ledger.reserve { _, _ in try proposal("held", provider: alias, slots: 4) }
+        let outside = ReservationInFlight(jobId: "external", providerId: "codex", pool: "shared")
+        let a = try proposal("a", provider: "openrouter", cost: 1, cap: 3)
+        let b = try proposal("b", provider: "deepseek", cost: 2, cap: 3)
+        func batch(_ limit: Int) -> ReservationProposal {
+            let policy = WorkloadPolicy(maxConcurrentPerPool: 4, maxConcurrentTotal: limit,
+                                        allowMetered: true, maxSpendUSD: 3)
+            return ReservationProposal(report: a.report, policy: policy, claims: a.claims + b.claims,
+                                       inFlight: [outside])
+        }
+        fails(.full, try ledger.reserve { _, _ in batch(3) })
+        XCTAssertEqual(try ledger.reservations(), held)
+        let admitted = try ledger.reserve { _, _ in batch(4) }
+        XCTAssertEqual(admitted.map(\.jobId), ["a", "b"])
+        XCTAssertEqual(try ledger.reservations(), held + admitted)
+        XCTAssertFalse(try String(contentsOf: data, encoding: .utf8).contains("maxConcurrentTotal"))
+    }
+
+    func testConcurrentIndependentPoolsCompeteForOneTotalSlot() throws {
+        let proposals = try (0..<12).map { index -> ReservationProposal in
+            let job = "job\(index)"
+            let p = index.isMultiple(of: 2) ? try proposal(job, slots: 12)
+                : try proposal(job, provider: "openrouter", slots: 12, cost: 1, cap: 12)
+            var policy = p.policy
+            policy.maxConcurrentTotal = 1
+            return .init(report: p.report, policy: policy, claims: p.claims)
+        }
+        DispatchQueue.concurrentPerform(iterations: proposals.count) { index in
+            do {
+                _ = try self.ledger.reserve { _, _ in proposals[index] }
+            } catch {
+                XCTAssertEqual(error as? ReservationError, .full)
+            }
+        }
+        XCTAssertEqual(try ledger.reservations().count, 1)
+    }
+
     func testConcurrentFirstAdmissionsThroughBothAliases() throws {
         let proposals = try (0..<12).map { try proposal("job\($0)", provider: $0.isMultiple(of: 2) ? alias : "codex") }
         DispatchQueue.concurrentPerform(iterations: proposals.count) { index in

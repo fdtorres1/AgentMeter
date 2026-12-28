@@ -6,7 +6,7 @@ import AgentMeterStatusKit
 
 final class WorkloadSettingsTests: XCTestCase {
     func testWritingPlanningDefaultsKeepsStatusSchemaCompatible() throws {
-        let policy = WorkloadPolicy(minimumRemainingPercent: 40, maxConcurrentPerPool: 5)
+        let policy = WorkloadPolicy(minimumRemainingPercent: 40, maxConcurrentPerPool: 5, maxConcurrentTotal: 2)
         let snapshot = StatusSnapshotWriter.makeSnapshot(providers: [], appVersion: "test", planningPolicy: policy)
         let wire = try StatusJSON.encode(snapshot)
         let restored = try StatusJSON.decode(wire)
@@ -33,6 +33,44 @@ final class WorkloadSettingsTests: XCTestCase {
             draft.policy.allowMetered = false
             XCTAssertEqual(draft.validated, WorkloadPolicy())
         }
+    }
+
+    @MainActor
+    func testUpgradeAndDisablePreserveIndependentPreferences() async throws {
+        let name = "WorkloadSettingsTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let key = "workloadPolicy.v1"
+        let legacy = Data("""
+        {"preferSubscriptions":false,"prioritizeExpiringQuota":true,"minimumRemainingPercent":22,
+         "maxConcurrentPerPool":6,"allowMetered":true,"maxSpendUSD":2.25}
+        """.utf8)
+        defaults.set(legacy, forKey: key)
+        let store = SettingsStore(defaults: defaults)
+        let original = WorkloadPolicy(preferSubscriptions: false, minimumRemainingPercent: 22,
+                                      maxConcurrentPerPool: 6, allowMetered: true, maxSpendUSD: 2.25)
+        XCTAssertEqual(store.workloadPolicy, original)
+        XCTAssertEqual(defaults.data(forKey: key), legacy)
+        var draft = WorkloadSettingsDraft(policy: original)
+        XCTAssertFalse(draft.limitsTotal)
+        draft.limitsTotal = true
+        XCTAssertEqual(draft.validated?.maxConcurrentTotal, 1)
+        draft.totalLimit = 64
+        XCTAssertEqual(store.workloadPolicy, original)
+        store.saveWorkloadPolicy(try XCTUnwrap(draft.validated))
+        XCTAssertEqual(SettingsStore(defaults: defaults).workloadPolicy.maxConcurrentTotal, 64)
+        for invalid in [-1, 0, 65] {
+            draft.totalLimit = invalid
+            XCTAssertNil(draft.validated)
+            store.saveWorkloadPolicy(draft.policy)
+            XCTAssertEqual(store.workloadPolicy.maxConcurrentTotal, 64)
+        }
+        draft.limitsTotal = false
+        store.saveWorkloadPolicy(try XCTUnwrap(draft.validated))
+        XCTAssertEqual(SettingsStore(defaults: defaults).workloadPolicy, original)
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: XCTUnwrap(defaults.data(forKey: key))) as? NSDictionary,
+                       try JSONSerialization.jsonObject(with: legacy) as? NSDictionary)
+        XCTAssertNil(WorkloadPolicy().maxConcurrentTotal)
     }
 
     @MainActor
@@ -63,10 +101,25 @@ final class WorkloadSettingsTests: XCTestCase {
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         defer { window.close() }
-        for (name, policy) in [("included", WorkloadPolicy()), ("invalid", WorkloadPolicy(allowMetered: true)),
+        for language in ["en", "es"] {
+            let bundle = try XCTUnwrap(Bundle(path: XCTUnwrap(Bundle.module.path(forResource: language, ofType: "lproj"))))
+            let locale = Locale(identifier: language == "en" ? "en_US" : "es_ES")
+            try await render(window, language: language, bundle: bundle, locale: locale)
+        }
+    }
+
+    @MainActor
+    private func render(_ window: NSWindow, language: String, bundle: Bundle, locale: Locale) async throws {
+        for (name, policy) in [("included", WorkloadPolicy()), ("limited", WorkloadPolicy(maxConcurrentTotal: 1)),
+                               ("invalid", WorkloadPolicy(maxConcurrentTotal: 64, allowMetered: true)),
                                ("paid", WorkloadPolicy(minimumRemainingPercent: 100, maxConcurrentPerPool: 64,
-                                                      allowMetered: true, maxSpendUSD: 1_000_000))] {
-            let host = NSHostingView(rootView: WorkloadSettings(policy: policy) { _ in XCTFail("Unexpected save") })
+                                                      maxConcurrentTotal: 64, allowMetered: true, maxSpendUSD: 1_000_000))] {
+            let sheet = WorkloadSettings(policy: policy, locale: locale,
+                                         localize: { String(localized: $0, bundle: bundle) }) { _ in
+                XCTFail("Unexpected save")
+            }
+            let host = NSHostingView(rootView: sheet.background(Color(nsColor: .windowBackgroundColor))
+                .environment(\.locale, locale))
             window.contentView = host
             for _ in 0..<4 {
                 host.setFrameSize(host.fittingSize)
@@ -76,11 +129,12 @@ final class WorkloadSettingsTests: XCTestCase {
             XCTAssertEqual(host.fittingSize.width, 456, accuracy: 1)
             XCTAssertGreaterThan(host.fittingSize.height, 300)
             XCTAssertLessThan(host.fittingSize.height, 550)
-            if let path = ProcessInfo.processInfo.environment["AGENTMETER_118_RENDER_DIR"] {
+            if let path = ProcessInfo.processInfo.environment["AGENTMETER_122_RENDER_DIR"], path.hasPrefix("/") {
                 let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-                try data.write(to: URL(fileURLWithPath: path).appendingPathComponent("planning-\(name).png"))
+                try data.write(to: URL(fileURLWithPath: path).appendingPathComponent("planning-\(language)-\(name).png"),
+                               options: .atomic)
             }
         }
     }

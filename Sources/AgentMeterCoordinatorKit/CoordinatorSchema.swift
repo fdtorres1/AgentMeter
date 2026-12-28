@@ -396,6 +396,7 @@ enum CoordinatorSchema: String, CaseIterable {
         "maxEligibilityEntries": 8192,
         "maxEligibleRoutesPerJob": 128,
         "maxConcurrentPerPool": 64,
+        "maxConcurrentTotal": 64,
         "maxCostUSD": 1000000,
         "maxPriority": 1000000,
         "maxIdentifierBytes": 64,

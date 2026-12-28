@@ -7,6 +7,7 @@
     "prioritizeExpiringQuota": true,
     "minimumRemainingPercent": 25,
     "maxConcurrentPerPool": 2,
+    "maxConcurrentTotal": 2,
     "allowMetered": true,
     "maxSpendUSD": 1.25
   },
