@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current development
-line is 1.21.x (see CHANGELOG.md). Run the full suite with `swift test`.
+line is 1.22.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -76,6 +76,10 @@ announcement drafts, environment specifics) and complements this file.
   fresh account USD before suggesting paid work. The execution system owns
   actual spending. Keep docs/WORKLOAD_PLANNING.md, docs/schemas,
   examples, synthetic tests and the embedded agent skill aligned.
+- `maxConcurrentTotal` is a Settings-only limit across included and paid
+  pools. Omit it when disabled (the default). Respect it in planning and
+  admission, counting holds and outside work once. A client cannot override
+  it. Keep per-pool caps independent. See docs/WORKLOAD_PLANNING.md.
 - `AgentMeterCoordinatorKit` and the separate signed helper
   `Contents/Helpers/agentmeter-coordinator` consume operator-verified T3
   bindings or task preferences. `routes discover` reads a supplied T3
@@ -83,9 +87,24 @@ announcement drafts, environment specifics) and complements this file.
   profile, funding, model, pool and task. Keep `capabilities --json` and
   `schema NAME` independent of stdin, settings, usage and the ledger.
   See docs/COORDINATOR_DISCOVERY.md and docs/T3_ROUTE_DISCOVERY.md.
+- Settings checks and repairs both command-line helpers independently.
+  Keep user files and package-managed links intact. Guided T3 setup works
+  offline and requires operator confirmation of every routing choice.
+  Usage Details previews up to eight tasks with the saved preferences,
+  the current opt-in snapshot and local holds. Propose included work only.
+  Invalidate advice on expiry, loss of access or a changed file.
+  See docs/ROUTING_PREFERENCES.md.
+- `agentmeter-coordinator mcp` serves two read-only tools over local stdio.
+  Accept file paths only at startup. Keep discovery offline and recheck
+  snapshot access on each tool call. Use the shared coordinator for previews.
+  Return route indexes and retry guidance without profile, worker or job IDs.
+  Never refresh, reserve, launch work or modify a client's configuration.
+  Verify framing with `python3 scripts/check-mcp.py <helper>`.
+  See docs/MCP.md.
 - `plan` inspects active holds. `reserve` replans under the writer lock.
   `--wait-for-fresh` waits for relevant local evidence outside that lock.
-  `--quota-policy` applies to one call. Preserve reserves across aliases,
+  For plan and reserve, `--quota-policy` applies to one call. MCP rereads
+  the startup policy file on each preview. Preserve reserves across aliases,
   check every window and use the limiting reset for burn ordering.
   Keep retry guidance and policy details outside the nested v1 plan.
   No automatic dispatch, provider access, refresh requests or spending.

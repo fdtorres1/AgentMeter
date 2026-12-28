@@ -140,9 +140,13 @@ for the independent observation time.
 - **Plan work across subscriptions** — let a coordinator ask which quotas
   are available, see why a route is blocked and [plan a queue of jobs](docs/WORKLOAD_PLANNING.md).
   The CLI uses the same local observations as the menu.
-- **Coordinate local workers** — discover T3 routes, protect quota for
-  interactive use and prioritize capacity that resets soon. Check shared
-  reservations in **Usage Details** and see when to retry deferred work.
+- **Coordinate local workers** — verify T3 routes, protect quota for
+  interactive use and prioritize capacity that resets soon. Optionally
+  [limit total workers](docs/WORKLOAD_PLANNING.md#limit-total-workers)
+  across subscriptions and wallets. This limit is off by default.
+- **Preview a queue** — compare assignments and see why a job has to
+  wait in **Usage Details**. A compatible agent can also ask for a
+  [read-only preview over MCP](docs/MCP.md).
 - **Bilingual** — English and Spanish, following your macOS language.
 
 ### Before a quota reset
@@ -365,6 +369,13 @@ You can also [prepare preferences with the CLI](docs/ROUTING_PREFERENCES.md).
 Verify which account, model and funding source each worker uses and which
 tasks it can handle. Repeat this check after an account change, even if the
 T3 IDs stayed the same. Sample IDs are fictional.
+
+To try a queue in the app, open **Usage Details** (⌘D) →
+**Preview T3 Routing…** and select your saved preferences. Add up to eight
+tasks and change their priorities. [Inspect alternatives and retry
+guidance](docs/ROUTING_PREFERENCES.md#preview-routes-in-usage-details)
+before assigning work. The preview counts holds and suggests included
+quota only. It never reserves a slot or starts a worker.
 
 Supply opaque job IDs, task types and priorities in a
 [queue](docs/coordinator/routing-queue.json). Leave prompts, account

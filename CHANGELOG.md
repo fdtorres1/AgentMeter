@@ -7,6 +7,18 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Added
 
+- Set an optional limit of 1–64 workers across all pools in Planning
+  preferences. The limit is off by default for new installs and upgrades.
+  Active reservations and outside work count toward the limit.
+- Install or repair both command-line tools from Settings. Check each
+  tool's installation status and preserve existing package-managed links.
+- Open a T3 catalog in Settings, verify the worker and funding for each
+  route, and save task preferences without hand-editing JSON.
+- Preview up to eight tasks in Usage Details. Change priorities, compare
+  eligible subscriptions and see why alternatives have to wait.
+- Connect a local MCP client to `agentmeter-coordinator mcp` for read-only
+  quota rankings, workload previews and guidance on when to replan.
+  The helper runs only while the client is connected.
 - `agentmeter-coordinator capabilities --json` describes supported command
   forms, inputs, outputs, limits, side effects and error codes. Use
   `schema NAME` to export any of its 18 JSON schemas offline.
