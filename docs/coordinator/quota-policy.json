@@ -1,0 +1,7 @@
+{
+  "quotaPolicyVersion": 1,
+  "burnBeforeResetMinutes": 60,
+  "reserves": [
+    {"providerId": "codex", "pool": "shared", "minimumRemainingPercent": 20}
+  ]
+}

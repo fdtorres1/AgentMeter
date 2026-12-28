@@ -1,5 +1,26 @@
 import Foundation
 
+/// Optional coordinator constraints keyed by the report's shared pool, never by route.
+/// A nil rank table preserves v1 ordering. Equal or absent ranks retain input order.
+package struct WorkloadPoolRules: Sendable {
+    package var reserves: [String: Double] = [:]
+    package var burnRanks: [String: Int]?
+
+    package init() {}
+
+    package func minimum(for key: String, policy: WorkloadPolicy) -> Double {
+        max(policy.minimumRemainingPercent, reserves[key] ?? 0)
+    }
+
+    package func admissionThreshold(for key: String, policy: WorkloadPolicy) -> Double {
+        let floor = minimum(for: key, policy: policy)
+        guard reserves[key] != nil else { return floor }
+        // The engine computes remaining as 100 - used. Compare against the
+        // same round trip so 79.6% used cannot sneak past a 20.4% reserve.
+        return max(floor, 100 - (100 - floor))
+    }
+}
+
 /// Already validated, per-pool commitments supplied by the local coordinator.
 /// These are independent of the caller's explicit inFlight rows.
 package struct WorkloadCommitments {
@@ -24,7 +45,7 @@ public enum WorkloadPlanner {
     /// Only pass the result of WorkloadRequest.decode so route IDs are unique and all bounds hold.
     package static func plan(
         validated input: WorkloadRequest, report: RecommendationReport, defaults: WorkloadPolicy,
-        commitments: WorkloadCommitments = .init()
+        commitments: WorkloadCommitments = .init(), poolRules: WorkloadPoolRules = .init()
     ) throws -> (plan: WorkloadPlan, policy: WorkloadPolicy) {
         let policy = try input.resolvedPolicy(defaults)
         guard report.recommendationVersion == RecommendationReport.currentVersion, report.advisory,
@@ -32,7 +53,8 @@ public enum WorkloadPlanner {
             throw WorkloadValidationError.invalidReport
         }
         let bindings = WorkloadBinding.resolve(report, routes: input.routes)
-        var matching = try Matching(input: input, bindings: bindings, policy: policy, commitments: commitments)
+        var matching = try Matching(input: input, bindings: bindings, policy: policy, commitments: commitments,
+                                    poolRules: poolRules)
         matching.assign()
         let decisions = input.jobs.indices.map { matching.decision(for: $0) }
         var seen = Set<String>()
@@ -66,7 +88,7 @@ private struct QueueEntry {
 
     init(
         job: WorkloadRequest.Job, routes: [String: WorkloadRequest.Route],
-        bindings: [String: WorkloadBinding], ledger: Ledger
+        bindings: [String: WorkloadBinding], ledger: Ledger, poolRules: WorkloadPoolRules
     ) {
         self.job = job
         var options = [Option]()
@@ -82,7 +104,7 @@ private struct QueueEntry {
             }
             var cost: Decimal?
             if let remaining = pool.remainingPercent {
-                guard remaining > ledger.policy.minimumRemainingPercent else {
+                guard remaining > poolRules.admissionThreshold(for: pool.poolKey, policy: ledger.policy) else {
                     reject(remaining == 0 ? "exhausted" : "below_reserve")
                     continue
                 }
@@ -102,7 +124,9 @@ private struct QueueEntry {
         blocked = rejected
         scarcity = Set(options.map(\.key)).count
         var included = options.filter { $0.cost == nil }
-        if ledger.policy.prioritizeExpiringQuota {
+        if let ranks = poolRules.burnRanks {
+            included.sort { ranks[$0.key, default: .max] < ranks[$1.key, default: .max] }
+        } else if ledger.policy.prioritizeExpiringQuota {
             included.sort { ($0.pool.earliestResetAt ?? .distantFuture) < ($1.pool.earliestResetAt ?? .distantFuture) }
         }
         if ledger.policy.preferSubscriptions {
@@ -198,12 +222,14 @@ private struct Matching {
 
     init(
         input: WorkloadRequest, bindings: [String: WorkloadBinding], policy: WorkloadPolicy,
-        commitments: WorkloadCommitments
+        commitments: WorkloadCommitments, poolRules: WorkloadPoolRules
     ) throws {
         let routes = Dictionary(uniqueKeysWithValues: input.routes.map { ($0.routeId, $0) })
         let initial = try Ledger(policy, activeWork: input.inFlight, bindings: bindings, commitments: commitments)
         ledger = initial
-        queue = input.jobs.map { QueueEntry(job: $0, routes: routes, bindings: bindings, ledger: initial) }
+        queue = input.jobs.map {
+            QueueEntry(job: $0, routes: routes, bindings: bindings, ledger: initial, poolRules: poolRules)
+        }
     }
 
     mutating func assign() {

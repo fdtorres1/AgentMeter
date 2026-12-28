@@ -1,7 +1,7 @@
 import AgentMeterStatusKit
 import Foundation
 
-private func validBinding(_ provider: String, pool: String, key: String, funding: String) -> Bool {
+func validBinding(_ provider: String, pool: String, key: String, funding: String) -> Bool {
     if funding == "metered" {
         return ["openrouter", "deepseek", "venice", "moonshot"].contains(provider)
             && pool == "wallet" && key == "\(provider)/wallet"
@@ -143,8 +143,9 @@ extension ReservationProposal {
                     throw ReservationError.balance
                 }
             } else {
+                let minimum = poolRules.admissionThreshold(for: key, policy: policy)
                 guard !pool.windows.isEmpty, pool.windows.allSatisfy({
-                    $0.resetsAt >= until && $0.remainingPercent > policy.minimumRemainingPercent
+                    $0.resetsAt >= until && $0.remainingPercent > minimum
                         && $0.remainingPercent <= 100
                 }) else { throw ReservationError.unavailable }
             }

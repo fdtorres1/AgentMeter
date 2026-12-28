@@ -60,9 +60,12 @@ struct FreshEvidence {
 
     /// No plan was possible. Look for stale required evidence, including
     /// the original canonical profile of a held alias outside today's queue.
-    init(request: WorkloadRequest, snapshot: StatusSnapshot, at now: Date, active: [ReservationRecord]) {
+    init(request: WorkloadRequest, snapshot: StatusSnapshot, at now: Date, active: [ReservationRecord],
+         quotaPolicy: QuotaPolicy? = nil) {
         let routes = Dictionary(uniqueKeysWithValues: request.routes.map { ($0.routeId, $0) })
         var required = Set(active.flatMap { [$0.poolKey, "\($0.providerId)/\($0.pool)"] })
+        // A protected alias can be outside both the route list and the active ledger.
+        if let quotaPolicy { required.formUnion(quotaPolicy.reserves.map(\.address)) }
         for work in request.inFlight {
             guard let route = routes[work.routeId], (route.pool == "wallet") == (work.maxCostUSD != nil) else { return }
             required.insert("\(route.providerId)/\(route.pool)")

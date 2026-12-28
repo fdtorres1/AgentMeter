@@ -28,7 +28,13 @@ public enum RetryGuidance {
     public static func evaluate(
         plan: WorkloadPlan, report: RecommendationReport, policy: WorkloadPolicy
     ) -> ByJob {
-        let evidence = RetryEvidence(plan: plan, report: report, policy: policy)
+        evaluate(plan: plan, report: report, policy: policy, poolRules: .init())
+    }
+
+    static func evaluate(
+        plan: WorkloadPlan, report: RecommendationReport, policy: WorkloadPolicy, poolRules: WorkloadPoolRules
+    ) -> ByJob {
+        let evidence = RetryEvidence(plan: plan, report: report, policy: policy, poolRules: poolRules)
         var jobs: ByJob = [:]
         for job in plan.decisions where job.decision == "defer" {
             var routes: [String: RetryRouteGuidance] = [:]
@@ -47,12 +53,14 @@ private struct RetryEvidence {
 
     let now: Date
     let policy: WorkloadPolicy
+    let poolRules: WorkloadPoolRules
     let pools: [String: [RecommendationPool]]
     let excludedKeys: Set<String>
 
-    init(plan: WorkloadPlan, report: RecommendationReport, policy: WorkloadPolicy) {
+    init(plan: WorkloadPlan, report: RecommendationReport, policy: WorkloadPolicy, poolRules: WorkloadPoolRules) {
         now = plan.evaluatedAt
         self.policy = policy
+        self.poolRules = poolRules
         guard plan.recommendationVersion == 1, report.recommendationVersion == 1,
               plan.advisory, report.advisory, now == report.evaluatedAt,
               now.timeIntervalSince1970.isFinite, report.generatedAt.timeIntervalSince1970.isFinite,
@@ -85,10 +93,11 @@ private struct RetryEvidence {
         }
         var recheckAfter: Date?
         if !quota.isEmpty {
-            if !(0..<100).contains(policy.minimumRemainingPercent) {
+            let minimum = poolRules.admissionThreshold(for: candidate.poolKey ?? "", policy: policy)
+            if !(0..<100).contains(minimum) {
                 // Even a fully reset window cannot pass a strict 100% reserve.
                 actions.insert(.reviewPolicy)
-            } else if actions.isEmpty, let pool, let reset = latestBlockingReset(in: pool, reasons: quota) {
+            } else if actions.isEmpty, let pool, let reset = latestBlockingReset(in: pool, reasons: quota, minimum: minimum) {
                 actions.insert(.checkUsageAfterReset)
                 recheckAfter = reset
             } else {
@@ -99,7 +108,7 @@ private struct RetryEvidence {
         return RetryRouteGuidance(actions: actions.sorted { $0.rawValue < $1.rawValue }, recheckAfter: recheckAfter)
     }
 
-    private func latestBlockingReset(in pool: RecommendationPool, reasons: Set<String>) -> Date? {
+    private func latestBlockingReset(in pool: RecommendationPool, reasons: Set<String>, minimum: Double) -> Date? {
         guard pool.funding == "included", let measured = pool.measuredAt, measured <= now,
               now.timeIntervalSince(measured) < QuotaRules.freshness,
               let expiry = pool.validUntil, expiry.timeIntervalSince1970.isFinite, expiry > now else { return nil }
@@ -114,7 +123,7 @@ private struct RetryEvidence {
               let lowest = windows.map(\.remainingPercent).min(),
               pool.remainingPercent == nil || pool.remainingPercent == lowest else { return nil }
 
-        let blocked = windows.filter { $0.remainingPercent <= policy.minimumRemainingPercent }
+        let blocked = windows.filter { $0.remainingPercent <= minimum }
         if reasons.contains("below_reserve"), !blocked.contains(where: { $0.remainingPercent > 0 }) { return nil }
         if reasons.contains("exhausted") || reasons.contains("quota_exhausted") {
             guard lowest == 0 else { return nil }

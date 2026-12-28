@@ -41,6 +41,9 @@ package enum CoordinatorCommand {
     With --preferences, supply queueVersion 1, jobs (jobId, taskType, priority)
     and inFlight. Each job can narrow its saved list with eligibleRouteIds.
     Check the exact instance and model in T3 before relying on a target.
+    Plan and reserve accept --quota-policy FILE with either routing format.
+    Set per-pool reserves and optionally burnBeforeResetMinutes (1–1440)
+    to favor usable included headroom. See docs/QUOTA_POLICY.md.
     Plan and reserve accept --wait-for-fresh SECONDS (1–60, default immediate).
     This watches local observations only. It never requests a refresh.
     Deferred jobs have retryGuidance[JOB][ROUTE] and no target. Replan on a
@@ -105,7 +108,7 @@ package enum CoordinatorCommand {
                 else { throw CoordinatorFailure.invalidArguments }
                 return try success(Release(released: ledger.release(id: id)))
             }
-            let (source, waitSeconds) = try routingSource(arguments)
+            let (source, waitSeconds, quotaPath) = try routingSource(arguments)
             let inputData: Data
             switch source {
             case .bindings:
@@ -119,6 +122,13 @@ package enum CoordinatorCommand {
             }
             // Finish reading and validating untrusted input before opening a writer lock.
             var (request, routes) = try resolve(source, inputData)
+            func loadQuotaPolicy() throws -> QuotaPolicy? {
+                guard let quotaPath else { return nil }
+                return try QuotaPolicy.decode(readFile(quotaPath, limit: QuotaPolicy.maxBytes,
+                                                       unreadable: QuotaPolicyError.unreadable,
+                                                       oversized: QuotaPolicyError.tooLarge))
+            }
+            var quotaPolicy = try loadQuotaPolicy()
             func snapshotBytes() throws -> Data {
                 let failure = RecommendationCommand.Failure.snapshotUnreadable
                 guard snapshotURL.isFileURL else { throw failure }
@@ -138,7 +148,8 @@ package enum CoordinatorCommand {
                 let pending: FreshEvidence
                 do {
                     let first = try CoordinatorPlanning.evaluate(
-                        request: request, routes: routes, active: active, loadSnapshot: { snapshot }, now: { instant }
+                        request: request, routes: routes, active: active, quotaPolicy: quotaPolicy,
+                        loadSnapshot: { snapshot }, now: { instant }
                     )
                     let evidence = FreshEvidence(first, snapshot: snapshot, active: active, reserving: !dryRun)
                     if evidence.isEmpty && dryRun { return try success(first.preview) }
@@ -146,9 +157,10 @@ package enum CoordinatorCommand {
                 } catch {
                     // Stale active work can prevent the planner from producing
                     // decisions at all. Never remove it to manufacture a preview.
-                    guard error as? ReservationError == .unavailable ||
+                    guard error as? QuotaPolicyError == .unavailable || error as? ReservationError == .unavailable ||
                             error as? WorkloadValidationError == .invalidInFlight else { throw error }
-                    pending = FreshEvidence(request: request, snapshot: snapshot, at: instant, active: active)
+                    pending = FreshEvidence(request: request, snapshot: snapshot, at: instant, active: active,
+                                            quotaPolicy: quotaPolicy)
                     guard !pending.isEmpty else { throw error }
                 }
                 if !pending.isEmpty {
@@ -163,25 +175,30 @@ package enum CoordinatorCommand {
                         }
                     }
                     (request, routes) = updated
+                    if dryRun { quotaPolicy = try loadQuotaPolicy() }
                 }
             }
             if dryRun {
                 let evaluation = try CoordinatorPlanning.evaluate(
-                    request: request, routes: routes, active: ledger.reservations(), loadSnapshot: loadSnapshot, now: now
+                    request: request, routes: routes, active: ledger.reservations(), quotaPolicy: quotaPolicy,
+                    loadSnapshot: loadSnapshot, now: now
                 )
                 return try success(evaluation.preview)
             }
             var selection: CoordinatorPreview?
             let rows = try ledger.reserve { active, instant in
                 let evaluation = try CoordinatorPlanning.evaluate(
-                    request: request, routes: routes, active: active, loadSnapshot: loadSnapshot, now: { instant }
+                    request: request, routes: routes, active: active, quotaPolicy: loadQuotaPolicy(),
+                    loadSnapshot: loadSnapshot, now: { instant }
                 )
                 selection = evaluation.preview
                 return try evaluation.proposal()
             }
             guard let preview = selection else { throw ReservationError.commitUnconfirmed }
             return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets,
-                                                  retryGuidance: preview.retryGuidance))
+                                                  retryGuidance: preview.retryGuidance, quotaPolicy: preview.quotaPolicy))
+        } catch let failure as QuotaPolicyError {
+            return .failure(failure.rawValue, exit: failure == .unsupported ? 5 : failure == .unavailable ? 2 : 1)
         } catch let failure as T3RouteError {
             return .failure(failure.rawValue, exit: failure == .unsupportedVerificationVersion ? 5 : 1)
         } catch let failure as RoutingPreferencesError {
@@ -284,7 +301,7 @@ package enum CoordinatorCommand {
         return (request, try T3Bindings.resolve(bindings, for: request))
     }
 
-    private static func routingSource(_ arguments: [String]) throws -> (RoutingSource, Int?) {
+    private static func routingSource(_ arguments: [String]) throws -> (RoutingSource, Int?, String?) {
         let invalid = CoordinatorFailure.invalidArguments
         guard arguments.first == "plan" || arguments.first == "reserve" else { throw invalid }
         var args = arguments.dropFirst().makeIterator()
@@ -292,9 +309,13 @@ package enum CoordinatorCommand {
         var json = false
         var request = false
         var waitSeconds: Int?
+        var quotaPath: String?
         while let flag = args.next() {
             switch flag {
             case "--json" where !json: json = true
+            case "--quota-policy" where quotaPath == nil:
+                guard let file = args.next(), !file.isEmpty, !file.hasPrefix("-") else { throw invalid }
+                quotaPath = file
             case "--wait-for-fresh" where waitSeconds == nil:
                 guard let value = args.next(), let seconds = Int(value), (1...60).contains(seconds),
                       String(seconds) == value else { throw invalid }
@@ -309,7 +330,7 @@ package enum CoordinatorCommand {
             }
         }
         guard let source, json, request else { throw invalid }
-        return (source, waitSeconds)
+        return (source, waitSeconds, quotaPath)
     }
 
     // Open once, reject special files without waiting for a FIFO writer, and
