@@ -225,7 +225,7 @@ struct ResetGuidanceRows: View {
             let expiry = measured.addingTimeInterval(ResetGuidance.freshness)
             TimelineView(.explicit([now, expiry])) { context in
                 if context.date < expiry {
-                    let nextStep = L("Check /usage in Antigravity, then refresh AgentMeter before planning work.")
+                    let nextStep = L("Check /usage in Antigravity, then refresh AgentMeter.")
                     VStack(alignment: .leading, spacing: 1) {
                         Text(missingResetText).fontWeight(.medium)
                         Text(nextStep)
@@ -244,12 +244,12 @@ struct ResetGuidanceRows: View {
         }
     }
 
-    static func missingResetText(_ assessments: [QuotaRules.Assessment]) -> String? {
+    nonisolated static func missingResetText(_ assessments: [QuotaRules.Assessment]) -> String? {
         let pools = Set(assessments.filter { $0.reason == QuotaRules.missingReset }.map(\.pool))
         switch pools {
         case ["gemini"]: return L("Gemini reset times unavailable")
         case ["thirdParty"]: return L("Claude & GPT reset times unavailable")
-        case ["gemini", "thirdParty"]: return L("Gemini and Claude & GPT reset times unavailable")
+        case ["gemini", "thirdParty"]: return L("Gemini, Claude & GPT reset times unavailable")
         default: return nil
         }
     }

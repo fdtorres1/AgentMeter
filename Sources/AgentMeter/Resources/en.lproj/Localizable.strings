@@ -188,8 +188,8 @@
 	<string>Cancel</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
-	<key>Check /usage in Antigravity, then refresh AgentMeter before planning work.</key>
-	<string>Check /usage in Antigravity, then refresh AgentMeter before planning work.</string>
+	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
+	<string>Check /usage in Antigravity, then refresh AgentMeter.</string>
 	<key>Check key</key>
 	<string>Check key</string>
 	<key>Checked</key>
@@ -390,10 +390,10 @@
 	<string>Gemini (5h)</string>
 	<key>Gemini (weekly)</key>
 	<string>Gemini (weekly)</string>
-	<key>Gemini and Claude &amp; GPT reset times unavailable</key>
-	<string>Gemini and Claude &amp; GPT reset times unavailable</string>
 	<key>Gemini reset times unavailable</key>
 	<string>Gemini reset times unavailable</string>
+	<key>Gemini, Claude &amp; GPT reset times unavailable</key>
+	<string>Gemini, Claude &amp; GPT reset times unavailable</string>
 	<key>Google Play</key>
 	<string>Google Play</string>
 	<key>Headroom remains for the rest of the window</key>

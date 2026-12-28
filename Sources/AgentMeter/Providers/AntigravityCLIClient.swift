@@ -268,6 +268,18 @@ enum AntigravityCLIClient {
         return groups
     }
 
+    private nonisolated static func resetDate(_ value: String) -> Date? {
+        // ISO8601DateFormatter accepts trailing text and normalizes invalid days.
+        // Only complete timestamps can establish a deadline for a recommendation.
+        let pattern = #/([0-9]{4})-([0-9]{2})-([0-9]{2})T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,9})?(?:Z|[+-](?:[01][0-9]|2[0-3]):?[0-5][0-9])/#
+        guard let match = value.wholeMatch(of: pattern),
+              let year = Int(match.1), let month = Int(match.2), let day = Int(match.3) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        guard DateComponents(year: year, month: month, day: day).isValidDate(in: calendar) else { return nil }
+        return ISO8601DateFormatter.flexible.date(from: value) ?? ISO8601DateFormatter.plain.date(from: value)
+    }
+
     nonisolated static func usage(from report: AntigravityUsageReport, now: Date) throws -> ProviderUsage {
         let groups = try usageGroups(in: report)
         var buckets: [(order: Int, index: Int, id: String?, window: UsageWindow)] = []
@@ -299,9 +311,7 @@ enum AntigravityCLIClient {
                     duration = nil
                     pool = .shared
                 }
-                let parsedReset = bucket.resetTime?.value.flatMap {
-                    ISO8601DateFormatter.flexible.date(from: $0) ?? ISO8601DateFormatter.plain.date(from: $0)
-                }
+                let parsedReset = bucket.resetTime?.value.flatMap(resetDate)
                 let reset = parsedReset.flatMap {
                     $0.timeIntervalSince1970 > 0 ? $0 : nil
                 }

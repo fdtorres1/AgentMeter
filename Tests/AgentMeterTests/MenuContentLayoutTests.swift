@@ -15,7 +15,7 @@ final class MenuContentLayoutTests: XCTestCase {
         }
         let usage = ProviderUsage(planName: nil, windows: windows, asOf: now)
         let assessments = ResetGuidance.assessments(providerID: "antigravity", usage: usage, now: now)
-        XCTAssertEqual(ResetGuidanceRows.missingResetText(assessments), L("Gemini and Claude & GPT reset times unavailable"))
+        XCTAssertEqual(ResetGuidanceRows.missingResetText(assessments), L("Gemini, Claude & GPT reset times unavailable"))
 
         // The shared guidance view has the horizontal insets used by both surfaces.
         for width in [CGFloat(292), 332] {
@@ -34,6 +34,13 @@ final class MenuContentLayoutTests: XCTestCase {
             XCTAssertLessThanOrEqual(host.fittingSize.width, width + 1)
             XCTAssertGreaterThan(host.fittingSize.height, 20)
             XCTAssertLessThan(host.fittingSize.height, 110)
+            if let path = ProcessInfo.processInfo.environment["AGENTMETER_120_RENDER_DIR"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+                try data.write(to: URL(fileURLWithPath: path)
+                    .appendingPathComponent("antigravity-reset-\(Int(width)).png"))
+            }
         }
     }
 

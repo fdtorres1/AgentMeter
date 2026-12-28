@@ -83,7 +83,7 @@ effective `WorkloadPolicy` used for the plan after request overrides and local
 policy are combined. Give the function the final blocked candidates for the
 companion response, including any model exclusions the companion adds.
 An exhausted subscription can retain trustworthy windows in `report.excluded`.
-An excluded row with `missing_reset` maps to `refresh_usage` even when the
-v1 plan records it as `excluded_pool`. Ambiguous or expired evidence and
+An excluded row with `missing_reset` maps to `refresh_usage` without a
+predicted time. Check Antigravity's `/usage` and refresh AgentMeter. Ambiguous or expired evidence and
 unexpected reasons cannot supply a timer. The function makes no refresh,
 reservation or execution request.

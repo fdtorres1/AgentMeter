@@ -142,6 +142,7 @@ The [response schema](schemas/workload-response.schema.json) uses
 | `metered_authorized`, `within_budget` | Recheck and enforce both limits before starting. |
 | `pool_slots_full`, `below_reserve`, `exhausted`, `quota_exhausted` | Wait for a slot or fresh headroom. |
 | `unknown_pool`, `ambiguous_pool`, `unknown_funding`, `excluded_pool` | Verify profile bindings, scope and engine support. |
+| `missing_reset` | Check Antigravity's `/usage` and refresh AgentMeter. Require fresh, complete reset data for that pool. Never infer availability from 0% used. |
 | `invalid_windows`, `stale_observation`, `reset_passed`, `unverified_identity` and other engine exclusions | Resolve the missing evidence and evaluate again. Treat unfamiliar exclusions as blocked. |
 | `metered_disabled`, `missing_cost_bound`, `unknown_balance`, `budget_exceeded`, `insufficient_balance` | Keep paid work deferred until authority, bounds and funds all suffice. |
 | `key_cap`, `spend_only`, `empty_balance`, `unsupported_balance` | Never route paid work using a key limit, past spend, zero or an unverified balance. |

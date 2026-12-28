@@ -243,6 +243,23 @@ final class AntigravityParsingTests: XCTestCase {
         }
     }
 
+    func testResetRequiresAnEntireValidTimestamp() throws {
+        for invalid in ["2026-12-01T00:00:00Z-extra", "2026-02-31T00:00:00Z", "2026-12-01T25:00:00Z",
+                        "2026-12-01T00:00:00.25Zgarbage", "2026-12-01T00:00:00+99:00"] {
+            let usage = try AGYFixtures.usage(buckets: [AGYFixtures.bucket(id: "3p-5h", reset: invalid)])
+            XCTAssertNil(usage.windows.first?.resetsAt, invalid)
+            XCTAssertNil(usage.windows.first?.windowDuration, invalid)
+        }
+        let usage = try AGYFixtures.usage(buckets: [
+            AGYFixtures.bucket(id: "3p-5h", reset: "2026-12-01T02:30:00.125+02:30"),
+            AGYFixtures.bucket(id: "3p-weekly", reset: "0001-01-01T00:00:00Z")
+        ])
+        let expected = try XCTUnwrap(AGYFixtures.isoPlain.date(from: "2026-12-01T00:00:00Z"))
+        XCTAssertEqual(try XCTUnwrap(usage.windows.first?.resetsAt).timeIntervalSince(expected), 0.125, accuracy: 0.001)
+        XCTAssertNil(usage.windows.last?.resetsAt)
+        XCTAssertEqual(usage.windows.last?.windowDuration, 604_800)
+    }
+
     func testMalformedResetOnlyInvalidatesItsPoolEvenWithAMissingCompanion() throws {
         let short = AGYFixtures.isoPlain.string(from: now.addingTimeInterval(600))
         let weekly = AGYFixtures.isoPlain.string(from: now.addingTimeInterval(7200))
@@ -1006,8 +1023,8 @@ final class AntigravityMetadataTests: XCTestCase {
             "Claude & GPT (weekly)",
             "Gemini reset times unavailable",
             "Claude & GPT reset times unavailable",
-            "Gemini and Claude & GPT reset times unavailable",
-            "Check /usage in Antigravity, then refresh AgentMeter before planning work.",
+            "Gemini, Claude & GPT reset times unavailable",
+            "Check /usage in Antigravity, then refresh AgentMeter.",
         ]
         for key in keys {
             let entry = try XCTUnwrap(catalog.strings[key], "Missing catalog entry for \(key)")

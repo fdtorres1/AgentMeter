@@ -172,6 +172,9 @@ seek fresh measurements at or after `recheckAfter` and replan. Use at most
 one timed check per continuous deferral. Otherwise wait for a relevant
 change in evidence, active work, permissions, policy or route availability.
 Never infer recovery from time alone or retry a job automatically.
+For Antigravity `missing_reset`, ask the operator to check `/usage` and
+refresh AgentMeter. Treat the affected pool as unavailable until both reset
+times are present and fresh, even when it shows 0% used.
 
 ## Reading status output
 
