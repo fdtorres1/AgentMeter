@@ -7,6 +7,14 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Added
 
+- `agentmeter-coordinator plan` previews T3 worker targets using the local
+  workload planner and operator-verified bindings. Save allowed routes by
+  task type and validate them offline with `preferences validate`.
+- `reserve`, `reservations` and `release` share explicit slot and budget
+  commitments across cooperating local processes. The coordinator never
+  starts workers or spends funds.
+- Deferred jobs include a next action per route and a time to check usage
+  again when every blocking reset is known.
 - `agentmeter capabilities --json` reports the installed CLI's supported
   commands, versions and workload limits. `agentmeter schema <name>` prints
   the exact recommendation, workload request or workload response schema.
@@ -37,6 +45,9 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 
+- Antigravity meters keep reported utilization when reset times are missing.
+  The menu, details and CLI explain how to check again. Only pools with
+  complete, fresh evidence qualify for assignment.
 - `agentmeter --version` and `agentmeter doctor` report the installed
   version when invoked by name on PATH or through a chain of symlinks.
 - The footer shows progress and distinguishes completed checks, partial

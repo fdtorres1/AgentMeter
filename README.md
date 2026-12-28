@@ -140,6 +140,9 @@ for the independent observation time.
 - **Plan work across subscriptions** — let a coordinator ask which quotas
   are available, see why a route is blocked and [plan a queue of jobs](docs/WORKLOAD_PLANNING.md).
   The CLI uses the same local observations as the menu.
+- **Coordinate local workers** — preview matching T3 instances and models,
+  save eligible routes by task type and share explicit holds across local
+  coordinators. Deferred jobs explain when to check again.
 - **Bilingual** — English and Spanish, following your macOS language.
 
 ### Before a quota reset
@@ -333,6 +336,38 @@ mkdir -p ~/.codex/skills/agentmeter && agentmeter skill > ~/.codex/skills/agentm
 Full schema, skill, and security model in
 [docs/AGENT_INTERFACE.md](docs/AGENT_INTERFACE.md).
 
+### Preview T3 assignments and share capacity
+
+Builds with the [coordinator helper](docs/COORDINATOR.md) include a separate
+executable alongside the CLI. Start with the offline commands.
+
+```sh
+coordinator=/Applications/AgentMeter.app/Contents/Helpers/agentmeter-coordinator
+"$coordinator" --help
+"$coordinator" preferences example
+```
+
+Save a [preferences file](docs/ROUTING_PREFERENCES.md) with your verified
+T3 instance IDs, models and AgentMeter profiles. The sample IDs are fictional.
+Supply opaque job IDs, task types and priorities in a [queue](docs/coordinator/routing-queue.json).
+Leave prompts, account names and secrets out of both files.
+
+```sh
+"$coordinator" preferences validate --preferences routes.json --json
+"$coordinator" plan --preferences routes.json --json --request - < queue.json
+```
+
+Inspect the targets and the [retry guidance](docs/RETRY_GUIDANCE.md) for
+each deferred job. A reset time is a reason to seek fresh evidence.
+The helper never launches workers or spends money.
+
+To share capacity with other coordinators on this Mac, explicitly
+[reserve selected jobs](docs/COORDINATOR_RESERVATIONS.md) with `reserve`
+in place of `plan`. Inspect holds with `reservations --json` and release
+each ID when the work ends. Expired advice does not free a hold. The
+stateless `agentmeter recommend` command sees only the commitments you pass
+in `inFlight`.
+
 ## Project layout
 
 - `Sources/AgentMeter/Providers/` — one file per provider plus the `UsageProvider`
@@ -347,6 +382,7 @@ Full schema, skill, and security model in
 - `Sources/AgentMeter/StatusSnapshotWriter.swift` — opt-in `status.json`.
 - `Sources/AgentMeterStatusKit/` — snapshot schema, quota rules, workload planning, CLI parsing, offline schemas and embedded agent skill.
 - `Sources/agentmeter-cli/` — the read-only CLI.
+- `Sources/AgentMeterCoordinatorKit/` and `Sources/agentmeter-coordinator/` — T3 routing, retry guidance and local reservations.
 - `Sources/AgentMeter/Updater.swift` — Sparkle auto-updates.
 - `docs/` — [agent interface](docs/AGENT_INTERFACE.md), [Codex accounts guide](docs/CODEX_ACCOUNTS.md), [agent skill](docs/agent-skill/SKILL.md), [releasing](docs/RELEASING.md).
 - `scripts/bundle.sh` / `scripts/release.sh` — bundling and signed/notarized release.

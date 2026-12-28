@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current development
-line is 1.19.x (see CHANGELOG.md). Run the full suite with `swift test`.
+line is 1.20.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -76,6 +76,15 @@ announcement drafts, environment specifics) and complements this file.
   fresh account USD before suggesting paid work. The coordinator owns actual
   reservations and spending. Keep docs/WORKLOAD_PLANNING.md, docs/schemas,
   examples, synthetic tests and the embedded agent skill aligned.
+- `AgentMeterCoordinatorKit` and the separate signed helper
+  `Contents/Helpers/agentmeter-coordinator` consume operator-verified T3
+  bindings or task preferences. `plan` reads active local holds. `reserve`
+  replans under a lock. `reservations` and `release` work without a snapshot.
+  Use the separate AgentMeterCoordinator Application Support directory,
+  never status.json, for these commitments. Expiry cannot release work.
+  Keep retry guidance outside v1 plans. No automatic dispatch, refresh,
+  provider access or spending. See docs/COORDINATOR.md and linked guides.
+  Test with injected snapshot and ledger paths in a private directory.
 - `ResetGuidance` separates pools and requires valid, fresh measurements.
   Upcoming reset and confirmed recovery alerts are independent opt-ins.
   A reset date passing alone never establishes recovery.
@@ -188,6 +197,10 @@ announcement drafts, environment specifics) and complements this file.
     `gemini-weekly`, `3p-5h`, and `3p-weekly`, computing
     `usedPercent = clamp(0...100, (1 - remaining_fraction) * 100)`, mapping
     epoch `<= 0` `reset_time` values to `nil`, and skipping disabled buckets.
+    Preserve duration for omitted or nonpositive resets. A complete pair
+    with at least one absent time gets `missing_reset`. Preserve utilization
+    and exclude that pool from planning and alerts. Keep malformed values
+    distinct and never synthesize a reset from the window duration.
   - Caching uses a 5-minute success cache, a 60-second failure cooldown, and
     in-flight coalescing; `forceRefresh: true` bypasses cached success and
     clears the cache on failure rather than falling back to stale success.
