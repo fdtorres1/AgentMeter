@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current development
-line is 1.20.x (see CHANGELOG.md). Run the full suite with `swift test`.
+line is 1.21.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -73,18 +73,30 @@ announcement drafts, environment specifics) and complements this file.
   `planningPolicy` for `recommend --json --request -`. The helper reads bounded
   stdin. Never pass prompts, account names or provider errors through the plan.
   Require the local and request opt-ins, both caps, explicit cost limits and
-  fresh account USD before suggesting paid work. The coordinator owns actual
-  reservations and spending. Keep docs/WORKLOAD_PLANNING.md, docs/schemas,
+  fresh account USD before suggesting paid work. The execution system owns
+  actual spending. Keep docs/WORKLOAD_PLANNING.md, docs/schemas,
   examples, synthetic tests and the embedded agent skill aligned.
 - `AgentMeterCoordinatorKit` and the separate signed helper
   `Contents/Helpers/agentmeter-coordinator` consume operator-verified T3
-  bindings or task preferences. `plan` reads active local holds. `reserve`
-  replans under a lock. `reservations` and `release` work without a snapshot.
-  Use the separate AgentMeterCoordinator Application Support directory,
-  never status.json, for these commitments. Expiry cannot release work.
-  Keep retry guidance outside v1 plans. No automatic dispatch, refresh,
-  provider access or spending. See docs/COORDINATOR.md and linked guides.
+  bindings or task preferences. `routes discover` reads a supplied T3
+  export. `preferences generate` requires independent verification of the
+  profile, funding, model, pool and task. Keep `capabilities --json` and
+  `schema NAME` independent of stdin, settings, usage and the ledger.
+  See docs/COORDINATOR_DISCOVERY.md and docs/T3_ROUTE_DISCOVERY.md.
+- `plan` inspects active holds. `reserve` replans under the writer lock.
+  `--wait-for-fresh` waits for relevant local evidence outside that lock.
+  `--quota-policy` applies to one call. Preserve reserves across aliases,
+  check every window and use the limiting reset for burn ordering.
+  Keep retry guidance and policy details outside the nested v1 plan.
+  No automatic dispatch, provider access, refresh requests or spending.
+- `reservations`, `release` and `reconcile` work without a snapshot. Keep
+  commitments in the separate AgentMeterCoordinator Application Support
+  directory. Reconciliation previews by default. Only `--apply` with
+  matching original job and reservation IDs and confirmed terminal
+  outcomes may release a batch. Expiry cannot release work. Usage Details
+  reads aggregate totals off the main thread. Keep holds out of status.json.
   Test with injected snapshot and ledger paths in a private directory.
+  See docs/COORDINATOR.md and docs/COORDINATOR_RESERVATIONS.md.
 - `ResetGuidance` separates pools and requires valid, fresh measurements.
   Upcoming reset and confirmed recovery alerts are independent opt-ins.
   A reset date passing alone never establishes recovery.
@@ -350,11 +362,12 @@ Gotchas:
   `xcrun xcstringstool compile Sources/AgentMeter/Resources/Localizable.xcstrings
   --output-directory Sources/AgentMeter/Resources` (bundle.sh does this too).
   CLI output and docs are English-only.
-- After editing the canonical `docs/agent-skill/SKILL.md` or
-  `docs/schemas/*.schema.json`, run `python3 scripts/embed-cli-docs.py`.
-  Commit the regenerated `AgentSkill.swift` and `CLISchemaName.swift` changes
-  with their sources. `AgentSkillTests` and `CLIDiscoveryTests` check byte
-  identity including the final newline.
+- After editing `docs/agent-skill/SKILL.md` or canonical schemas under
+  `docs/schemas/` or `docs/coordinator/schemas/`, run
+  `python3 scripts/embed-cli-docs.py`. Commit changes to `AgentSkill.swift`,
+  `CLISchemaName.swift` and `CoordinatorSchema.swift` with their sources.
+  Preserve byte identity including the final newline. Keep command forms,
+  effects, limits and error codes in sync with the coordinator parser.
 - Snapshot schema (`AgentMeterStatusKit`): additive optional fields only
   within `schemaVersion` 1; update docs/AGENT_INTERFACE.md tables and the
   fixture test in the same change.

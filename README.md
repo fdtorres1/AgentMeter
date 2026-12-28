@@ -140,9 +140,9 @@ for the independent observation time.
 - **Plan work across subscriptions** — let a coordinator ask which quotas
   are available, see why a route is blocked and [plan a queue of jobs](docs/WORKLOAD_PLANNING.md).
   The CLI uses the same local observations as the menu.
-- **Coordinate local workers** — preview matching T3 instances and models,
-  save eligible routes by task type and share explicit holds across local
-  coordinators. Deferred jobs explain when to check again.
+- **Coordinate local workers** — discover T3 routes, protect quota for
+  interactive use and prioritize capacity that resets soon. Check shared
+  reservations in **Usage Details** and see when to retry deferred work.
 - **Bilingual** — English and Spanish, following your macOS language.
 
 ### Before a quota reset
@@ -338,19 +338,29 @@ Full schema, skill, and security model in
 
 ### Preview T3 assignments and share capacity
 
-Builds with the [coordinator helper](docs/COORDINATOR.md) include a separate
-executable alongside the CLI. Start with the offline commands.
+These examples require a build that includes the [coordinator helper](docs/COORDINATOR.md)
+and its `capabilities` command. Check the installed helper with
+[offline discovery](docs/COORDINATOR_DISCOVERY.md) before submitting work.
+The installed helper describes each command's inputs, outputs and side
+effects. Export the schemas your integration needs by name.
 
 ```sh
 coordinator=/Applications/AgentMeter.app/Contents/Helpers/agentmeter-coordinator
-"$coordinator" --help
+"$coordinator" capabilities --json
+"$coordinator" schema routing-queue
+"$coordinator" schema planning-response
 "$coordinator" preferences example
 ```
 
-Save a [preferences file](docs/ROUTING_PREFERENCES.md) with your verified
-T3 instance IDs, models and AgentMeter profiles. The sample IDs are fictional.
-Supply opaque job IDs, task types and priorities in a [queue](docs/coordinator/routing-queue.json).
-Leave prompts, account names and secrets out of both files.
+Start with a [preferences file](docs/ROUTING_PREFERENCES.md) or
+[discover routes from a T3 export](docs/T3_ROUTE_DISCOVERY.md). Verify
+which account, model and funding source each worker uses and which tasks
+it can handle. Repeat this check after an account change, even if the T3
+IDs stayed the same. Sample IDs are fictional.
+
+Supply opaque job IDs, task types and priorities in a
+[queue](docs/coordinator/routing-queue.json). Leave prompts, account
+names and secrets out of both files.
 
 ```sh
 "$coordinator" preferences validate --preferences routes.json --json
@@ -358,15 +368,34 @@ Leave prompts, account names and secrets out of both files.
 ```
 
 Inspect the targets and the [retry guidance](docs/RETRY_GUIDANCE.md) for
-each deferred job. A reset time is a reason to seek fresh evidence.
-The helper never launches workers or spends money.
+each deferred job. Two options work with both `plan` and `reserve`.
+
+- `--wait-for-fresh 10` gives the app up to ten seconds to publish a
+  relevant update. The helper never requests a refresh.
+- `--quota-policy quota-policy.json` applies [your policy](docs/QUOTA_POLICY.md)
+  to this call. The [example](docs/coordinator/quota-policy.json) blocks new
+  assignments at or below 20% remaining on the primary Codex pool and
+  favors usable quota whose limiting window resets within an hour.
+  A job already running can consume more than the remaining margin.
 
 To share capacity with other coordinators on this Mac, explicitly
 [reserve selected jobs](docs/COORDINATOR_RESERVATIONS.md) with `reserve`
-in place of `plan`. Inspect holds with `reservations --json` and release
-each ID when the work ends. Expired advice does not free a hold. The
-stateless `agentmeter recommend` command sees only the commitments you pass
-in `inFlight`.
+in place of `plan`, keeping the same options. Save each returned job ID
+and reservation ID together. **Usage Details** shows occupied slots,
+maximum committed cost and expired recommendations. Expired advice does
+not free a slot.
+
+Inspect holds with `reservations --json`. After checking job outcomes with
+the execution system, [preview a batch](docs/COORDINATOR_RESERVATIONS.md#reconcile-a-batch).
+
+```sh
+"$coordinator" reconcile --json --request - < outcomes.json
+```
+
+Review each result before adding `--apply` to release confirmed completions
+and cancellations. Interrupted jobs stay reserved. The helper never starts
+workers or spends money. The stateless `agentmeter recommend` command sees
+only the commitments you pass in `inFlight`.
 
 ## Project layout
 

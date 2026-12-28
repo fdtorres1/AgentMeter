@@ -7,6 +7,17 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Added
 
+- `agentmeter-coordinator capabilities --json` describes supported command
+  forms, inputs, outputs, limits, side effects and error codes. Use
+  `schema NAME` to export any of its 18 JSON schemas offline.
+- Discover candidate workers from a T3 export and generate routing
+  preferences after verifying each profile, model, funding source and task.
+- `plan` and `reserve` can wait up to 60 seconds for relevant local readings.
+  An optional quota policy protects interactive use across shared profiles
+  and favors usable quota whose limiting window resets soon.
+- Preview a batch of job outcomes with `reconcile`. Add `--apply` to release
+  confirmed completions and cancellations. Usage Details shows occupied
+  slots, the maximum committed cost and expired recommendations.
 - `agentmeter-coordinator plan` previews T3 worker targets using the local
   workload planner and operator-verified bindings. Save allowed routes by
   task type and validate them offline with `preferences validate`.
@@ -45,6 +56,9 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 
+- Concurrent first reservations can now share a newly created lock even
+  when macOS briefly reports that it is missing. Read-only inspections can
+  run together while waiting writers retain priority.
 - Antigravity meters keep reported utilization when reset times are missing.
   The menu, details and CLI explain how to check again. Only pools with
   complete, fresh evidence qualify for assignment.
