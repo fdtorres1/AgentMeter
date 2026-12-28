@@ -137,6 +137,19 @@ is running.
    jobs, bindings or measurements change. Alternatives compete for capacity.
    AgentMeter never reserves a slot, spends money or launches a worker.
 
+## Preview T3 targets
+
+The separate `agentmeter-coordinator` executable lives beside `agentmeter`
+in the app's `Contents/Helpers` directory. Check `agentmeter-coordinator --help`
+offline. For a verified T3 environment, use
+`agentmeter-coordinator plan --json --bindings bindings.json --request - < workload.json`.
+Supply a `bindingsVersion: 1` file whose `bindings` array pairs each
+`routeId`, `providerId` and `pool` with an exact `instanceId` and `model`.
+Verify the instance, model, profile and funding source independently.
+Require `coordinatorVersion == 1` and `dryRun == true`. Join `targets` to
+recommended decisions in `plan` by both job and route ID. Never dispatch
+a deferred job. A preview grants no authorization to run work or spend.
+
 ## Reading status output
 
 Top-level fields: `schemaVersion` (1), `generatedAt` (ISO 8601), `appVersion`,
