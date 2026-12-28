@@ -1,6 +1,8 @@
 import Foundation
 
 public struct WorkloadPlan: Codable, Equatable, Sendable {
+    static let currentVersion = 1
+
     public let recommendationVersion: Int
     public let evaluatedAt: Date
     public let advisory: Bool

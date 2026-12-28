@@ -91,7 +91,8 @@ public enum RecommendationCommand {
             case .invalidReport: return renderError(.recommendationUnavailable, json: true)
             case .tooLarge: message = "The workload request exceeds \(WorkloadPlanner.maxRequestBytes) bytes."
             case .invalidRequest: message = "Expected one valid workload request on standard input."
-            case .unsupportedVersion: message = "Unsupported workload request version. Use requestVersion 1."
+            case .unsupportedVersion:
+                message = "Unsupported workload request version. Use requestVersion \(WorkloadRequest.currentVersion)."
             case .invalidPolicy: message = "Check the quota, concurrency and budget limits in policy."
             case .invalidRoute: message = "Check the route IDs, bindings and cost limits."
             case .invalidJob: message = "Check job IDs, priorities, eligible routes and cost limits."
@@ -150,7 +151,7 @@ public enum RecommendationCommand {
     }
 
     private struct ErrorEnvelope: Encodable {
-        let recommendationVersion = 1
+        let recommendationVersion = RecommendationReport.currentVersion
         let error: Detail
 
         struct Detail: Encodable {
