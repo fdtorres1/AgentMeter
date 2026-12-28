@@ -318,6 +318,11 @@ final class RoutingDashboardTests: XCTestCase {
                     XCTAssertTrue(labels.contains(copy.localize("Suggested") + " · demo-antigravity · gemini-demo-research-model"), "\(labels)")
                     XCTAssertTrue(labels.contains(copy.localize("Deferred") + " · demo-codex · demo-coding-model"), "\(labels)")
                     XCTAssertTrue(labels.contains(String(format: copy.localize("Remove task %d"), 2)), "\(labels)")
+                    for (index, job) in state.jobs.enumerated() {
+                        let title = String(format: copy.localize("Priority for task %d"), index + 1)
+                        XCTAssertTrue(labels.contains(title), "\(labels)")
+                        XCTAssertTrue(labels.contains(String(job.priority)), "\(labels)")
+                    }
                     XCTAssertTrue(labels.joined().contains(copy.localize("Weekly limit")), "\(labels)")
                 }
                 if let path = ProcessInfo.processInfo.environment["AGENTMETER_122_RENDER_DIR"], path.hasPrefix("/") {

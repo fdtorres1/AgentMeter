@@ -172,8 +172,18 @@ struct RoutingPanel: View {
             Text(String(format: localize("Priority %d"), job.priority)).monospacedDigit()
         }
         .fixedSize()
+        // The native macOS stepper can report zero even for a nonzero priority.
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(format: localize("Priority for task %d"), number))
         .accessibilityValue(String(job.priority))
+        .accessibilityAdjustableAction { direction in
+            guard let current = session.jobs.first(where: { $0.id == job.id }) else { return }
+            switch direction {
+            case .increment: update(job.id, priority: current.priority + 1)
+            case .decrement: update(job.id, priority: current.priority - 1)
+            @unknown default: break
+            }
+        }
         let remove = Button {
             session.edit(session.jobs.filter { $0.id != job.id })
         } label: {
