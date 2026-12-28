@@ -28,7 +28,8 @@ final class CoordinatorCommandTests: XCTestCase {
         let input = try FileHandle(forReadingFrom: stdin)
         defer { try? input.close() }
         return CoordinatorCommand.run(
-            arguments: flags.map { $0 == "FILE" ? file.path : $0 }, input: input, snapshotURL: status
+            arguments: flags.map { $0 == "FILE" ? file.path : $0 }, input: input, snapshotURL: status,
+            ledgerDirectory: dir.appendingPathComponent("ledger")
         ) {
             XCTAssertEqual(try? input.offset(), (try? Data(contentsOf: stdin)).map { UInt64($0.count) })
             return Date(timeIntervalSince1970: 1_767_268_800)

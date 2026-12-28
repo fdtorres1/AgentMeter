@@ -18,13 +18,19 @@ package enum CoordinatorCommand {
 
     Usage:
       agentmeter-coordinator plan --json --bindings FILE --request - < request.json
+      agentmeter-coordinator reserve --json --bindings FILE --request - < request.json
+      agentmeter-coordinator reservations --json
+      agentmeter-coordinator release --json --id ID
       agentmeter-coordinator --version
       agentmeter-coordinator --help
 
     Use a v1 workload request and an operator-verified bindingsVersion 1 file.
     Each binding needs routeId, providerId, pool, instanceId and model.
     Check the exact instance and model in T3 before relying on a target.
-    A deferred job has no target. A preview never dispatches work or spends funds.
+    A deferred job has no target. No command dispatches work or spends funds.
+    Plan is read-only. Reserve holds slots and cost bounds in a local ledger.
+    Include only outside work in inFlight. Inspect reservations after interruption.
+    Release by ID after confirming completion, cancellation or that work never started.
     """
 
     package struct Result {
@@ -41,7 +47,7 @@ package enum CoordinatorCommand {
 
     package static func run(
         arguments: [String], input: FileHandle, snapshotURL: URL = StatusPaths.snapshotFileURL,
-        now: () -> Date = Date.init
+        ledgerDirectory: URL = ReservationLedger.defaultDirectory, now: @escaping () -> Date = Date.init
     ) -> Result {
         if arguments == ["--help"] || arguments == ["-h"] {
             return Result(exitCode: 0, stdout: help, stderr: nil)
@@ -51,6 +57,18 @@ package enum CoordinatorCommand {
                           stderr: nil)
         }
         do {
+            let ledger = ReservationLedger(directory: ledgerDirectory, clock: now)
+            if arguments == ["reservations", "--json"] {
+                return try success(Inspection(reservations: ledger.reservations()))
+            }
+            if arguments.first == "release" {
+                guard arguments.count == 4 else { throw CoordinatorFailure.invalidArguments }
+                let id: String
+                if arguments[1] == "--json", arguments[2] == "--id" { id = arguments[3] }
+                else if arguments[1] == "--id", arguments[3] == "--json" { id = arguments[2] }
+                else { throw CoordinatorFailure.invalidArguments }
+                return try success(Release(released: ledger.release(id: id)))
+            }
             let file = try bindingsPath(arguments)
             let data = try read(input, limit: WorkloadPlanner.maxRequestBytes,
                                 unreadable: WorkloadValidationError.invalidRequest,
@@ -58,15 +76,34 @@ package enum CoordinatorCommand {
             let bindings = try readFile(file, limit: T3Bindings.maxBytes,
                                         unreadable: CoordinatorFailure.unreadableBindings,
                                         oversized: CoordinatorFailure.bindingsTooLarge)
-            let evaluation = try CoordinatorPlanning.evaluate(request: data, bindings: bindings, loadSnapshot: {
+            // Finish reading and validating untrusted input before opening a writer lock.
+            let request = try WorkloadRequest.decode(data)
+            let routes = try T3Bindings.resolve(bindings, for: request)
+            func loadSnapshot() throws -> StatusSnapshot {
                 let failure = RecommendationCommand.Failure.snapshotUnreadable
                 guard snapshotURL.isFileURL else { throw failure }
                 let bytes = try readFile(snapshotURL.path, limit: 4 * 1024 * 1024, unreadable: failure,
                                          oversized: failure, missing: RecommendationCommand.Failure.snapshotMissing)
                 return try RecommendationCommand.decodeSnapshot(bytes)
-            }, now: now)
-            let output = try StatusJSON.makeEncoder().encode(evaluation.preview)
-            return Result(exitCode: 0, stdout: String(decoding: output, as: UTF8.self), stderr: nil)
+            }
+            if arguments.first == "plan" {
+                let evaluation = try CoordinatorPlanning.evaluate(
+                    request: request, routes: routes, active: ledger.reservations(), loadSnapshot: loadSnapshot, now: now
+                )
+                return try success(evaluation.preview)
+            }
+            var selection: CoordinatorPreview?
+            let rows = try ledger.reserve { active, instant in
+                let evaluation = try CoordinatorPlanning.evaluate(
+                    request: request, routes: routes, active: active, loadSnapshot: loadSnapshot, now: { instant }
+                )
+                selection = evaluation.preview
+                return try evaluation.proposal()
+            }
+            guard let preview = selection else { throw ReservationError.commitUnconfirmed }
+            return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets))
+        } catch let failure as ReservationError {
+            return .failure(failure.rawValue, exit: failure == .invalid || failure == .conflict ? 1 : 2)
         } catch let failure as CoordinatorFailure {
             return .failure(failure.rawValue, exit: failure == .unsupportedBindingsVersion ? 5 : 1)
         } catch let failure as WorkloadValidationError where failure != .invalidReport {
@@ -78,9 +115,24 @@ package enum CoordinatorCommand {
         }
     }
 
+    private struct Inspection: Encodable {
+        let coordinatorVersion = 1
+        let reservations: [ReservationRecord]
+    }
+
+    private struct Release: Encodable {
+        let coordinatorVersion = 1
+        let released: ReservationRecord
+    }
+
+    private static func success(_ value: some Encodable) throws -> Result {
+        let output = try StatusJSON.makeEncoder().encode(value)
+        return Result(exitCode: 0, stdout: String(decoding: output, as: UTF8.self), stderr: nil)
+    }
+
     private static func bindingsPath(_ arguments: [String]) throws -> String {
         let invalid = CoordinatorFailure.invalidArguments
-        guard arguments.first == "plan" else { throw invalid }
+        guard arguments.first == "plan" || arguments.first == "reserve" else { throw invalid }
         var args = arguments.dropFirst().makeIterator()
         var path: String?
         var json = false

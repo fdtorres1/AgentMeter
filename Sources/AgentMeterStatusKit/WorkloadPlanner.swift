@@ -1,5 +1,17 @@
 import Foundation
 
+/// Already validated, per-pool commitments supplied by the local coordinator.
+/// These are independent of the caller's explicit inFlight rows.
+package struct WorkloadCommitments {
+    package var slots: [String: Int] = [:]
+    package var limits: [String: Int] = [:]
+    package var costs: [String: Decimal] = [:]
+    package var total: Decimal = 0
+    package var ceiling: Decimal?
+
+    package init() {}
+}
+
 public enum WorkloadPlanner {
     public static let maxRequestBytes = 512 * 1024
 
@@ -11,7 +23,8 @@ public enum WorkloadPlanner {
 
     /// Only pass the result of WorkloadRequest.decode so route IDs are unique and all bounds hold.
     package static func plan(
-        validated input: WorkloadRequest, report: RecommendationReport, defaults: WorkloadPolicy
+        validated input: WorkloadRequest, report: RecommendationReport, defaults: WorkloadPolicy,
+        commitments: WorkloadCommitments = .init()
     ) throws -> (plan: WorkloadPlan, policy: WorkloadPolicy) {
         let policy = try input.resolvedPolicy(defaults)
         guard report.recommendationVersion == RecommendationReport.currentVersion, report.advisory,
@@ -19,7 +32,7 @@ public enum WorkloadPlanner {
             throw WorkloadValidationError.invalidReport
         }
         let bindings = WorkloadBinding.resolve(report, routes: input.routes)
-        var matching = try Matching(input: input, bindings: bindings, policy: policy)
+        var matching = try Matching(input: input, bindings: bindings, policy: policy, commitments: commitments)
         matching.assign()
         let decisions = input.jobs.indices.map { matching.decision(for: $0) }
         var seen = Set<String>()
@@ -106,14 +119,24 @@ private struct QueueEntry {
 /// may have sub-cent precision. No floating-point conversion or balance rounding.
 private struct Ledger {
     let policy: WorkloadPolicy
-    private var active = [String: Int]()
-    private var committed = [String: Decimal]()
-    private var total: Decimal = 0
+    private let limits: [String: Int]
+    private let ceiling: Decimal
+    private var active: [String: Int]
+    private var committed: [String: Decimal]
+    private var total: Decimal
     private(set) var occupants = [String: Set<Int>]()
     private(set) var selected = [Int: Option]()
 
-    init(_ policy: WorkloadPolicy, activeWork: [WorkloadRequest.Active], bindings: [String: WorkloadBinding]) throws {
+    init(
+        _ policy: WorkloadPolicy, activeWork: [WorkloadRequest.Active], bindings: [String: WorkloadBinding],
+        commitments: WorkloadCommitments
+    ) throws {
         self.policy = policy
+        active = commitments.slots
+        committed = commitments.costs
+        total = commitments.total
+        limits = commitments.limits
+        ceiling = min(policy.maxSpendUSD, commitments.ceiling ?? policy.maxSpendUSD)
         for work in activeWork {
             guard let binding = bindings[work.routeId], let key = binding.key else {
                 throw WorkloadValidationError.invalidInFlight
@@ -137,11 +160,12 @@ private struct Ledger {
 
     func blocker(for option: Option) -> String? {
         let key = option.key
-        if active[key, default: 0] + (occupants[key]?.count ?? 0) >= policy.maxConcurrentPerPool {
+        let limit = min(policy.maxConcurrentPerPool, limits[key] ?? policy.maxConcurrentPerPool)
+        if active[key, default: 0] + (occupants[key]?.count ?? 0) >= limit {
             return "pool_slots_full"
         }
         if let cost = option.cost {
-            if total + cost > policy.maxSpendUSD { return "budget_exceeded" }
+            if total + cost > ceiling { return "budget_exceeded" }
             if committed[key, default: 0] + cost > (option.pool.balanceUSD ?? 0) { return "insufficient_balance" }
         }
         return nil
@@ -172,9 +196,12 @@ private struct Matching {
     let queue: [QueueEntry]
     var ledger: Ledger
 
-    init(input: WorkloadRequest, bindings: [String: WorkloadBinding], policy: WorkloadPolicy) throws {
+    init(
+        input: WorkloadRequest, bindings: [String: WorkloadBinding], policy: WorkloadPolicy,
+        commitments: WorkloadCommitments
+    ) throws {
         let routes = Dictionary(uniqueKeysWithValues: input.routes.map { ($0.routeId, $0) })
-        let initial = try Ledger(policy, activeWork: input.inFlight, bindings: bindings)
+        let initial = try Ledger(policy, activeWork: input.inFlight, bindings: bindings, commitments: commitments)
         ledger = initial
         queue = input.jobs.map { QueueEntry(job: $0, routes: routes, bindings: bindings, ledger: initial) }
     }

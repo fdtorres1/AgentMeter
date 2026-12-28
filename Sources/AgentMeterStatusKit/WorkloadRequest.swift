@@ -98,7 +98,7 @@ package struct WorkloadRequest: Decodable {
     package let jobs: [Job]
     package let inFlight: [Active]
 
-    func resolvedPolicy(_ defaults: WorkloadPolicy) throws -> WorkloadPolicy {
+    package func resolvedPolicy(_ defaults: WorkloadPolicy) throws -> WorkloadPolicy {
         try defaults.validate()
         let requested = WorkloadPolicy(
             preferSubscriptions: policy?.preferSubscriptions ?? defaults.preferSubscriptions,
@@ -115,7 +115,7 @@ package struct WorkloadRequest: Decodable {
         return effective
     }
 
-    static func validCost(_ value: Decimal) -> Bool {
+    package static func validCost(_ value: Decimal) -> Bool {
         guard value.isFinite, value > 0, value <= Decimal(maxCostUSD) else { return false }
         var input = value
         var cents = Decimal()
