@@ -79,7 +79,9 @@ final class CoordinatorCommandTests: XCTestCase {
         XCTAssertNil(result.stderr)
         let output = try XCTUnwrap(result.stdout)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any])
-        XCTAssertEqual(Set(json.keys), ["coordinatorVersion", "dryRun", "plan", "targets"])
+        XCTAssertEqual(Set(json.keys), ["coordinatorVersion", "dryRun", "plan", "targets", "retryGuidance"])
+        let guidance = try XCTUnwrap(json["retryGuidance"] as? [String: [String: [String: [String]]]])
+        XCTAssertEqual(guidance, ["j1": ["build": ["actions": ["wait_for_slot"]]]])
         XCTAssertEqual(json["coordinatorVersion"] as? Int, 1)
         XCTAssertEqual(json["dryRun"] as? Bool, true)
         XCTAssertEqual(json["targets"] as? [[String: String]], [
@@ -123,6 +125,29 @@ final class CoordinatorCommandTests: XCTestCase {
         check(try run(request: malformed, bindings: bindings), "invalid_request")
         let future = Data(#"{"requestVersion":2,"routes":[],"jobs":[],"inFlight":[]}"#.utf8)
         check(try run(request: future, bindings: bindings), "unsupported_request_version", 5)
+    }
+
+    func testBothCommandsUseFreshExhaustedWindowsAndDropTimingWithoutEvidence() throws {
+        let original = String(decoding: try example("status"), as: UTF8.self)
+        let empty = original.replacingOccurrences(of: #""usedPercent": 40"#, with: #""usedPercent": 100"#)
+        let stale = empty.replacingOccurrences(of: "11:59:30Z", with: "11:50:00Z")
+        for command in ["plan", "reserve"] {
+            let flags = [command, "--json", "--request", "-", "--bindings", "FILE"]
+            for (source, timed) in [(empty, true), (stale, false)] {
+                let result = try run(bindings: example("bindings"), snapshot: Data(source.utf8), flags: flags)
+                let data = Data(try XCTUnwrap(result.stdout, result.stderr ?? "").utf8)
+                let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+                let guidance = try XCTUnwrap(json["retryGuidance"] as? [String: [String: [String: Any]]])
+                XCTAssertEqual(Set(guidance.keys), ["j1", "j2"])
+                for id in ["j1", "j2"] {
+                    let route = try XCTUnwrap(guidance[id]?["build"])
+                    XCTAssertEqual(route["actions"] as? [String], [timed ? "check_usage_after_reset" : "refresh_usage"])
+                    XCTAssertEqual(route["recheckAfter"] as? String, timed ? "2026-01-01T13:00:00Z" : nil)
+                }
+                XCTAssertEqual((json["targets"] as? [Any])?.count, 0)
+                if command == "reserve" { XCTAssertEqual((json["reservations"] as? [Any])?.count, 0) }
+            }
+        }
     }
 
     func testInputBoundsAndStrictWireKeys() throws {

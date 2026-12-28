@@ -13,8 +13,8 @@ provider state or spends money. A dry run grants no capacity. The read-only
 | `agentmeter-coordinator reservations --json` | Inspect active rows without creating files. |
 | `agentmeter-coordinator release --json --id ID` | Remove exactly one active reservation by its returned UUID, including after cancellation. An unknown ID fails. |
 
-`reserve` returns `coordinatorVersion: 1`, `dryRun: false`, `plan`, `targets`
-and `reservations` containing only newly held jobs, possibly none. Check that
+`reserve` returns `coordinatorVersion: 1`, `dryRun: false`, `plan`, `targets`,
+[`retryGuidance`](RETRY_GUIDANCE.md) and `reservations` containing only newly held jobs, possibly none. Check that
 all returned targets match the intended jobs before relying on a reservation.
 `reservations` returns `coordinatorVersion: 1` and the full `reservations` array.
 `release` returns `coordinatorVersion: 1` and one `released` row. Errors use the
