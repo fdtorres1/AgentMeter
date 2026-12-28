@@ -26,6 +26,15 @@ enum AgentMeterCLI {
                     .invalidArguments, json: arguments.dropFirst().contains("--json")
                 ))
             }
+            if arguments.first == "capabilities" {
+                fputs("error: invalid capabilities arguments. Usage: \(CLIHelp.capabilitiesUsage)\n", stderr)
+                return 1
+            }
+            if arguments.first == "schema" {
+                fputs("error: expected exactly one supported schema name. Usage: \(CLIHelp.schemaUsage)\n", stderr)
+                fputs("Available names: \(CLIHelp.schemaNames)\n", stderr)
+                return 1
+            }
             if arguments.isEmpty {
                 fputs(CLIHelp.text + "\n", stdout)
             } else {
@@ -49,6 +58,17 @@ enum AgentMeterCLI {
             return emitRecommendation(RecommendationCommand.plan(
                 snapshotURL: StatusPaths.snapshotFileURL, input: .standardInput
             ))
+        case .success(.capabilities(let json)):
+            do {
+                print(try CLICapabilities(cliVersion: version).render(json: json))
+                return 0
+            } catch {
+                fputs("error: could not encode CLI capabilities\n", stderr)
+                return 2
+            }
+        case .success(.schema(let name)):
+            print(name.document, terminator: "")
+            return 0
         case .success(.refresh(let waitSeconds)):
             return runRefresh(waitSeconds: waitSeconds)
         case .success(.doctor):

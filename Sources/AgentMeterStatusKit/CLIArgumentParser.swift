@@ -6,6 +6,8 @@ public enum CLICommand: Equatable, Sendable {
     case status(json: Bool)
     case recommend(json: Bool)
     case workload
+    case capabilities(json: Bool)
+    case schema(CLISchemaName)
     case refresh(waitSeconds: Int)
     case doctor
     case skill
@@ -38,6 +40,20 @@ public enum CLIArgumentParser {
             default:
                 return .failure(.usage)
             }
+        case "capabilities":
+            switch Array(arguments.dropFirst()) {
+            case []:
+                return .success(.capabilities(json: false))
+            case ["--json"]:
+                return .success(.capabilities(json: true))
+            default:
+                return .failure(.usage)
+            }
+        case "schema":
+            guard arguments.count == 2, let name = CLISchemaName(rawValue: arguments[1]) else {
+                return .failure(.usage)
+            }
+            return .success(.schema(name))
         case "refresh":
             return parseRefresh(Array(arguments.dropFirst()))
         case "doctor":
@@ -94,10 +110,16 @@ public enum CLIUsageError: Error, Equatable {
 }
 
 public enum CLIHelp {
+    package static let capabilitiesUsage = "agentmeter capabilities [--json]"
+    package static let schemaUsage = "agentmeter schema <name>"
+    package static let schemaNames = CLISchemaName.allCases.map(\.rawValue).joined(separator: ", ")
+
     public static let text = """
-    agentmeter — read AgentMeter usage snapshots (read-only)
+    agentmeter — discover CLI support and read AgentMeter usage snapshots
 
     Usage:
+      \(capabilitiesUsage)
+      \(schemaUsage)
       agentmeter status [--json]
       agentmeter recommend [--json]
       agentmeter recommend --json --request - < workload.json
@@ -109,13 +131,16 @@ public enum CLIHelp {
       agentmeter --help
 
     Commands:
-      status    Print the usage snapshot (table by default, --json for raw JSON)
-      recommend Rank included quota pools from the saved snapshot (table or --json)
-                Use --json --request - to plan jobs from stdin. Suggestions only.
-                Set defaults in Settings → General → Planning preferences.
-      refresh   Ask the running app to refresh (agentmeter://refresh)
-      doctor    Print a redacted environment and snapshot report
-      skill     Print the agent skill markdown (e.g. agentmeter skill > ~/.codex/skills/agentmeter/SKILL.md)
+      capabilities  Describe supported commands, schemas, and workload limits offline
+      schema        Print an embedded JSON Schema by name
+                    Names: \(schemaNames)
+      status        Print the usage snapshot (table by default, --json for raw JSON)
+      recommend     Rank included quota pools from the saved snapshot (table or --json)
+                    Use --json --request - to plan jobs from stdin. Suggestions only.
+                    Set defaults in Settings → General → Planning preferences.
+      refresh       Ask the running app to refresh (agentmeter://refresh)
+      doctor        Print a redacted environment and snapshot report
+      skill         Print the agent skill markdown (e.g. agentmeter skill > ~/.codex/skills/agentmeter/SKILL.md)
 
     Exit codes:
       0  success (including a recommendation to defer)
@@ -127,6 +152,7 @@ public enum CLIHelp {
 
     recommend reads only the saved snapshot and never refreshes it. With --json,
     decisions go to stdout and structured errors go to stderr.
+    Start with agentmeter capabilities --json to check what this CLI supports.
     Run agentmeter skill for a complete request and coordinator instructions.
     """
 }

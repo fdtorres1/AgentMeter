@@ -8,7 +8,7 @@ public enum WorkloadPlanner {
     ) throws -> WorkloadPlan {
         let input = try WorkloadRequest.decode(request)
         let policy = try input.resolvedPolicy(defaults)
-        guard report.recommendationVersion == 1, report.advisory,
+        guard report.recommendationVersion == RecommendationReport.currentVersion, report.advisory,
               report.evaluatedAt.timeIntervalSince1970.isFinite else {
             throw WorkloadValidationError.invalidReport
         }
@@ -20,7 +20,7 @@ public enum WorkloadPlanner {
         let evidence = input.routes.compactMap { bindings[$0.routeId]?.evidence }
             .filter { seen.insert($0.poolKey).inserted }
         return WorkloadPlan(
-            recommendationVersion: 1, evaluatedAt: report.evaluatedAt, advisory: true,
+            recommendationVersion: WorkloadPlan.currentVersion, evaluatedAt: report.evaluatedAt, advisory: true,
             decisions: decisions, evidence: evidence
         )
     }

@@ -331,6 +331,8 @@ filesystems).
   `ln -s /Applications/AgentMeter.app/Contents/Helpers/agentmeter /usr/local/bin/agentmeter`
 
 ```
+agentmeter capabilities [--json]
+agentmeter schema <name>
 agentmeter status [--json]
 agentmeter recommend [--json]
 agentmeter recommend --json --request - < workload.json
@@ -343,12 +345,54 @@ agentmeter --help
 
 | Command | Description |
 |---------|-------------|
+| `capabilities` | Describe the installed CLI, with a versioned discovery report via `--json` |
+| `schema <name>` | Write a named JSON Schema shipped with the CLI |
 | `status` | Print human-readable table (default) or raw JSON (`--json`) |
 | `recommend` | Rank included pools, show metered observations and explain exclusions. See [recommendations](RECOMMENDATIONS.md) and the [JSON schema](schemas/recommendation.schema.json). |
 | `refresh` | Ask the running app to refresh. With `--wait N`, wait up to N seconds for the app to write the requested snapshot. |
 | `recommend --json --request -` | Read one [workload request](WORKLOAD_PLANNING.md) from stdin and return per-job recommendations or deferrals. |
 | `doctor` | Redacted environment and snapshot report |
 | `skill` | Print the agent skill markdown for Codex, Claude Code, or Cursor |
+
+### Offline discovery for coordinators
+
+Run discovery before requesting usage data. These commands work offline
+without a running app, Agent Access, a snapshot, or the source tree. They
+read no user settings or credentials and make no provider calls.
+
+```sh
+agentmeter capabilities --json
+agentmeter schema recommendation
+agentmeter schema workload-request
+agentmeter schema workload-response
+```
+
+| Capability field | Meaning |
+|------------------|---------|
+| `capabilitiesVersion` | Discovery contract version. Version 1 allows additive fields and command forms. Check this version before using the report and ignore fields you do not recognize. |
+| `cliVersion` | The installed helper's version, also shown by `agentmeter --version`. Standalone development builds may report `dev`. |
+| `commands` | Command tokens mapped to lists of supported argument forms. An empty argument list means the command can run by itself. Substitute a listed schema name for `<name>` and a nonnegative integer for `<seconds>`. The literal `-` means stdin. Use the listed forms as written. |
+| `schemas` | Exact, case-sensitive names accepted by `agentmeter schema`. |
+| `schemaVersions` | Look up each exported name directly. `recommendation` and `workload-response` use `recommendationVersion`. `workload-request` uses `requestVersion`. The extra `status` entry gives the snapshot's `schemaVersion`. Only names in `schemas` are exportable. |
+| `workloadLimits` | Request size in bytes, maximum route, job and active assignment counts, and eligibility bounds per job and per request. Also reports the concurrency ceiling per pool, the USD ceiling for cost bounds and policy caps, the positive endpoint of the symmetric priority range, and byte and nesting limits. These are validation bounds. See the [workload interface](WORKLOAD_PLANNING.md) for request rules and authorization. |
+| `discovery` | `offline` and `readOnly` describe these discovery commands. |
+| `recommendations` | `advisory` and `readOnly` describe recommendation and planning commands. `executesJobs`, `spendsMoney`, and `reservesCapacity` are false. The coordinator enforces capacity and spending decisions. |
+
+Before planning a batch, check for `capabilitiesVersion == 1` and the exact
+argument list `["--json", "--request", "-"]` in `commands.recommend`.
+Check both workload names in `schemas` and their versions in `schemaVersions`.
+If either version is unfamiliar, stop before submitting the queue. A supported
+command says nothing about the availability of a current usage snapshot.
+
+For a successful schema export, stdout contains the canonical file bytes
+including the final newline. Only the listed names are accepted. Invalid
+names, extra arguments or invalid flags return exit 1, with guidance on
+stderr and empty stdout. If an older helper lacks discovery, use its
+`--help` and version-matched documentation before choosing a fallback.
+
+After editing the canonical schemas or agent skill, run
+`python3 scripts/embed-cli-docs.py` from the repository root. Tests verify
+that the resulting embedded text matches the source files byte for byte.
 
 ### Exit codes
 

@@ -3,7 +3,9 @@ import Foundation
 /// Versioned, locale-independent observations. No account labels, email,
 /// sign-in details, session data or provider error messages belong here.
 public struct RecommendationReport: Codable, Equatable, Sendable {
-    public var recommendationVersion: Int = 1
+    static let currentVersion = 1
+
+    public var recommendationVersion: Int = RecommendationReport.currentVersion
     public var evaluatedAt: Date
     public var generatedAt: Date
     public var advisory: Bool = true

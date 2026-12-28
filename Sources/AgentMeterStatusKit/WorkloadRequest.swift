@@ -2,6 +2,8 @@ import Foundation
 
 /// Local preferences. Paid proposals additionally require explicit per-request consent.
 public struct WorkloadPolicy: Codable, Equatable, Sendable {
+    static let maxSupportedConcurrency = 64
+
     public var preferSubscriptions: Bool
     public var prioritizeExpiringQuota: Bool
     public var minimumRemainingPercent: Double
@@ -27,7 +29,7 @@ public struct WorkloadPolicy: Codable, Equatable, Sendable {
 
     public func validate() throws {
         guard (0...100).contains(minimumRemainingPercent),
-              (1...64).contains(maxConcurrentPerPool),
+              (1...Self.maxSupportedConcurrency).contains(maxConcurrentPerPool),
               maxSpendUSD == 0 || WorkloadRequest.validCost(maxSpendUSD) else {
             throw WorkloadValidationError.invalidPolicy
         }
@@ -49,6 +51,18 @@ public enum WorkloadValidationError: String, Error, LocalizedError, Sendable {
 }
 
 struct WorkloadRequest: Decodable {
+    static let currentVersion = 1
+    static let maxRoutes = 128
+    static let maxJobs = 512
+    static let maxInFlight = 512
+    static let maxEligibilityEntries = 8_192
+    static let maxPriority = 1_000_000
+    static let maxCostUSD = 1_000_000
+    static let maxIdentifierBytes = 64
+    static let maxProviderIDBytes = 128
+    static let maxNumericLiteralBytes = 16
+    static let maxJSONDepth = 4
+
     struct Overrides: Decodable {
         let preferSubscriptions: Bool?
         let prioritizeExpiringQuota: Bool?
@@ -102,7 +116,7 @@ struct WorkloadRequest: Decodable {
     }
 
     static func validCost(_ value: Decimal) -> Bool {
-        guard value.isFinite, value > 0, value <= 1_000_000 else { return false }
+        guard value.isFinite, value > 0, value <= Decimal(maxCostUSD) else { return false }
         var input = value
         var cents = Decimal()
         NSDecimalRound(&cents, &input, 2, .plain)
@@ -115,10 +129,10 @@ struct WorkloadRequest: Decodable {
         guard let request = try? JSONDecoder().decode(Self.self, from: data) else {
             throw WorkloadValidationError.invalidRequest
         }
-        guard request.requestVersion == 1 else { throw WorkloadValidationError.unsupportedVersion }
-        guard (1...128).contains(request.routes.count), (1...512).contains(request.jobs.count),
-              request.inFlight.count <= 512,
-              request.jobs.reduce(0, { $0 + $1.eligibleRouteIds.count }) <= 8192 else {
+        guard request.requestVersion == currentVersion else { throw WorkloadValidationError.unsupportedVersion }
+        guard (1...maxRoutes).contains(request.routes.count), (1...maxJobs).contains(request.jobs.count),
+              request.inFlight.count <= maxInFlight,
+              request.jobs.reduce(0, { $0 + $1.eligibleRouteIds.count }) <= maxEligibilityEntries else {
             throw WorkloadValidationError.invalidRequest
         }
 
@@ -132,7 +146,7 @@ struct WorkloadRequest: Decodable {
         for job in request.jobs {
             let eligible = Set(job.eligibleRouteIds)
             guard validID(job.jobId), jobs.insert(job.jobId).inserted,
-                  (-1_000_000...1_000_000).contains(job.priority), !eligible.isEmpty,
+                  (-maxPriority...maxPriority).contains(job.priority), !eligible.isEmpty,
                   eligible.count == job.eligibleRouteIds.count, eligible.isSubset(of: routes),
                   job.maxCostUSD.map(validCost) ?? true else { throw WorkloadValidationError.invalidJob }
         }
@@ -149,7 +163,7 @@ struct WorkloadRequest: Decodable {
         func alphanumeric(_ b: UInt8) -> Bool {
             (65...90).contains(b) || (97...122).contains(b) || (48...57).contains(b)
         }
-        return (1...(qualified ? 128 : 64)).contains(value.utf8.count)
+        return (1...(qualified ? maxProviderIDBytes : maxIdentifierBytes)).contains(value.utf8.count)
             && value.utf8.first.map(alphanumeric) == true
             && value.utf8.allSatisfy { alphanumeric($0) || $0 == 45 || $0 == 95 || (qualified && $0 == 58) }
     }
@@ -179,7 +193,7 @@ struct WorkloadRequest: Decodable {
             switch byte {
             case 123, 91: // { [
                 depth += 1
-                guard depth <= 4 else { throw invalid }
+                guard depth <= maxJSONDepth else { throw invalid }
                 if byte == 123 { objects.append([]) }
             case 125, 93: // } ]
                 guard !comma else { throw invalid }
@@ -188,7 +202,7 @@ struct WorkloadRequest: Decodable {
             case 34: // v1 uses literal ASCII keys and identifiers, without escape sequences.
                 let start = i
                 while i < bytes.count, bytes[i] != 34 {
-                    guard bytes[i] != 92, bytes[i] < 128, i - start < 128 else { throw invalid }
+                    guard bytes[i] != 92, bytes[i] < 128, i - start < maxProviderIDBytes else { throw invalid }
                     i += 1
                 }
                 guard i < bytes.count else { throw invalid }
@@ -204,7 +218,7 @@ struct WorkloadRequest: Decodable {
             case 45, 48...57:
                 let start = i - 1
                 while i < bytes.count, (48...57).contains(bytes[i]) || bytes[i] == 46 { i += 1 }
-                guard i - start <= 16 else { throw invalid }
+                guard i - start <= maxNumericLiteralBytes else { throw invalid }
             case 110, 69, 101: // null or exponent notation (the e in true/false is consumed below)
                 throw invalid
             case 116, 102:
