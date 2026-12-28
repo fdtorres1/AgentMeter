@@ -4,8 +4,9 @@
 `Contents/Helpers` directory. It combines a queue, operator-verified worker
 bindings and AgentMeter's most recent local [snapshot](AGENT_INTERFACE.md).
 It never contacts T3 or a provider, launches a worker, requests a refresh,
-reads credentials or T3 configuration, changes accounts, reserves capacity
-or spends money. The only output is a preview or an error.
+reads credentials or T3 configuration, changes accounts or spends money.
+`plan` reads local [reservations](COORDINATOR_RESERVATIONS.md) without making a hold.
+Use `reserve` only for an explicit commitment shared with cooperating processes.
 
 ## Try the offline example
 
@@ -57,7 +58,7 @@ reset is later. The complete `targets` array is
 ```
 
 4. Prepare one [v1 workload request](WORKLOAD_PLANNING.md#request-v1).
-   Include every active commitment in `inFlight`. Use opaque job IDs and
+   Include only work outside the coordinator ledger in `inFlight`. Use opaque job IDs and
    list only suitable routes in each job's `eligibleRouteIds`. Keep prompts,
    task descriptions, account names, paths and secrets out of both inputs.
    Worker and job IDs can appear in the preview.
@@ -105,7 +106,7 @@ bindings and snapshot. The helper rejects final symlinks and snapshots over
 
 ## Review and stop
 
-On exit 0, require `coordinatorVersion: 1`, `dryRun: true` and an advisory
+For `plan` on exit 0, require `coordinatorVersion: 1`, `dryRun: true` and an advisory
 [workload plan](schemas/workload-response.schema.json) in `plan`. Join each
 `targets` entry to a recommended decision by **both** `jobId` and `routeId`.
 Compare `instanceId` to T3's `target.providerInstanceId` and `model` to

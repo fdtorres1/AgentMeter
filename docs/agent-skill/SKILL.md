@@ -150,6 +150,14 @@ Require `coordinatorVersion == 1` and `dryRun == true`. Join `targets` to
 recommended decisions in `plan` by both job and route ID. Never dispatch
 a deferred job. A preview grants no authorization to run work or spend.
 
+For explicitly authorized coordination, `reserve` takes the same inputs as
+`plan` and creates local holds. Include only outside work in `inFlight`.
+Inspect `agentmeter-coordinator reservations --json` after any interruption.
+Use `agentmeter-coordinator release --json --id ID` only when the job finished,
+was cancelled or never started. `validUntil` expires advice, never a hold.
+Neither command runs jobs. The separate `agentmeter recommend` command is
+stateless and cannot see these holds.
+
 ## Reading status output
 
 Top-level fields: `schemaVersion` (1), `generatedAt` (ISO 8601), `appVersion`,

@@ -1,22 +1,6 @@
 import AgentMeterStatusKit
 import Foundation
 
-private func validJob(_ id: String) -> Bool {
-    func alphanumeric(_ byte: UInt8) -> Bool {
-        (65...90).contains(byte) || (97...122).contains(byte) || (48...57).contains(byte)
-    }
-    return (1...64).contains(id.utf8.count) && id.utf8.first.map(alphanumeric) == true
-        && id.utf8.allSatisfy { alphanumeric($0) || $0 == 45 || $0 == 95 }
-}
-
-private func validCost(_ value: Decimal) -> Bool {
-    guard value.isFinite, value > 0, value <= 1_000_000 else { return false }
-    var amount = value
-    var cents = Decimal()
-    NSDecimalRound(&cents, &amount, 2, .plain)
-    return cents == amount
-}
-
 private func validBinding(_ provider: String, pool: String, key: String, funding: String) -> Bool {
     if funding == "metered" {
         return ["openrouter", "deepseek", "venice", "moonshot"].contains(provider)
@@ -34,25 +18,21 @@ private func validBinding(_ provider: String, pool: String, key: String, funding
 /// Only cent-denominated bounds are added. Observed balances can have finer precision.
 private struct Commitments {
     var jobs = Set<String>()
-    var slots = [String: Int]()
-    var limits = [String: Int]()
-    var costs = [String: Decimal]()
-    var total: Decimal = 0
-    var ceiling: Decimal?
+    var amounts = WorkloadCommitments()
 
     mutating func add(job: String, key: String, funding: String, cost: Decimal?,
                       limit: Int? = nil, cap: Decimal? = nil) throws {
-        guard validJob(job) else { throw ReservationError.invalid }
+        guard WorkloadRequest.validID(job) else { throw ReservationError.invalid }
         guard jobs.insert(job).inserted else { throw ReservationError.conflict }
-        slots[key, default: 0] += 1
-        if let limit { limits[key] = min(limits[key] ?? limit, limit) }
+        amounts.slots[key, default: 0] += 1
+        if let limit { amounts.limits[key] = min(amounts.limits[key] ?? limit, limit) }
         if funding == "included" {
             guard cost == nil, cap == nil else { throw ReservationError.invalid }
         } else {
-            guard funding == "metered", let cost, validCost(cost) else { throw ReservationError.invalid }
-            costs[key, default: 0] += cost
-            total += cost
-            if let cap { ceiling = min(ceiling ?? cap, cap) }
+            guard funding == "metered", let cost, WorkloadRequest.validCost(cost) else { throw ReservationError.invalid }
+            amounts.costs[key, default: 0] += cost
+            amounts.total += cost
+            if let cap { amounts.ceiling = min(amounts.ceiling ?? cap, cap) }
         }
     }
 }
@@ -70,19 +50,22 @@ extension ReservationRecord {
                   row.reservedAt.timeIntervalSince1970.isFinite, row.validUntil > row.reservedAt,
                   row.validUntil <= row.reservedAt.addingTimeInterval(QuotaRules.freshness),
                   (1...64).contains(row.maxConcurrentPerPool),
-                  row.funding != "metered" || row.maxSpendUSD.map(validCost) == true else {
+                  row.funding != "metered" || row.maxSpendUSD.map(WorkloadRequest.validCost) == true else {
                 throw ReservationError.corrupt
             }
             try used.add(job: row.jobId, key: row.poolKey, funding: row.funding, cost: row.maxCostUSD,
                          limit: row.maxConcurrentPerPool, cap: row.maxSpendUSD)
         }
-        guard used.limits.allSatisfy({ used.slots[$0.key, default: 0] <= $0.value }),
-              used.total <= (used.ceiling ?? 0) else { throw ReservationError.corrupt }
+        let amounts = used.amounts
+        guard amounts.limits.allSatisfy({ amounts.slots[$0.key, default: 0] <= $0.value }),
+              amounts.total <= (amounts.ceiling ?? 0) else { throw ReservationError.corrupt }
     }
 }
 
 extension ReservationProposal {
-    func validate(active: [ReservationRecord], at now: Date) throws -> (rows: [ReservationRecord], deadline: Date) {
+    func validate(active: [ReservationRecord], at now: Date) throws -> (
+        rows: [ReservationRecord], deadline: Date, commitments: WorkloadCommitments
+    ) {
         guard report.recommendationVersion == 1, report.advisory,
               report.evaluatedAt == now, report.generatedAt <= now, now.timeIntervalSince1970.isFinite,
               active.allSatisfy({ $0.reservedAt <= now }) else { throw ReservationError.expired }
@@ -126,6 +109,7 @@ extension ReservationProposal {
             try used.add(job: row.jobId, key: pool.poolKey, funding: row.funding, cost: row.maxCostUSD,
                          limit: row.maxConcurrentPerPool, cap: row.maxSpendUSD)
         }
+        let commitments = used.amounts
         for work in inFlight {
             let pool = try resolve(work.providerId, work.pool)
             try used.add(job: work.jobId, key: pool.poolKey, funding: pool.funding, cost: work.maxCostUSD)
@@ -145,12 +129,15 @@ extension ReservationProposal {
             let metered = pool.funding == "metered"
             try used.add(job: decision.jobId, key: key, funding: pool.funding, cost: decision.maxCostUSD,
                          limit: policy.maxConcurrentPerPool, cap: metered ? policy.maxSpendUSD : nil)
-            guard used.slots[key, default: 0] <= used.limits[key, default: 0] else { throw ReservationError.full }
+            let amounts = used.amounts
+            guard amounts.slots[key, default: 0] <= amounts.limits[key, default: 0] else {
+                throw ReservationError.full
+            }
             if metered {
-                guard policy.allowMetered, used.total <= (used.ceiling ?? 0) else { throw ReservationError.budget }
+                guard policy.allowMetered, amounts.total <= (amounts.ceiling ?? 0) else { throw ReservationError.budget }
                 let accounts = pool.resources.filter { $0.scope == "account" && $0.kind == "remaining" }
                 guard accounts.count == 1, let wallet = accounts.first, wallet.unit == "USD",
-                      let balance = wallet.amount, balance.isFinite, used.costs[key, default: 0] <= balance,
+                      let balance = wallet.amount, balance.isFinite, amounts.costs[key, default: 0] <= balance,
                       let asOf = wallet.measuredAt, asOf <= now, let expiry = wallet.validUntil,
                       until <= expiry, until <= asOf.addingTimeInterval(QuotaRules.freshness) else {
                     throw ReservationError.balance
@@ -168,6 +155,6 @@ extension ReservationProposal {
                 maxSpendUSD: metered ? policy.maxSpendUSD : nil
             ))
         }
-        return (rows, deadline)
+        return (rows, deadline, commitments)
     }
 }
