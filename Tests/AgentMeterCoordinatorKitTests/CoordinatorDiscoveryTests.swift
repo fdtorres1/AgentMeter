@@ -108,7 +108,7 @@ final class CoordinatorDiscoveryTests: XCTestCase {
         let manifest = try json(CoordinatorCapabilities.render())
         let commands = try XCTUnwrap(manifest["commands"] as? [String: [Object]])
         let aliases = ["--help", "-h", "--version", "-V"]
-        let order = aliases + ["capabilities", "schema", "routes discover", "preferences generate",
+        let order = aliases + ["capabilities", "schema", "mcp", "routes discover", "preferences generate",
                                "preferences example", "preferences validate", "plan", "reserve",
                                "reservations", "release", "reconcile"]
         XCTAssertEqual(Set(commands.keys), Set(order))
@@ -158,6 +158,21 @@ final class CoordinatorDiscoveryTests: XCTestCase {
                     }
                 }
                 var body = Data()
+                if command == "mcp" {
+                    XCTAssertEqual(form["stdin"] as? String, "mcp-stdio")
+                    XCTAssertEqual(output, "mcp-stdio")
+                    XCTAssertEqual(form["protocolVersions"] as? [String], MCPServer.versions)
+                    XCTAssertEqual(form["maxLineBytes"] as? Int, MCPServer.maxLineBytes)
+                    let tools = try XCTUnwrap(form["tools"] as? Object)
+                    XCTAssertEqual(Set(tools.keys), Set(MCPTools.names))
+                    XCTAssertEqual(form["ledger"] as? String, args.isEmpty ? "none" : "inspect")
+                    // EOF exits immediately. MCPServerTests drives a live pipe.
+                    let result = try run(arguments, body, status: snapshot)
+                    XCTAssertEqual(result.exitCode, 0)
+                    XCTAssertNil(result.stdout)
+                    XCTAssertNil(result.stderr)
+                    continue
+                }
                 if let schema = form["stdin"] as? String {
                     body = try Data(contentsOf: file(schema))
                     if schema == "outcomes" {

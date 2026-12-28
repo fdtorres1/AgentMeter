@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AgentMeter coordinator capabilities v1",
-  "description": "Each command key is a space-separated prefix. Append one args vector and any optional flag groups. Files and stdin name accepted schemas. stdout names a schema, text or a Draft 2020-12 schema document.",
+  "description": "Each command key is a space-separated prefix. Append one args vector and any optional flag groups. Files and stdin name accepted schemas. stdout names a schema, text or a Draft 2020-12 schema document. The mcp-stdio stream uses newline-delimited MCP messages in both directions, including protocol and tool errors.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -150,6 +150,38 @@
             "requiresSnapshot": false
           }
         ],
+        "mcp": [
+          {
+            "args": [],
+            "stdin": "mcp-stdio",
+            "stdout": "mcp-stdio",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false,
+            "protocolVersions": ["2026-07-28", "2025-11-25"],
+            "maxLineBytes": 1048576,
+            "tools": {
+              "agentmeter_recommend": {"requiresSnapshot":true,"ledger":"none"},
+              "agentmeter_preview": {"requiresSnapshot":true,"requiresPreferences":true,"available":false}
+            }
+          },
+          {
+            "args": ["--preferences","<file>"],
+            "optional": [["--quota-policy","<file>"]],
+            "files": {"--preferences":"routing-preferences","--quota-policy":"quota-policy"},
+            "stdin": "mcp-stdio",
+            "stdout": "mcp-stdio",
+            "readOnly": true,
+            "ledger": "inspect",
+            "requiresSnapshot": false,
+            "protocolVersions": ["2026-07-28", "2025-11-25"],
+            "maxLineBytes": 1048576,
+            "tools": {
+              "agentmeter_recommend": {"requiresSnapshot":true,"ledger":"none"},
+              "agentmeter_preview": {"requiresSnapshot":true,"requiresPreferences":true,"ledger":"inspect","dryRun":true,"arguments":"routing-queue"}
+            }
+          }
+        ],
         "plan": [
           {
             "args": ["--json","--bindings","<file>","--request","-"],
@@ -247,7 +279,7 @@
         "id": "Canonical uppercase reservation UUID",
         "seconds": "Decimal integer 1 through 60 without sign or leading zeros",
         "name": "Exact entry in schemas",
-        "stdin": "One UTF-8 JSON document through EOF only when stdin is named",
+        "stdin": "When named, one UTF-8 JSON document through EOF, except mcp-stdio which processes one JSON-RPC message per line",
         "waitForFresh": "Optional local observation wait. Default immediate. Timeout replans with current evidence."
       }
     },

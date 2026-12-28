@@ -152,6 +152,27 @@ is running.
    jobs, bindings or measurements change. Alternatives compete for capacity.
    AgentMeter never reserves a slot, spends money or launches a worker.
 
+## Read-only MCP
+
+If the operator configured `agentmeter-coordinator mcp` in a trusted local
+stdio client, use `tools/list` to discover its schemas. Call
+`agentmeter_recommend` with `{}` for included quota before slot checks.
+For `agentmeter_preview`, send the v1 routing queue directly as arguments.
+Only use task types the operator verified. File paths belong exclusively
+in the launch command (`--preferences FILE`, optional `--quota-policy FILE`).
+Never submit prompts, credentials or account details.
+
+Check JSON-RPC errors and `isError` before reading `structuredContent` or
+its JSON text equivalent. Both tools need agent access. Preview accounts
+for holds and outside work. Match zero-based `jobIndex` and `routeIndex`
+to the input jobs and operator's saved routes. On defer, check
+`blockedReasonCodes` and `retryGuidance`. Each group lists `routeIndexes`,
+`actions` and an optional `recheckAfter`. Seek fresh evidence at most
+once per continuously deferred job and route at or after that time.
+Otherwise wait for a relevant change. Replan before using new evidence.
+Stop on missing setup, expired evidence or changed mappings.
+Results grant no dispatch or spending authority and never hold slots.
+
 ## Preview T3 targets
 
 The separate `agentmeter-coordinator` executable lives beside `agentmeter`

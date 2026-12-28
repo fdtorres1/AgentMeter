@@ -23,6 +23,7 @@ package enum CoordinatorCommand {
     Usage:
       agentmeter-coordinator capabilities --json
       agentmeter-coordinator schema NAME
+      agentmeter-coordinator mcp [--preferences FILE [--quota-policy FILE]]
       agentmeter-coordinator plan --json --bindings FILE --request - < request.json
       agentmeter-coordinator reserve --json --bindings FILE --request - < request.json
       agentmeter-coordinator routes discover --catalog FILE|- --json
@@ -39,6 +40,11 @@ package enum CoordinatorCommand {
 
     Capabilities and schema exports work offline without stdin, usage or holds.
     Use an exact name from capabilities.schemas. See docs/COORDINATOR_DISCOVERY.md.
+
+    mcp serves read-only MCP over stdio until EOF. Discovery works offline.
+    agentmeter_recommend and agentmeter_preview require agent & CLI access.
+    Preview also requires verified preferences and inspects local holds.
+    Supply file paths only at launch. See docs/MCP.md.
 
     Use a v1 workload request and an operator-verified bindingsVersion 1 file.
     Each binding needs routeId, providerId, pool, instanceId and model.
@@ -79,7 +85,7 @@ package enum CoordinatorCommand {
     }
 
     package static func run(
-        arguments: [String], input: FileHandle, snapshotURL: URL? = nil,
+        arguments: [String], input: FileHandle, output: FileHandle = .standardOutput, snapshotURL: URL? = nil,
         ledgerDirectory: URL? = nil,
         waitClock: ObservationWaitClock = .init(), now: @escaping () -> Date = Date.init
     ) -> Result {
@@ -91,6 +97,12 @@ package enum CoordinatorCommand {
                           stderr: nil)
         }
         do {
+            if arguments.first == "mcp" {
+                var server = try MCPServer(arguments: arguments.dropFirst(), snapshotURL: snapshotURL,
+                                           ledgerDirectory: ledgerDirectory, now: now)
+                server.serve(input: input, output: output)
+                return Result(exitCode: 0, stdout: nil, stderr: nil)
+            }
             if arguments.first == "capabilities" {
                 guard arguments == ["capabilities", "--json"] else { throw CoordinatorFailure.invalidArguments }
                 return Result(exitCode: 0, stdout: try CoordinatorCapabilities.render(), stderr: nil)

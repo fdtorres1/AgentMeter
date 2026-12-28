@@ -6,6 +6,8 @@ CLIs. The `agentmeter` CLI reads a snapshot file and can ask the app to
 refresh via URL schemes. The separate [coordinator helper](COORDINATOR.md)
 matches an advisory plan to operator-verified T3 instance and model IDs.
 It runs locally and has its own versioned envelope.
+Its optional [MCP stdio mode](MCP.md) exposes a smaller read-only view of
+quota and batch decisions. It has no refresh or reservation commands.
 
 ## Security model
 

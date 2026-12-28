@@ -337,6 +337,11 @@ mkdir -p ~/.codex/skills/agentmeter && agentmeter skill > ~/.codex/skills/agentm
 Full schema, skill, and security model in
 [docs/AGENT_INTERFACE.md](docs/AGENT_INTERFACE.md).
 
+For an MCP client, [connect the bundled coordinator over stdio](docs/MCP.md).
+`agentmeter-coordinator mcp` offers read-only quota recommendations and,
+with verified routing preferences, batch previews that account for held slots.
+The client starts and stops the helper. AgentMeter never edits client settings.
+
 ### Preview T3 assignments and share capacity
 
 These examples require a build that includes the [coordinator helper](docs/COORDINATOR.md)
