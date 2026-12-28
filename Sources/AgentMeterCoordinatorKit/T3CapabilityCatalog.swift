@@ -83,7 +83,7 @@ struct T3CapabilityCatalog: Decodable {
         guard data.count <= maxBytes else { throw T3RouteError.catalogTooLarge }
         let catalog: Self
         do {
-            try T3CatalogJSON.check(data)
+            try JSONFrameGuard.check(data, maxDepth: maxJSONDepth)
             catalog = try JSONDecoder().decode(Self.self, from: data)
         } catch {
             throw T3RouteError.invalidCatalog
@@ -162,12 +162,19 @@ package enum T3Availability: String, Encodable, Sendable {
 
 /// JSONDecoder ignores repeated keys. Check them before decoding the small set
 /// of fields we use, while allowing ordinary JSON in ignored metadata.
-private enum T3CatalogJSON {
-    static func check(_ data: Data) throws {
-        let invalid = T3RouteError.invalidCatalog
-        guard String(data: data, encoding: .utf8) != nil else { throw invalid }
+enum JSONFrameGuard {
+    private enum Failure: Error { case invalid }
+    // Capture an original object slice when a nested document has its own
+    // lexical rules (literal IDs, decimal precision and byte limit).
+    @discardableResult
+    static func check(_ data: Data, maxDepth: Int, capture: [String]? = nil) throws -> Data? {
+        let invalid = Failure.invalid
+        guard !data.contains(0), String(data: data, encoding: .utf8) != nil else { throw invalid }
         let bytes = Array(data)
         var stack: [Set<String>?] = []
+        var path: [String] = []
+        var startObject: Int?
+        var captured: Data?
         var index = 0
         var previous: UInt8?
         let decoder = JSONDecoder()
@@ -181,11 +188,17 @@ private enum T3CatalogJSON {
             index += 1
             switch byte {
             case 123, 91: // { [
-                guard stack.count < T3CapabilityCatalog.maxJSONDepth else { throw invalid }
+                guard stack.count < maxDepth else { throw invalid }
+                if byte == 123, path == capture { startObject = index - 1 }
+                path.append("")
                 stack.append(byte == 123 ? [] : nil)
             case 125, 93: // } ]
                 guard previous != 44, !stack.isEmpty else { throw invalid }
                 stack.removeLast()
+                path.removeLast()
+                if let startObject, path == capture {
+                    captured = Data(bytes[startObject..<index])
+                }
             case 34: // string
                 let start = index - 1
                 while index < bytes.count, bytes[index] != 34 {
@@ -200,6 +213,7 @@ private enum T3CatalogJSON {
                     let key = try decoder.decode(String.self, from: Data(bytes[start..<end]))
                     guard !stack.isEmpty, stack[stack.count - 1]?.insert(key).inserted == true
                     else { throw invalid }
+                    path[path.count - 1] = key
                 }
             default:
                 break // JSONDecoder checks the grammar and field types.
@@ -207,5 +221,6 @@ private enum T3CatalogJSON {
             previous = byte
         }
         guard stack.isEmpty else { throw invalid }
+        return captured
     }
 }

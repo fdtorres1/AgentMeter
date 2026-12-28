@@ -15,6 +15,10 @@ Start with [offline discovery](COORDINATOR_DISCOVERY.md). Run
 effects and limits. Export `agentmeter-coordinator schema NAME` for each
 request, file, response and error you handle.
 
+For a client-launched server, see [read-only MCP over stdio](MCP.md).
+The client supplies only a compact queue for previews. The operator selects
+preferences and any quota policy when configuring the command.
+
 Use [Command-Line Tools in Settings](AGENT_INTERFACE.md#install-the-command-line-tools)
 to make both helpers available or copy an absolute command for the bundled coordinator.
 

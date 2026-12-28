@@ -27,14 +27,17 @@ Split a `commands` key on spaces to get the command prefix. Append one
 form's `args` and zero or more of its `optional` groups. Substitute each
 placeholder as one argument. Flags may move with their values after the
 prefix. Never repeat flags. `<file>` is a nonempty path without a leading
-dash. Only the explicit `--catalog -` and `--request -` forms consume stdin.
-When `stdin` is present, send one document and close the pipe. The `files`
-map identifies the schema for each file flag you use.
+dash. For `--catalog -` and `--request -`, send one document and close
+stdin. The `files` map identifies the schema for each file flag you use.
+The special `mcp-stdio` input and output mark a [streaming protocol](MCP.md).
+For that form keep stdin open and exchange one message per line.
 
 | Command | JSON inputs by schema | stdout | Effect |
 | --- | --- | --- | --- |
 | `capabilities --json` | None | `capabilities` | Offline |
 | `schema NAME` | None | JSON Schema | Offline |
+| `mcp` | MCP messages | MCP messages | Discover tools and read quota |
+| `mcp --preferences FILE [--quota-policy FILE]` | MCP messages, `routing-preferences`, optional `quota-policy` | MCP messages | Also preview queues with holds |
 | `--help`, `-h`, `--version`, `-V` | None | Text | Offline |
 | `routes discover --catalog FILE\|- --json` | `t3-catalog` | `t3-inventory` | Read export |
 | `preferences generate --catalog FILE\|- --verified FILE --json` | `t3-catalog`, `t3-verification` | `routing-preferences` | Read inputs |
@@ -59,9 +62,16 @@ request. A separately authorized `agentmeter refresh` belongs to the
 Check `readOnly`, `ledger`, `requiresSnapshot` and any `dryRun` on the
 **selected form** before invoking it. Only `reserve`, `release` and
 `reconcile` with `--apply` can write. They require authorization. No form
-dispatches work or spends money. Only plan and reserve read a snapshot
-(`snapshotSchemaVersion` 1). Neither the private ledger nor the app-managed
-snapshot is a caller-supplied CLI file.
+dispatches work or spends money. Plan, reserve and MCP tool calls read a
+snapshot (`snapshotSchemaVersion` 1). Neither the private ledger nor the
+app-managed snapshot is a caller-supplied CLI file.
+
+MCP startup and tool discovery need no snapshot. Check the selected form's
+`tools` for per-call requirements. Both forms list the same tools.
+Without verified preferences, preview returns `preferences_required`.
+After startup MCP reports errors in protocol messages on stdout. The
+following exit and response conventions cover ordinary single commands
+and launch argument errors.
 
 On exit 0 use stdout. Validate against the indicated schema and compare
 `dryRun` to the form when present. A planning response includes a
