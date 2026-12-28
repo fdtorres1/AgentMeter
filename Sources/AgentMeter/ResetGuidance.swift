@@ -76,10 +76,14 @@ struct ResetGuidance: Equatable {
     }
 
     static func readings(providerID: String, usage: ProviderUsage, now: Date) -> [Self] {
+        assessments(providerID: providerID, usage: usage, now: now).compactMap(Self.init)
+    }
+
+    static func assessments(providerID: String, usage: ProviderUsage, now: Date) -> [QuotaRules.Assessment] {
         let status = StatusSnapshotWriter.mapProvider(
             .init(id: providerID, displayName: "", state: .ready(usage)), now: now
         )
-        return QuotaRules.readings(status, at: now).compactMap(Self.init)
+        return QuotaRules.readings(status, at: now)
     }
 
     init?(_ item: QuotaRules.Assessment) {

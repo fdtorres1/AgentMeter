@@ -82,6 +82,33 @@ final class RecommendationCommandTests: XCTestCase {
         }
     }
 
+    func testAntigravityMissingResetHasAnActionInHumanOutputAndAStableJSONReason() throws {
+        try withTemporaryDirectory { directory in
+            let url = directory.appendingPathComponent("status.json")
+            let provider = ProviderStatus(id: "antigravity", displayName: "Antigravity", state: "ready", windows: [
+                .init(label: "Short", usedPercent: 0, windowDurationSeconds: 18_000, pool: "thirdParty"),
+                .init(label: "Weekly", usedPercent: 0, resetsAt: now.addingTimeInterval(7200),
+                      windowDurationSeconds: 604_800, pool: "thirdParty"),
+            ], asOf: now)
+            var snapshot = StatusSnapshot(generatedAt: now, appVersion: "synthetic", providers: [provider])
+            try StatusJSON.encode(snapshot).write(to: url)
+
+            let table = try XCTUnwrap(RecommendationCommand.run(snapshotURL: url, json: false, now: now).stdout)
+            XCTAssertTrue(table.contains("missing_reset"))
+            XCTAssertTrue(table.contains("Check /usage in Antigravity, then refresh AgentMeter"))
+            let json = try XCTUnwrap(RecommendationCommand.run(snapshotURL: url, json: true, now: now).stdout)
+            let report = try StatusJSON.makeDecoder().decode(RecommendationReport.self, from: Data(json.utf8))
+            XCTAssertEqual(report.excluded.first(where: { $0.pool == "thirdParty" })?.reasonCodes, ["missing_reset"])
+            XCTAssertTrue(report.ranked.isEmpty)
+
+            snapshot.providers[0].windows[0].resetsAt = now.addingTimeInterval(600)
+            try StatusJSON.encode(snapshot).write(to: url)
+            let recovered = try XCTUnwrap(RecommendationCommand.run(snapshotURL: url, json: false, now: now).stdout)
+            XCTAssertTrue(recovered.contains("100% left"))
+            XCTAssertFalse(recovered.contains("Check /usage"))
+        }
+    }
+
     func testEmptySupportedSnapshotDefersSuccessfullyInBothModes() throws {
         try withTemporaryDirectory { directory in
             let url = directory.appendingPathComponent("status.json")

@@ -242,6 +242,8 @@
 	<string>Cancelar</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
+	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
+	<string>Consulta /usage en Antigravity y actualiza AgentMeter.</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
 	<key>Check key</key>
@@ -276,6 +278,8 @@
 	<string>Claude y GPT (5 h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
 	<string>Claude y GPT (semanal)</string>
+	<key>Claude &amp; GPT reset times unavailable</key>
+	<string>Sin hora de reinicio para Claude y GPT</string>
 	<key>Claude API rejected the reporting key. Review the key in Settings.</key>
 	<string>La API de Claude rechazó la clave de informes. Revisa la clave en Configuración.</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
@@ -488,6 +492,10 @@
 	<string>Gemini (5 h)</string>
 	<key>Gemini (weekly)</key>
 	<string>Gemini (semanal)</string>
+	<key>Gemini reset times unavailable</key>
+	<string>Sin hora de reinicio para Gemini</string>
+	<key>Gemini, Claude &amp; GPT reset times unavailable</key>
+	<string>Sin hora de reinicio para Gemini, Claude y GPT</string>
 	<key>General</key>
 	<string>General</string>
 	<key>Get key</key>

@@ -85,6 +85,21 @@ final class ResetGuidanceTests: XCTestCase {
         XCTAssertNil(readings(pair(), provider: "claude").first?.poolName)
     }
 
+    func testMissingAntigravityResetCannotTriggerReminderOrConfirmRecovery() throws {
+        let exhausted = try XCTUnwrap(readings(pair(100, 20, pool: .thirdParty), provider: "antigravity").first)
+        XCTAssertNil(tracker.event(for: exhausted, now: now, approaching: true, recovery: true))
+        let partial = [
+            UsageWindow(label: "Short", usedPercent: 0, resetsAt: nil, windowDuration: 18_000, pool: .thirdParty),
+            pair(pool: .thirdParty)[1],
+        ]
+        XCTAssertTrue(readings(partial, provider: "antigravity", time: 601).isEmpty)
+        let updated = try XCTUnwrap(readings(pair(0, 20, first: 1200, pool: .thirdParty),
+                                             provider: "antigravity", time: 602).first)
+        let evaluation = now.addingTimeInterval(602)
+        XCTAssertEqual(tracker.event(for: updated, now: evaluation, approaching: false, recovery: true), .recovered)
+        XCTAssertNil(tracker.event(for: updated, now: evaluation, approaching: false, recovery: true))
+    }
+
     func testBoundedRequestSkewAndCompactSingleWindowGuidance() throws {
         func monthly(_ offset: Double, used: Double = 5) -> [UsageWindow] {
             [.init(label: "30d", usedPercent: used, resetsAt: now.addingTimeInterval(offset),

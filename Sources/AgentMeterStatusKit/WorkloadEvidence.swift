@@ -115,7 +115,7 @@ struct WorkloadBinding {
                     "unknown_identity", "ambiguous_identity", "incomplete_windows", "exhausted",
                     "quota_exhausted", "window_expired", "missing_observation", "unsupported_pool",
                     "unverified_identity", "reset_passed", "excludes_opus", "not_ready",
-                    "invalid_window", "unsupported_usage", "conflicting_observations", "future_observation",
+                    "invalid_window", QuotaRules.missingReset, "unsupported_usage", "conflicting_observations", "future_observation",
                     "key_cap", "spend_only", "empty_balance", "unsupported_balance",
                     "future_snapshot", "unsupported_schema", "unsupported_provider", "duplicate_provider"
                 ]

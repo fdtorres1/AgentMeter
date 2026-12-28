@@ -1,3 +1,4 @@
+import AgentMeterStatusKit
 import Darwin
 import Foundation
 import SwiftUI
@@ -167,7 +168,7 @@ final class AntigravityParsingTests: XCTestCase {
         XCTAssertEqual(try AntigravityCLIClient.usage(from: report, now: now).windows.count, 1)
     }
 
-    func testNonPositiveAndInvalidResetTimesMapToNil() throws {
+    func testOnlyMissingAndNonpositiveResetsPreserveKnownDurationsWithoutADate() throws {
         let usage = try AGYFixtures.usage(buckets: [
             AGYFixtures.bucket(id: "gemini-5h", reset: "1970-01-01T00:00:00Z"),
             AGYFixtures.bucket(id: "gemini-weekly", reset: "1969-12-31T23:59:59Z"),
@@ -175,9 +176,107 @@ final class AntigravityParsingTests: XCTestCase {
             AGYFixtures.bucket(id: "3p-weekly", reset: nil),
         ])
         XCTAssertEqual(usage.windows.count, 4)
-        for window in usage.windows {
-            XCTAssertNil(window.resetsAt, "\(window.label) should have no reset")
-            XCTAssertNil(window.windowDuration, "\(window.label) should have no duration")
+        XCTAssertTrue(usage.windows.allSatisfy { $0.resetsAt == nil })
+        XCTAssertEqual(usage.windows.map(\.windowDuration), [18_000, 604_800, nil, 604_800])
+    }
+
+    func testMissingAndPartialResetsFlowFromAntigravityToSnapshotAndPlanner() throws {
+        let shortReset = AGYFixtures.isoPlain.string(from: now.addingTimeInterval(600))
+        let weekReset = AGYFixtures.isoPlain.string(from: now.addingTimeInterval(7200))
+        let gemini = [
+            AGYFixtures.bucket(id: "gemini-5h", reset: shortReset),
+            AGYFixtures.bucket(id: "gemini-weekly", reset: weekReset),
+        ]
+        let request = Data("""
+            {"requestVersion":1,"routes":[
+                {"routeId":"gem","providerId":"antigravity","pool":"gemini"},
+                {"routeId":"other","providerId":"antigravity","pool":"thirdParty"}
+             ],"jobs":[
+                {"jobId":"notes","priority":0,"eligibleRouteIds":["gem"]},
+                {"jobId":"patch","priority":0,"eligibleRouteIds":["other"]}
+             ],"inFlight":[]}
+            """.utf8)
+
+        let cases: [(String?, String?, Int)] = [
+            (nil, nil, 0), ("1970-01-01T00:00:00Z", nil, 0), (nil, weekReset, 1), (shortReset, nil, 1),
+        ]
+        for (short, weekly, validResets) in cases {
+            let usage = try AGYFixtures.usage(buckets: gemini + [
+                AGYFixtures.bucket(id: "3p-5h", fraction: "1", reset: short),
+                AGYFixtures.bucket(id: "3p-weekly", fraction: "1", reset: weekly),
+            ], now: now)
+            let input = StatusSnapshotWriter.ProviderInput(id: "antigravity", displayName: "Antigravity", state: .ready(usage))
+            let snapshot = StatusSnapshotWriter.makeSnapshot(providers: [input], appVersion: "test", generatedAt: now)
+            let written = try StatusJSON.decode(StatusJSON.encode(snapshot))
+            let observed = written.providers[0].windows.filter { $0.pool == "thirdParty" }
+            XCTAssertEqual(observed.map(\.usedPercent), [0, 0])
+            XCTAssertEqual(observed.map(\.windowDurationSeconds), [18_000, 604_800])
+            XCTAssertEqual(observed.compactMap(\.resetsAt).count, validResets)
+
+            let report = RecommendationEngine.evaluate(written, at: now)
+            XCTAssertEqual(report.ranked.map(\.pool), ["gemini"])
+            let blocked = try XCTUnwrap(report.excluded.first)
+            XCTAssertEqual(blocked.pool, "thirdParty")
+            XCTAssertEqual(blocked.reasonCodes, ["missing_reset"])
+            XCTAssertTrue(blocked.windows.isEmpty)
+            XCTAssertNil(blocked.remainingPercent)
+            XCTAssertNil(blocked.earliestResetAt)
+            XCTAssertNil(blocked.validUntil)
+            let plan = try WorkloadPlanner.plan(request: request, report: report, defaults: .init())
+            XCTAssertEqual(plan.evidence.map(\.poolKey), ["antigravity/gemini"])
+            XCTAssertEqual(plan.decisions.map(\.routeId), ["gem", nil])
+            XCTAssertEqual(plan.decisions[1].blocked.first?.reasonCodes, ["missing_reset"])
+            XCTAssertEqual(plan.decisions[1].blocked.first?.poolKey, "antigravity/thirdParty")
+
+            let assessments = ResetGuidance.assessments(providerID: "antigravity", usage: usage, now: now)
+            XCTAssertEqual(ResetGuidanceRows.missingResetText(assessments), L("Claude & GPT reset times unavailable"))
+            let guidance = assessments.compactMap(ResetGuidance.init)
+            XCTAssertEqual(guidance.map(\.pool), [.gemini])
+            let source = NextQuota.Source(id: "antigravity", name: "Antigravity", state: .ready(usage))
+            XCTAssertEqual(NextQuota.rank([source], at: now).choices.map(\.id), ["antigravity/gemini"])
+
+            let expiry = now.addingTimeInterval(300)
+            let stale = RecommendationEngine.evaluate(written, at: expiry)
+            XCTAssertEqual(stale.excluded.map(\.reasonCodes), [["stale_observation"], ["stale_observation"]])
+            XCTAssertNil(ResetGuidanceRows.missingResetText(
+                ResetGuidance.assessments(providerID: "antigravity", usage: usage, now: expiry)))
+        }
+    }
+
+    func testResetRequiresAnEntireValidTimestamp() throws {
+        for invalid in ["2026-12-01T00:00:00Z-extra", "2026-02-31T00:00:00Z", "2026-12-01T25:00:00Z",
+                        "2026-12-01T00:00:00.25Zgarbage", "2026-12-01T00:00:00+99:00"] {
+            let usage = try AGYFixtures.usage(buckets: [AGYFixtures.bucket(id: "3p-5h", reset: invalid)])
+            XCTAssertNil(usage.windows.first?.resetsAt, invalid)
+            XCTAssertNil(usage.windows.first?.windowDuration, invalid)
+        }
+        let usage = try AGYFixtures.usage(buckets: [
+            AGYFixtures.bucket(id: "3p-5h", reset: "2026-12-01T02:30:00.125+02:30"),
+            AGYFixtures.bucket(id: "3p-weekly", reset: "0001-01-01T00:00:00Z")
+        ])
+        let expected = try XCTUnwrap(AGYFixtures.isoPlain.date(from: "2026-12-01T00:00:00Z"))
+        XCTAssertEqual(try XCTUnwrap(usage.windows.first?.resetsAt).timeIntervalSince(expected), 0.125, accuracy: 0.001)
+        XCTAssertNil(usage.windows.last?.resetsAt)
+        XCTAssertEqual(usage.windows.last?.windowDuration, 604_800)
+    }
+
+    func testMalformedResetOnlyInvalidatesItsPoolEvenWithAMissingCompanion() throws {
+        let short = AGYFixtures.isoPlain.string(from: now.addingTimeInterval(600))
+        let weekly = AGYFixtures.isoPlain.string(from: now.addingTimeInterval(7200))
+        for invalid in [
+            AGYFixtures.bucket(id: "3p-weekly", reset: "not-a-date"),
+            AGYFixtures.bucket(id: "3p-weekly", reset: nil, extra: #""reset_time":{}"#),
+            AGYFixtures.bucket(id: "3p-weekly", reset: "2028-01-15T09:00:00Z"),
+        ] {
+            let usage = try AGYFixtures.usage(buckets: [
+                AGYFixtures.bucket(id: "gemini-5h", reset: short),
+                AGYFixtures.bucket(id: "gemini-weekly", reset: weekly),
+                AGYFixtures.bucket(id: "3p-5h", reset: nil), invalid,
+            ], now: now)
+            let assessments = ResetGuidance.assessments(providerID: "antigravity", usage: usage, now: now)
+            XCTAssertEqual(assessments.map(\.reason), [nil, "invalid_window"])
+            XCTAssertEqual(assessments[0].limits.count, 2)
+            XCTAssertNil(ResetGuidanceRows.missingResetText(assessments))
         }
     }
 
@@ -440,6 +539,38 @@ final class AntigravityCacheTests: XCTestCase {
         let calls2 = await counter.value
         XCTAssertEqual(calls2, 2)
         XCTAssertEqual(third.asOf, t0.addingTimeInterval(301))
+    }
+
+    func testMissingResetsUseTheNormalCacheAndRecoverOnTheNextFreshSample() async throws {
+        let clock = AGYClock(t0)
+        let counter = AGYCounter()
+        let short = AGYFixtures.isoPlain.string(from: t0.addingTimeInterval(1200))
+        let weekly = AGYFixtures.isoPlain.string(from: t0.addingTimeInterval(7200))
+        let provider = makeProvider(clock: clock) {
+            let complete = await counter.increment() > 1
+            return try AGYFixtures.decode(AGYFixtures.payload(groups: [AGYFixtures.group(name: nil, buckets: [
+                AGYFixtures.bucket(id: "3p-5h", fraction: "1", reset: complete ? short : nil),
+                AGYFixtures.bucket(id: "3p-weekly", fraction: "1", reset: complete ? weekly : nil),
+            ])]))
+        }
+        let first = try await provider.fetch()
+        clock.set(t0.addingTimeInterval(299))
+        let cached = try await provider.fetch()
+        XCTAssertEqual(cached, first)
+        let pending = ResetGuidance.assessments(providerID: provider.id, usage: cached, now: clock.now)
+        XCTAssertEqual(pending.last?.reason, "missing_reset")
+        let cachedCalls = await counter.value
+        XCTAssertEqual(cachedCalls, 1)
+
+        clock.set(t0.addingTimeInterval(301))
+        let fresh = try await provider.fetch()
+        let current = ResetGuidance.assessments(providerID: provider.id, usage: fresh, now: clock.now)
+        XCTAssertEqual(fresh.asOf, clock.now)
+        XCTAssertEqual(current.last?.limits.count, 2)
+        XCTAssertNil(current.last?.reason)
+        XCTAssertNil(ResetGuidanceRows.missingResetText(current))
+        let freshCalls = await counter.value
+        XCTAssertEqual(freshCalls, 2)
     }
 
     func testConcurrentFetchesCoalesce() async throws {
@@ -890,8 +1021,11 @@ final class AntigravityMetadataTests: XCTestCase {
             "Gemini (weekly)",
             "Claude & GPT (5h)",
             "Claude & GPT (weekly)",
+            "Gemini reset times unavailable",
+            "Claude & GPT reset times unavailable",
+            "Gemini, Claude & GPT reset times unavailable",
+            "Check /usage in Antigravity, then refresh AgentMeter.",
         ]
-        XCTAssertEqual(keys.count, 10)
         for key in keys {
             let entry = try XCTUnwrap(catalog.strings[key], "Missing catalog entry for \(key)")
             for language in ["en", "es"] {

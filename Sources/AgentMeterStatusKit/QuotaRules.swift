@@ -4,6 +4,7 @@ import Foundation
 /// and the same grouped, ranked observations as the agent for Next Quota.
 package enum QuotaRules {
     package static let freshness: TimeInterval = 300
+    package static let missingReset = "missing_reset"
 
     package enum Window: Int {
         case short = 18000, weekly = 604800, monthly = 2592000
@@ -58,8 +59,9 @@ package enum QuotaRules {
 
     package static func readings(_ provider: ProviderStatus, at now: Date) -> [Assessment] {
         let codex = isCodex(provider.id)
-        guard codex || provider.id == "claude" || provider.id == "antigravity" else { return [] }
-        let pools = provider.id == "antigravity" ? ["gemini", "thirdParty"] : ["shared"]
+        let antigravity = provider.id == "antigravity"
+        guard codex || provider.id == "claude" || antigravity else { return [] }
+        let pools = antigravity ? ["gemini", "thirdParty"] : ["shared"]
         return pools.map { pool in
             var result = Assessment(provider: provider, pool: pool)
             if let problem = observationProblem(provider, at: now) {
@@ -75,35 +77,51 @@ package enum QuotaRules {
             guard provider.windows.allSatisfy({ window in
                 guard let code = window.pool else { return false }
                 return pools.contains(code) || (provider.id == "claude" && code == "opus")
-                    || (provider.id == "antigravity" && code == "shared")
+                    || (antigravity && code == "shared")
             }) else {
                 result.reject("unsupported_pool")
                 return result
             }
+            var kinds: [Window] = []
             for window in provider.windows where window.pool == pool {
                 guard let duration = window.windowDurationSeconds, let seconds = Int(exactly: duration),
-                      let kind = Window(rawValue: seconds), (0...100).contains(window.usedPercent),
-                      let reset = window.resetsAt,
+                      let kind = Window(rawValue: seconds), (0...100).contains(window.usedPercent) else {
+                    result.reject("invalid_window")
+                    return result
+                }
+                kinds.append(kind)
+                if antigravity, window.resetsAt == nil { continue }
+                guard let reset = window.resetsAt, reset.timeIntervalSince1970.isFinite,
+                      !antigravity || reset.timeIntervalSince1970 > 0,
                       // Allow up to five seconds between request and server sample.
                       reset.timeIntervalSince(measured) <= duration + 5 else {
                     result.reject("invalid_window")
                     return result
                 }
-                guard reset > now else {
+                if !antigravity, reset <= now {
                     result.reject("reset_passed")
                     return result
                 }
                 result.limits.append(Limit(window: kind, reset: reset, source: window))
             }
+            let pair = kinds.count == 2 && Set(kinds) == [.short, .weekly]
+            let resetPassed = result.limits.contains { $0.reset <= now }
+            guard pair || (codex && kinds.count == 1) else {
+                result.reject(resetPassed ? "reset_passed" : "incomplete_windows")
+                return result
+            }
+            guard result.limits.count == kinds.count else {
+                result.reject(missingReset)
+                return result
+            }
+            if resetPassed {
+                result.reject("reset_passed")
+                return result
+            }
             result.limits.sort {
                 $0.reset == $1.reset ? $0.window.rawValue < $1.window.rawValue : $0.reset < $1.reset
             }
-            let pair = result.limits.count == 2 && Set(result.limits.map(\.window)) == [.short, .weekly]
-            guard let first = result.limits.first, pair || (codex && result.limits.count == 1) else {
-                result.reject("incomplete_windows")
-                return result
-            }
-            result.validUntil = min(first.reset, measured.addingTimeInterval(freshness))
+            result.validUntil = result.limits.first.map { min($0.reset, measured.addingTimeInterval(freshness)) }
             if result.limits.contains(where: { $0.used == 100 }) { result.reason = "exhausted" }
             return result
         }

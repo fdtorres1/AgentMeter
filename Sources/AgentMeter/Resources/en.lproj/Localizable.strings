@@ -188,6 +188,8 @@
 	<string>Cancel</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
+	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
+	<string>Check /usage in Antigravity, then refresh AgentMeter.</string>
 	<key>Check key</key>
 	<string>Check key</string>
 	<key>Checked</key>
@@ -220,6 +222,8 @@
 	<string>Claude &amp; GPT (5h)</string>
 	<key>Claude &amp; GPT (weekly)</key>
 	<string>Claude &amp; GPT (weekly)</string>
+	<key>Claude &amp; GPT reset times unavailable</key>
+	<string>Claude &amp; GPT reset times unavailable</string>
 	<key>Claude API rejected the reporting key. Review the key in Settings.</key>
 	<string>Claude API rejected the reporting key. Review the key in Settings.</string>
 	<key>Claude API reporting access denied (HTTP 403); check key scope and account eligibility</key>
@@ -386,6 +390,10 @@
 	<string>Gemini (5h)</string>
 	<key>Gemini (weekly)</key>
 	<string>Gemini (weekly)</string>
+	<key>Gemini reset times unavailable</key>
+	<string>Gemini reset times unavailable</string>
+	<key>Gemini, Claude &amp; GPT reset times unavailable</key>
+	<string>Gemini, Claude &amp; GPT reset times unavailable</string>
 	<key>Google Play</key>
 	<string>Google Play</string>
 	<key>Headroom remains for the rest of the window</key>

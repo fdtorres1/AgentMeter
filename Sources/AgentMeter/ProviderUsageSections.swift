@@ -1,3 +1,4 @@
+import AgentMeterStatusKit
 import SwiftUI
 
 struct ProviderUsageSections: View {
@@ -190,7 +191,9 @@ struct ResetGuidanceRows: View {
 
     var body: some View {
         let now = Date()
-        let readings = ResetGuidance.readings(providerID: providerID, usage: usage, now: now)
+        let assessments = ResetGuidance.assessments(providerID: providerID, usage: usage, now: now)
+        let readings = assessments.compactMap(ResetGuidance.init)
+        let missingResetText = Self.missingResetText(assessments)
         ForEach(readings, id: \.pool) { reading in
             // Expire even if the menu stays open between provider refreshes.
             let expiry = min(reading.nextReset, reading.measured.addingTimeInterval(ResetGuidance.freshness))
@@ -217,6 +220,37 @@ struct ResetGuidanceRows: View {
                     }
                 }
             }
+        }
+        if let missingResetText, let measured = usage.asOf {
+            let expiry = measured.addingTimeInterval(ResetGuidance.freshness)
+            TimelineView(.explicit([now, expiry])) { context in
+                if context.date < expiry {
+                    let nextStep = L("Check /usage in Antigravity, then refresh AgentMeter.")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(missingResetText).fontWeight(.medium)
+                        Text(nextStep)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(missingResetText)
+                    .accessibilityValue(nextStep)
+                    .onChange(of: missingResetText) { _, label in
+                        AccessibilityNotification.Announcement("\(label) \(nextStep)").post()
+                    }
+                }
+            }
+        }
+    }
+
+    nonisolated static func missingResetText(_ assessments: [QuotaRules.Assessment]) -> String? {
+        let pools = Set(assessments.filter { $0.reason == QuotaRules.missingReset }.map(\.pool))
+        switch pools {
+        case ["gemini"]: return L("Gemini reset times unavailable")
+        case ["thirdParty"]: return L("Claude & GPT reset times unavailable")
+        case ["gemini", "thirdParty"]: return L("Gemini, Claude & GPT reset times unavailable")
+        default: return nil
         }
     }
 }
