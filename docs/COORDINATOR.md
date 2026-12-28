@@ -75,6 +75,49 @@ For recurring job types, use [routing preferences](ROUTING_PREFERENCES.md)
 with `--preferences FILE` instead of `--bindings FILE`. Both `plan` and
 `reserve` accept this format. The saved file grants no spending authority.
 
+## Waiting for fresh evidence
+
+Both commands return immediately by default. To allow an automatic update
+time to arrive, add `--wait-for-fresh SECONDS` once, with a whole number
+from 1 through 60. This works with either routing format.
+
+```sh
+agentmeter-coordinator plan --json --bindings bindings.json --request - \
+  --wait-for-fresh 10 < request.json
+agentmeter-coordinator reserve --json --preferences preferences.json --request - \
+  --wait-for-fresh 15 < queue.json
+```
+
+The helper reads stdin once. Its first pass inspects current holds without
+creating any, then checks the queue. An included assignment needs no wait.
+For a deferred job, a stale eligible subscription or an otherwise authorized
+stale wallet can justify waiting. A paid fallback also waits for a stale
+subscription that the policy prefers. A fixed spending restriction, a
+full slot, an impossible 100% reserve or measured exhaustion alone never
+starts a wait. If a stale profile prevents accounting for outside work or
+an existing hold, the helper can wait for that profile too.
+
+During the wait the helper reads only the local snapshot, about four times
+per second. It never requests a refresh or holds a ledger lock. It waits for
+the affected profiles and pools to have complete new evidence together in
+one publication, or for the monotonic deadline. A new `generatedAt`, credits
+update, unrelated profile or partial window pair cannot complete the wait.
+A newer verified Codex identity can restore an otherwise fresh session
+reading. A fresh observation of exhaustion also answers the check.
+
+After waiting, the helper reloads the routing file and evaluates the whole
+queue once with current policy, observations and commitments. `reserve`
+does the final evaluation and admission under the writer lock. Another
+process can take a slot while this one waits. Timeout uses the same v1 output
+and errors as an immediate check at that time. Jobs can still defer, an
+authorized paid route may win, and unresolved active work can still fail
+the batch. Expired observations never gain extra validity. The wait limit
+covers observation time, separate from reading stdin and lock contention.
+
+Run the deterministic command tests with
+`swift test --filter CoordinatorFreshnessTests`. They use synthetic files,
+a private ledger and simulated time. No running app is required.
+
 ## Binding rules
 
 The request retains its [wire limits](schemas/workload-request.schema.json),

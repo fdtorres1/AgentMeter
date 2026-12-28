@@ -35,6 +35,8 @@ package enum CoordinatorCommand {
     With --preferences, supply queueVersion 1, jobs (jobId, taskType, priority)
     and inFlight. Each job can narrow its saved list with eligibleRouteIds.
     Check the exact instance and model in T3 before relying on a target.
+    Plan and reserve accept --wait-for-fresh SECONDS (1–60, default immediate).
+    This watches local observations only. It never requests a refresh.
     Deferred jobs have retryGuidance[JOB][ROUTE] and no target. Replan on a
     relevant change or after a suggested reset with fresh evidence.
     No command dispatches work or spends funds.
@@ -57,7 +59,8 @@ package enum CoordinatorCommand {
 
     package static func run(
         arguments: [String], input: FileHandle, snapshotURL: URL = StatusPaths.snapshotFileURL,
-        ledgerDirectory: URL = ReservationLedger.defaultDirectory, now: @escaping () -> Date = Date.init
+        ledgerDirectory: URL = ReservationLedger.defaultDirectory,
+        waitClock: ObservationWaitClock = .init(), now: @escaping () -> Date = Date.init
     ) -> Result {
         if arguments == ["--help"] || arguments == ["-h"] {
             return Result(exitCode: 0, stdout: help, stderr: nil)
@@ -93,36 +96,67 @@ package enum CoordinatorCommand {
                 else { throw CoordinatorFailure.invalidArguments }
                 return try success(Release(released: ledger.release(id: id)))
             }
-            let source = try routingSource(arguments)
-            let data: Data
-            let bindings: Data
+            let (source, waitSeconds) = try routingSource(arguments)
+            let inputData: Data
             switch source {
-            case let .bindings(file):
-                data = try read(input, limit: WorkloadPlanner.maxRequestBytes,
-                                unreadable: WorkloadValidationError.invalidRequest,
-                                oversized: WorkloadValidationError.tooLarge)
-                bindings = try readFile(file, limit: T3Bindings.maxBytes,
-                                        unreadable: CoordinatorFailure.unreadableBindings,
-                                        oversized: CoordinatorFailure.bindingsTooLarge)
-            case let .preferences(file):
-                let queue = try read(input, limit: RoutingPreferences.maxInputBytes,
+            case .bindings:
+                inputData = try read(input, limit: WorkloadPlanner.maxRequestBytes,
+                                     unreadable: WorkloadValidationError.invalidRequest,
+                                     oversized: WorkloadValidationError.tooLarge)
+            case .preferences:
+                inputData = try read(input, limit: RoutingPreferences.maxInputBytes,
                                      unreadable: RoutingPreferencesError.invalidQueue,
                                      oversized: RoutingPreferencesError.queueTooLarge)
-                let expanded = try RoutingPreferences.expand(queueData: queue, preferencesData: readPreferences(file))
-                data = expanded.workloadData
-                bindings = expanded.bindingsData
             }
             // Finish reading and validating untrusted input before opening a writer lock.
-            let request = try WorkloadRequest.decode(data)
-            let routes = try T3Bindings.resolve(bindings, for: request)
-            func loadSnapshot() throws -> StatusSnapshot {
+            var (request, routes) = try resolve(source, inputData)
+            func snapshotBytes() throws -> Data {
                 let failure = RecommendationCommand.Failure.snapshotUnreadable
                 guard snapshotURL.isFileURL else { throw failure }
-                let bytes = try readFile(snapshotURL.path, limit: 4 * 1024 * 1024, unreadable: failure,
-                                         oversized: failure, missing: RecommendationCommand.Failure.snapshotMissing)
-                return try RecommendationCommand.decodeSnapshot(bytes)
+                return try readFile(snapshotURL.path, limit: 4 * 1024 * 1024, unreadable: failure,
+                                    oversized: failure, missing: RecommendationCommand.Failure.snapshotMissing)
             }
-            if arguments.first == "plan" {
+            func loadSnapshot() throws -> StatusSnapshot {
+                try RecommendationCommand.decodeSnapshot(snapshotBytes())
+            }
+            let dryRun = arguments.first == "plan"
+            if let waitSeconds {
+                // Inspection releases its lock before any observation or sleep.
+                let active = try ledger.reservations()
+                let initial = try snapshotBytes()
+                let snapshot = try RecommendationCommand.decodeSnapshot(initial)
+                let instant = now()
+                let pending: FreshEvidence
+                do {
+                    let first = try CoordinatorPlanning.evaluate(
+                        request: request, routes: routes, active: active, loadSnapshot: { snapshot }, now: { instant }
+                    )
+                    let evidence = FreshEvidence(first, snapshot: snapshot, active: active, reserving: !dryRun)
+                    if evidence.isEmpty && dryRun { return try success(first.preview) }
+                    pending = evidence
+                } catch {
+                    // Stale active work can prevent the planner from producing
+                    // decisions at all. Never remove it to manufacture a preview.
+                    guard error as? ReservationError == .unavailable ||
+                            error as? WorkloadValidationError == .invalidInFlight else { throw error }
+                    pending = FreshEvidence(request: request, snapshot: snapshot, at: instant, active: active)
+                    guard !pending.isEmpty else { throw error }
+                }
+                if !pending.isEmpty {
+                    try pending.wait(seconds: waitSeconds, clock: waitClock, initial: initial,
+                                     read: snapshotBytes, now: now)
+                    let updated = try resolve(source, inputData)
+                    // A changed task file cannot redirect work already running.
+                    for work in request.inFlight {
+                        let old = routes[work.routeId], new = updated.1[work.routeId]
+                        guard old?.providerId == new?.providerId, old?.pool == new?.pool else {
+                            throw CoordinatorFailure.bindingMismatch
+                        }
+                    }
+                    (request, routes) = updated
+                }
+            }
+            if dryRun {
                 let evaluation = try CoordinatorPlanning.evaluate(
                     request: request, routes: routes, active: ledger.reservations(), loadSnapshot: loadSnapshot, now: now
                 )
@@ -183,16 +217,40 @@ package enum CoordinatorCommand {
 
     private enum RoutingSource { case bindings(String), preferences(String) }
 
-    private static func routingSource(_ arguments: [String]) throws -> RoutingSource {
+    private static func resolve(
+        _ source: RoutingSource, _ input: Data
+    ) throws -> (WorkloadRequest, [String: T3Bindings.Binding]) {
+        let data: Data
+        let bindings: Data
+        switch source {
+        case let .bindings(file):
+            data = input
+            bindings = try readFile(file, limit: T3Bindings.maxBytes, unreadable: CoordinatorFailure.unreadableBindings,
+                                    oversized: CoordinatorFailure.bindingsTooLarge)
+        case let .preferences(file):
+            let expanded = try RoutingPreferences.expand(queueData: input, preferencesData: readPreferences(file))
+            data = expanded.workloadData
+            bindings = expanded.bindingsData
+        }
+        let request = try WorkloadRequest.decode(data)
+        return (request, try T3Bindings.resolve(bindings, for: request))
+    }
+
+    private static func routingSource(_ arguments: [String]) throws -> (RoutingSource, Int?) {
         let invalid = CoordinatorFailure.invalidArguments
         guard arguments.first == "plan" || arguments.first == "reserve" else { throw invalid }
         var args = arguments.dropFirst().makeIterator()
         var source: RoutingSource?
         var json = false
         var request = false
+        var waitSeconds: Int?
         while let flag = args.next() {
             switch flag {
             case "--json" where !json: json = true
+            case "--wait-for-fresh" where waitSeconds == nil:
+                guard let value = args.next(), let seconds = Int(value), (1...60).contains(seconds),
+                      String(seconds) == value else { throw invalid }
+                waitSeconds = seconds
             case "--bindings", "--preferences":
                 guard source == nil, let file = args.next(), !file.isEmpty, !file.hasPrefix("-") else { throw invalid }
                 source = flag == "--bindings" ? .bindings(file) : .preferences(file)
@@ -203,7 +261,7 @@ package enum CoordinatorCommand {
             }
         }
         guard let source, json, request else { throw invalid }
-        return source
+        return (source, waitSeconds)
     }
 
     // Open once, reject special files without waiting for a FIFO writer, and

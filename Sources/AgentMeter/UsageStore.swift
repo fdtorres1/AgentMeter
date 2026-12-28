@@ -18,11 +18,15 @@ final class UsageStore: ObservableObject {
 
     private let codexReader = CodexUsageReader()
     private var timer: Timer?
+    private var quotaTimer: Task<Void, Never>?
+    private var quotaDeadlines: [String: Date] = [:]
+    private var sleeping = false
     private var sessionWatcher: DispatchSourceFileSystemObject?
     private var watchedFile: URL?
 
     private var credentialsObserver: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
+    private var sleepObserver: NSObjectProtocol?
     private var refreshRequestObserver: NSObjectProtocol?
     private var codexAccountsObserver: AnyCancellable?
     private var claudeUpdatesObserver: AnyCancellable?
@@ -36,6 +40,7 @@ final class UsageStore: ObservableObject {
         let id: String
         let pause: Int
         let retry: Bool
+        let due: Bool
         let task: Task<Void, Never>
     }
     private var flights: [UUID: Flight] = [:]
@@ -85,12 +90,17 @@ final class UsageStore: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.prepareForSleep() }
+        }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.refresh() }
+            MainActor.assumeIsolated { self?.refreshAfterWake() }
         }
         refreshRequestObserver = NotificationCenter.default.addObserver(
             forName: .agentMeterRefreshRequested,
@@ -158,12 +168,16 @@ final class UsageStore: ObservableObject {
 
     deinit {
         timer?.invalidate()
+        quotaTimer?.cancel()
         sessionWatcher?.cancel()
         if let credentialsObserver {
             NotificationCenter.default.removeObserver(credentialsObserver)
         }
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        }
+        if let sleepObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
         }
         if let refreshRequestObserver {
             NotificationCenter.default.removeObserver(refreshRequestObserver)
@@ -184,8 +198,50 @@ final class UsageStore: ObservableObject {
     /// A slow check can outlast a complete timer interval. Give it time to
     /// finish, especially when it is bypassing a provider's success cache.
     func refreshOnTimer() {
-        guard pendingChecks.isEmpty else { return }
+        // A targeted expiry check must not cost every other provider a
+        // regular tick. The full refresh below will adopt those flights.
+        guard !sleeping, pendingChecks.values.allSatisfy({ flights[$0]?.due == true }) else { return }
         refresh()
+    }
+
+    func prepareForSleep() {
+        sleeping = true
+        quotaTimer?.cancel()
+        quotaDeadlines.removeAll()
+    }
+
+    func refreshAfterWake() {
+        sleeping = false
+        refresh()
+    }
+
+    var nextQuotaCheck: Date? { quotaDeadlines.values.min() }
+
+    /// The repeating timer can hit a 300s cache at 299.99s. Arm one wakeup
+    /// just after the earliest deadline, collecting nearby profiles without
+    /// ever rounding a provider's deadline down.
+    private func scheduleQuotaCheck() {
+        quotaTimer?.cancel()
+        guard !sleeping, let date = nextQuotaCheck else { return }
+        let delay = max(0, date.timeIntervalSince(clock())) + 0.05
+        quotaTimer = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            self?.refreshDueQuotas()
+        }
+    }
+
+    func refreshDueQuotas() {
+        guard !sleeping else { return }
+        let now = clock()
+        let due = quotaDeadlines.filter { $0.value <= now }
+        for id in due.keys {
+            quotaDeadlines[id] = nil
+            guard !isRefreshing(id), let provider = providers.first(where: { $0.id == id }),
+                  settings.mode(for: id).isVisible(detected: provider.isDetected) else { continue }
+            refreshSingleProvider(provider, forceRefresh: false, due: true)
+        }
+        scheduleQuotaCheck()
     }
 
     /// Providers currently visible per settings (mode + detection).
@@ -228,6 +284,7 @@ final class UsageStore: ObservableObject {
             // Resume must not join a credits request from before Pause.
             creditsReset = Task { await antigravity.discardCredits() }
         }
+        if quotaDeadlines.removeValue(forKey: id) != nil { scheduleQuotaCheck() }
         let wasChecking = pendingChecks.removeValue(forKey: id) != nil
         checkedIDs.remove(id)
         if id == "codex" {
@@ -268,14 +325,16 @@ final class UsageStore: ObservableObject {
 
     func refresh(forceRefresh: Bool = false) {
         let providers = visibleProviders
+        quotaTimer?.cancel()
+        quotaDeadlines.removeAll()
         // Reserve every provider on the main actor before any fetch can run.
         // A superseding full check inherits CLI waiters, never old results.
-        // A normal refresh can share a user-initiated retry. A new explicit
+        // A normal refresh can share a retry or a cached quota check. An explicit
         // refresh must own its work so older completions cannot signal it.
         pendingChecks = pendingChecks.filter { id, generation in
-            guard !forceRefresh, let flight = flights[generation], flight.retry,
+            guard !forceRefresh, let flight = flights[generation],
                   flight.pause == settings.pauseGeneration(for: id) else { return false }
-            return providers.contains { $0.id == id }
+            return providers.contains { $0.id == id && (flight.retry || $0 is CachedQuotaProvider) }
         }
         checkedIDs = Set(pendingChecks.keys)
         watcherRead = nil
@@ -302,21 +361,23 @@ final class UsageStore: ObservableObject {
 
     /// Targeted checks replace only their own slot in a running refresh.
     func refreshSingleProvider(
-        _ provider: any UsageProvider, forceRefresh: Bool, promptFree: Bool = false
+        _ provider: any UsageProvider, forceRefresh: Bool, promptFree: Bool = false, due: Bool = false
     ) {
         let id = provider.id
         if id == "codex" { watcherRead = nil }
         checkedIDs.insert(id)
         if refreshStatus != .checking { refreshStatus = .checking }
-        startCheck(provider, forceRefresh: forceRefresh, promptFree: promptFree, watched: false)
+        startCheck(provider, forceRefresh: forceRefresh, promptFree: promptFree, watched: false, due: due)
     }
 
     private func startCheck(
-        _ provider: any UsageProvider, forceRefresh: Bool, promptFree: Bool, watched: Bool
+        _ provider: any UsageProvider, forceRefresh: Bool, promptFree: Bool, watched: Bool, due: Bool = false
     ) {
         let id = provider.id
         let generation = UUID()
         let pause = settings.pauseGeneration(for: id)
+        let previousDeadline = quotaDeadlines.removeValue(forKey: id)
+        if previousDeadline != nil { scheduleQuotaCheck() }
         if provider is AntigravityProvider { invalidateCredits() }
         let draining = flights.values.filter { $0.id == id && $0.pause != pause }.map(\.task)
         if watched { watcherRead = generation } else { pendingChecks[id] = generation }
@@ -330,12 +391,27 @@ final class UsageStore: ObservableObject {
                     self.providers.contains(where: { $0.id == id }) &&
                     self.settings.mode(for: id).isVisible(detected: provider.isDetected)
             }
+            let started = clock()
             if isCurrent() {
                 await refreshProvider(provider, forceRefresh: forceRefresh, promptFree: promptFree, isCurrent: isCurrent)
+            }
+            // A cached read may finish just across expiry. Catch it up once,
+            // but never re-arm an already overdue result from a due check.
+            if isCurrent(), let cached = provider as? CachedQuotaProvider,
+               case .ready(let usage) = states[id],
+               let deadline = cached.quotaRefreshDate(for: usage), deadline > started {
+                quotaDeadlines[id] = deadline
+                scheduleQuotaCheck()
             }
             if watched {
                 guard watcherRead == generation else { return }
                 watcherRead = nil
+                // The watcher can win the race to an expired app-server cache.
+                // Publish that observation without completing a refresh receipt.
+                if let previousDeadline, previousDeadline <= clock(), pendingChecks.isEmpty,
+                   settings.agentAccessEnabled {
+                    _ = writeSnapshot(self, settings)
+                }
             } else {
                 guard pendingChecks[id] == generation else { return }
                 if let antigravity = provider as? AntigravityProvider, isCurrent(), case .ready = states[id] {
@@ -349,7 +425,7 @@ final class UsageStore: ObservableObject {
                 refreshWatchedCodex()
             }
         }
-        flights[generation] = Flight(id: id, pause: pause, retry: promptFree, task: task)
+        flights[generation] = Flight(id: id, pause: pause, retry: promptFree, due: due, task: task)
     }
 
     private func finishRefresh() {

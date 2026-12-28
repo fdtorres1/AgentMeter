@@ -127,6 +127,58 @@ final class CodexAccountCache {
 
     private var entries: [String: Entry] = [:]
     private var pendingReads: [String: UUID] = [:]
+    private var flights: [String: Task<Entry, Error>] = [:]
+    private var failures: [String: (Date, CodexAppServerError)] = [:]
+
+    func nextPoll(for providerID: String) -> Date? {
+        entries[providerID]?.timestamp.addingTimeInterval(CodexAppServerClient.pollInterval)
+    }
+
+    /// Claim the cache miss on the same actor as the lookup. A watcher, wake
+    /// and an explicit check can all overlap the automatic check at expiry.
+    func read(
+        for providerID: String, now: Date, load: @escaping @MainActor () async throws -> CodexAccountReading
+    ) async throws -> (reading: CodexAccountReading, timestamp: Date) {
+        let interval = CodexAppServerClient.pollInterval
+        let task: Task<Entry, Error>
+        if let flight = flights[providerID] {
+            task = flight
+        } else if let cached = cachedReading(for: providerID, maxAge: interval, now: now) {
+            return cached
+        } else if let (failedAt, error) = failures[providerID], failedAt <= now,
+                  now.timeIntervalSince(failedAt) < interval {
+            throw error
+        } else {
+            let id = beginRead(for: providerID)
+            task = Task {
+                do {
+                    try Task.checkCancellation()
+                    let reading = try await load()
+                    guard self.finishRead(reading, for: providerID, id: id, at: now) else {
+                        throw CancellationError()
+                    }
+                    return Entry(reading: reading, timestamp: now)
+                } catch {
+                    guard self.finishRead(nil, for: providerID, id: id, at: now) else {
+                        throw CancellationError()
+                    }
+                    // Retain only the recovery category during the cooldown.
+                    let failure: CodexAppServerError
+                    switch error {
+                    case CodexAppServerError.notSignedIn: failure = .notSignedIn
+                    case CodexAppServerError.codexNotFound: failure = .codexNotFound
+                    case CodexAppServerError.timeout: failure = .timeout
+                    default: failure = .protocolError(ProviderProblem.temporary.message)
+                    }
+                    self.failures[providerID] = (now, failure)
+                    throw error
+                }
+            }
+            flights[providerID] = task
+        }
+        let entry = try await task.value
+        return (entry.reading, entry.timestamp)
+    }
 
     func cachedReading(
         for providerID: String,
@@ -152,6 +204,8 @@ final class CodexAccountCache {
     func finishRead(_ reading: CodexAccountReading?, for providerID: String, id: UUID, at timestamp: Date) -> Bool {
         guard pendingReads[providerID] == id else { return false }
         pendingReads.removeValue(forKey: providerID)
+        flights[providerID] = nil
+        failures[providerID] = nil
         entries[providerID] = reading.map { Entry(reading: $0, timestamp: timestamp) }
         return true
     }
@@ -168,5 +222,7 @@ final class CodexAccountCache {
     func clear(providerID: String) {
         entries.removeValue(forKey: providerID)
         pendingReads.removeValue(forKey: providerID)
+        flights.removeValue(forKey: providerID)?.cancel()
+        failures[providerID] = nil
     }
 }

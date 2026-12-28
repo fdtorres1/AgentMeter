@@ -170,6 +170,12 @@ was cancelled or never started. `validUntil` expires advice, never a hold.
 Neither command runs jobs. The separate `agentmeter recommend` command is
 stateless and cannot see these holds.
 
+For a short gap during an automatic update, add `--wait-for-fresh 10`
+to `plan` or `reserve` (1–60 seconds, immediate by default). It watches
+local evidence only and never triggers a refresh. No slots are held for
+the waiting queue. Check the final plan, funding, targets and any new
+reservations even after timeout. Stale active work can still block planning.
+
 For deferred jobs, read `retryGuidance[jobId][routeId].actions`.
 `wait_for_slot` needs completion or release. For `check_usage_after_reset`,
 seek fresh measurements at or after `recheckAfter` and replan. Use at most
