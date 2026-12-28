@@ -1,0 +1,8 @@
+{
+  "outcomesVersion": 1,
+  "outcomes": [
+    {"jobId": "j2", "reservationId": "12FA0F2B-81BD-4561-AFA8-A4B83A1B0F25", "outcome": "completed"},
+    {"jobId": "j3", "reservationId": "AE83E330-7944-4E27-86C3-500AF6CA298D", "outcome": "cancelled"},
+    {"jobId": "j4", "reservationId": "708BAD98-183E-4705-BC09-7F929E7B6E5D", "outcome": "interrupted"}
+  ]
+}

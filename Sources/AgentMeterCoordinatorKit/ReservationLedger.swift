@@ -80,6 +80,15 @@ public struct ReservationProposal: Sendable {
     }
 }
 
+/// Only these aggregates cross into the details view.
+package struct ReservationTotals: Equatable, Sendable {
+    package var slots = 0
+    package var expiredAdvice = 0
+    package var maxCostUSD: Decimal = 0
+
+    package init() {}
+}
+
 public struct ReservationLedger {
     public static var defaultDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -97,6 +106,28 @@ public struct ReservationLedger {
     /// Reads never initialize a directory or lock file.
     public func reservations() throws -> [ReservationRecord] {
         try storage.withLock(.inspect) { try $0.read() } ?? []
+    }
+
+    /// A periodic observer can skip a busy ledger instead of queuing behind writers.
+    package func totals() throws -> ReservationTotals {
+        let rows = try storage.withLock(.observe) { try $0.read() } ?? []
+        let now = clock()
+        return rows.reduce(into: ReservationTotals()) { totals, row in
+            totals.slots += 1
+            if row.validUntil <= now { totals.expiredAdvice += 1 }
+            totals.maxCostUSD += row.maxCostUSD ?? 0
+        }
+    }
+
+    func reconcile(_ batch: ReservationOutcomes, apply: Bool) throws -> Reconciliation {
+        try storage.withLock(apply ? .release : .inspect) { file in
+            let active = try file.read()
+            let (result, ids) = batch.evaluate(active, apply: apply)
+            if apply, !ids.isEmpty {
+                try file.replace(active.filter { !ids.contains($0.id) }) {}
+            }
+            return result
+        } ?? batch.evaluate([], apply: apply).0
     }
 
     /// The synchronous callback must reload the snapshot and plan at the supplied time.

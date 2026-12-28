@@ -26,7 +26,8 @@ struct AgentMeterApp: App {
         .menuBarExtraStyle(.window)
 
         Window(L("Usage Details"), id: "usage-details") {
-            UsageDetailsView(store: store, settings: settings, sessionStore: sessionStore)
+            UsageDetailsView(store: store, settings: settings, sessionStore: sessionStore,
+                             readReservations: { await ReservationObservation.read() })
         }
         .defaultSize(width: 360, height: 500)
 

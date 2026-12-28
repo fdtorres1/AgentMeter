@@ -6,11 +6,13 @@ import Foundation
 /// All paths below the private directory are single components relative to its FD.
 struct ReservationStorage {
     let directory: URL
+    var openLock: (Int32, String, Int32) -> Int32 = { Darwin.openat($0, $1, $2, 0o600) }
 
-    enum Access { case inspect, reserve, release }
+    enum Access { case inspect, observe, reserve, release }
 
     func withLock<T>(_ access: Access, _ body: (LockedReservations) throws -> T) throws -> T? {
         let create = access == .reserve
+        let reader = access == .inspect || access == .observe
         let path = directory.path
         guard directory.isFileURL, path.hasPrefix("/"), !path.utf8.contains(0),
               !directory.pathComponents.contains("..") else { throw ReservationError.unsafeStorage }
@@ -37,11 +39,16 @@ struct ReservationStorage {
         defer { Darwin.close(dir) }
         try checkPrivate(dir, directory: true)
 
-        var flags = fileFlags | (access == .inspect ? O_RDONLY : O_RDWR)
+        var flags = fileFlags | (reader ? O_RDONLY : O_RDWR)
         // An existing ledger with a missing lock is ambiguous. Do not invent
         // a second lock while a process might still own the original inode.
         if create, try absent(dir, dataName) { flags |= O_CREAT }
-        let lock = Darwin.openat(dir, lockName, flags, 0o600)
+        var lock = openLock(dir, lockName, flags)
+        if lock < 0, errno == ENOENT, flags & O_CREAT != 0 {
+            // On Darwin a competing first creator can win while openat
+            // reports ENOENT. Join that inode once, never create a second.
+            lock = openLock(dir, lockName, flags & ~O_CREAT)
+        }
         guard lock >= 0 else {
             guard !create, errno == ENOENT, try absent(dir, dataName) else { throw ReservationError.unsafeStorage }
             return nil
@@ -49,11 +56,21 @@ struct ReservationStorage {
         defer { Darwin.close(lock) } // also unlocks on process exit
         try checkPrivate(lock)
         let start = DispatchTime.now().uptimeNanoseconds
-        while flock(lock, LOCK_EX | LOCK_NB) != 0 {
-            guard errno == EWOULDBLOCK || errno == EINTR else { throw ReservationError.storageFailure }
-            guard DispatchTime.now().uptimeNanoseconds - start < 3_000_000_000 else { throw ReservationError.busy }
-            usleep(10_000)
+        func acquire(_ fd: Int32) throws {
+            while flock(fd, (reader ? LOCK_SH : LOCK_EX) | LOCK_NB) != 0 {
+                guard errno == EWOULDBLOCK || errno == EINTR else { throw ReservationError.storageFailure }
+                guard access != .observe, DispatchTime.now().uptimeNanoseconds - start < 3_000_000_000
+                else { throw ReservationError.busy }
+                usleep(10_000)
+            }
         }
+        // Queue on the private directory only during lock acquisition. Once
+        // a writer is waiting for current readers to drain, new readers
+        // cannot keep extending their shared lock. The stable file lock
+        // still coordinates with older versions that don't use the gate.
+        try acquire(dir)
+        try acquire(lock)
+        guard flock(dir, LOCK_UN) == 0 else { throw ReservationError.storageFailure }
         let file = LockedReservations(parent: parent, name: name, dir: dir, lock: lock)
         try file.checkLock()
         return try body(file)

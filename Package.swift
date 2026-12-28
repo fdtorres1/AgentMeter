@@ -31,6 +31,7 @@ let package = Package(
             name: "AgentMeter",
             dependencies: [
                 "AgentMeterStatusKit",
+                "AgentMeterCoordinatorKit",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             path: "Sources/AgentMeter",
@@ -49,7 +50,7 @@ let package = Package(
         ),
         .testTarget(
             name: "AgentMeterTests",
-            dependencies: ["AgentMeter", "AgentMeterStatusKit"],
+            dependencies: ["AgentMeter", "AgentMeterStatusKit", "AgentMeterCoordinatorKit"],
             path: "Tests/AgentMeterTests"
         ),
     ]

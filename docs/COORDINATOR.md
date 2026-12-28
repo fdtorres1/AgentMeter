@@ -7,6 +7,8 @@ It never contacts T3 or a provider, launches a worker, requests a refresh,
 reads credentials or T3 configuration, changes accounts or spends money.
 `plan` reads local [reservations](COORDINATOR_RESERVATIONS.md) without making a hold.
 Use `reserve` only for an explicit commitment shared with cooperating processes.
+After execution, [preview reported outcomes](COORDINATOR_RESERVATIONS.md#reconcile-a-batch)
+with `reconcile --json --request -`. Only `--apply` releases confirmed matches.
 
 ## Try the offline example
 
