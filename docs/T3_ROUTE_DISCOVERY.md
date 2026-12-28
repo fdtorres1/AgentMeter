@@ -28,7 +28,8 @@ work or enables spending.
 5. Choose **Save Preferences…** (⌘S) and select a private local destination.
    Use **Copy File Path** or **Show in Finder**. Supply that same file to
    `agentmeter-coordinator preferences validate --preferences FILE --json`
-   or to [a queue preview](ROUTING_PREFERENCES.md). Planning requires separate
+   or open it in **Usage Details → Preview T3 Routing…** for a
+   [queue preview](ROUTING_PREFERENCES.md#preview-routes-in-usage-details). Planning requires separate
    usage access. Saving only writes the validated preferences, including the
    exact worker and model IDs, opaque route IDs, profile IDs, pools and task
    lists. It stores no export, account labels or confirmation history.

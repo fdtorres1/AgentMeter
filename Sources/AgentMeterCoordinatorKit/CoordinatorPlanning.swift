@@ -14,7 +14,7 @@ package struct CoordinatorPreview: Encodable {
     let reservations: [ReservationRecord]?
     package let plan: WorkloadPlan
     package let targets: [CoordinatorTarget]
-    let retryGuidance: RetryGuidance.ByJob
+    package let retryGuidance: RetryGuidance.ByJob
     let quotaPolicy: QuotaPolicyEvidence?
 
     init(
@@ -36,7 +36,27 @@ package struct CoordinatorPlanning {
     package let policy: WorkloadPolicy
     package let report: RecommendationReport
     package let preview: CoordinatorPreview
+    // A hold can depend on a quota that isn't in the queued jobs' evidence.
+    package let commitmentDeadline: Date?
+    package let commitments: WorkloadCommitments
     private let poolRules: WorkloadPoolRules
+
+    static func resolve(queue: Data, preferences: Data) throws -> (WorkloadRequest, [String: T3Bindings.Binding]) {
+        let expanded = try RoutingPreferences.expand(queueData: queue, preferencesData: preferences)
+        let request = try WorkloadRequest.decode(expanded.workloadData)
+        return (request, try T3Bindings.resolve(expanded.bindingsData, for: request))
+    }
+
+    /// The app has no command flags, admission callback or writable storage.
+    package static func previewIncluded(
+        queue: Data, preferences: Data, snapshot: StatusSnapshot, active: [ReservationRecord], now: () -> Date
+    ) throws -> Self {
+        let (request, routes) = try resolve(queue: queue, preferences: preferences)
+        guard try !request.resolvedPolicy(snapshot.planningPolicy ?? WorkloadPolicy()).allowMetered else {
+            throw RoutingPreferencesError.invalidPolicy
+        }
+        return try evaluate(request: request, routes: routes, active: active, loadSnapshot: { snapshot }, now: now)
+    }
 
     package static func evaluate(
         request data: Data, bindings: Data, active: [ReservationRecord] = [],
@@ -68,11 +88,14 @@ package struct CoordinatorPlanning {
         let quota = try quotaPolicy?.resolve(report: report, request: request, policy: effective)
         let rules = quota?.rules ?? WorkloadPoolRules()
         var commitments = WorkloadCommitments()
+        var commitmentDeadline: Date?
         if !active.isEmpty {
             // An old hold may be for a profile outside the current route list.
             // Resolve against today's entire report, then seed the planner exactly once.
             let check = ReservationProposal(report: report, policy: effective, claims: [])
-            commitments = try check.validate(active: active, at: report.evaluatedAt).commitments
+            let validated = try check.validate(active: active, at: report.evaluatedAt)
+            commitments = validated.commitments
+            commitmentDeadline = validated.deadline
         }
         let (plan, policy) = try WorkloadPlanner.plan(
             validated: request, report: report, defaults: defaults, commitments: commitments, poolRules: rules
@@ -88,7 +111,8 @@ package struct CoordinatorPlanning {
         let guidance = RetryGuidance.evaluate(plan: plan, report: report, policy: policy, poolRules: rules)
         let preview = CoordinatorPreview(plan: plan, targets: targets, retryGuidance: guidance,
                                          quotaPolicy: quota?.evidence)
-        return Self(request: request, policy: policy, report: report, preview: preview, poolRules: rules)
+        return Self(request: request, policy: policy, report: report, preview: preview,
+                    commitmentDeadline: commitmentDeadline, commitments: commitments, poolRules: rules)
     }
 
     func proposal() throws -> ReservationProposal {

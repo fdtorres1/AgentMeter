@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct UsageDetailsView: View {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
     var sessionStore: SessionContextStore? = nil
@@ -11,6 +12,11 @@ struct UsageDetailsView: View {
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    Button {
+                        openWindow(id: RoutingDashboard.windowID)
+                    } label: {
+                        Label(L("Preview T3 Routing…"), systemImage: "arrow.triangle.branch")
+                    }
                     if settings.sessionContext.isEnabled, let sessionStore {
                         SessionContextDetails(store: sessionStore, settings: settings) {
                             scroll.scrollTo(Anchor.sessionContext, anchor: .top)

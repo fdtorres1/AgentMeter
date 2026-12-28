@@ -5,6 +5,41 @@ Set Up T3 Routing…**. Follow the [guided setup](T3_ROUTE_DISCOVERY.md#set-up-r
 to verify workers, order alternatives and save the file. You can check it
 with the same `preferences validate` command below.
 
+## Preview routes in Usage Details
+
+1. Open **Usage Details** (⌘D) → **Preview T3 Routing…**. If you have no
+   preferences yet, choose **Set Up T3 Routing…**, verify the workers and
+   save the file. Return to the preview and choose **Open Preferences…**
+   (⌘O). The window remembers your selection only while it stays open.
+2. To use saved readings, enable **Settings → General → Enable agent & CLI
+   access** yourself. You can prepare the file and queue with access off.
+3. Choose a task type, adjust its priority or use **Add Task** to try up
+   to eight tasks, including repeats. Higher numbers go first. For ties,
+   fewer feasible pools win, then queue order. Open **Other routes** to
+   see alternatives and why a worker was skipped. To change which workers
+   qualify or their saved order, edit the file in guided setup.
+4. Check the limiting window, reset and recheck time. A reset alone never
+   restores eligibility. Wait for a fresh measurement. Reservations still
+   count after the original advice expires. Check active jobs before taking
+   any separate action on holds.
+
+This is the same local evaluation as `plan --preferences` with the saved
+planning settings, no request overrides, no separate quota policy file
+and an empty outside-work list. It includes local holds, shared allowances
+and the optional total worker limit. A paid hold contributes its maximum
+cost. The preview proposes included work only. Wallet routes require separate
+authorization, caps, cost bounds and account funds. Use the coordinator
+directly for outside work or a different request policy.
+
+The window checks local files about every five seconds while previewing.
+**Recheck** (⌘R) rereads them immediately. Expired advice is withdrawn
+even if a read is still pending. If the preferences change, verify and
+reopen the file to start a new queue. No prompts are accepted. Previewing
+never requests a provider refresh, writes a snapshot, reserves or releases
+a slot, launches work or changes spending permissions.
+
+## Prepare a preferences file
+
 Save ordered route allowlists for recurring task types in a local file. Each
 route declares a specific worker instance, model, AgentMeter provider profile
 and quota pool. Before using the file, verify that the worker can run that

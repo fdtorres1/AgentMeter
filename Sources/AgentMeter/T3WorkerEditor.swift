@@ -171,11 +171,11 @@ struct T3OrderPreview: View {
     }
 }
 
-private func taskTitle(_ id: String) -> String {
+func taskTitle(_ id: String, localize: (String.LocalizationValue) -> String = L) -> String {
     switch id {
-    case "coding": L("coding")
-    case "review": L("review")
-    case "research": L("research")
+    case "coding": localize("coding")
+    case "review": localize("review")
+    case "research": localize("research")
     default: id
     }
 }

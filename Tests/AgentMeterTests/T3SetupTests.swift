@@ -1,4 +1,5 @@
 import AgentMeterCoordinatorKit
+import AgentMeterStatusKit
 import SwiftUI
 import XCTest
 @testable import AgentMeter
@@ -74,6 +75,49 @@ final class T3SetupTests: XCTestCase {
         XCTAssertEqual(regenerated, data)
         do { _ = try await draft.reopening(file, profiles: []); XCTFail("Missing profile accepted") }
         catch { XCTAssertEqual(error as? T3RouteError, .missingProfile) }
+    }
+
+    func testRoutingPreviewOfSavedSetupMatchesThreeJobCLIPlan() async throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("preferences.json")
+        let snapshot = fixtures.appendingPathComponent("status.json")
+        let queue = fixtures.appendingPathComponent("t3-queue.json")
+        let ledger = directory.appendingPathComponent("ledger")
+        let now = Date(timeIntervalSince1970: 1_767_268_800)
+        let draft = try await example()
+        let data = try await draft.preview()
+        try await T3PreferencesFile.save(data, to: file)
+        let input = try FileHandle(forReadingFrom: queue)
+        defer { try? input.close() }
+        let cli = CoordinatorCommand.run(arguments: ["plan", "--preferences", file.path, "--json", "--request", "-"],
+                                         input: input, snapshotURL: snapshot, ledgerDirectory: ledger, now: { now })
+        let evaluation = try CoordinatorPlanning.previewIncluded(
+            queue: Data(contentsOf: queue), preferences: T3PreferencesFile.read(file),
+            snapshot: StatusJSON.decode(Data(contentsOf: snapshot)), active: [], now: { now }
+        )
+        XCTAssertEqual(cli.exitCode, 0)
+        XCTAssertEqual(try StatusJSON.makeEncoder().encode(evaluation.preview), Data(try XCTUnwrap(cli.stdout).utf8))
+        XCTAssertEqual(evaluation.preview.targets.map(\.jobId), ["j2"])
+        let expected = try RoutingAdvice(evaluation, menu: RoutingPreferences.Menu(data))
+        var session = RoutingSession()
+        session.choose(file)
+        session = await session.checked(enabled: true, policy: .init(), snapshotURL: snapshot,
+                                        ledgerDirectory: ledger, now: { now })
+        XCTAssertEqual(Set(session.menu?.tasks ?? []), ["coding", "review", "research"])
+        session.edit([RoutingJob(task: "coding"), RoutingJob(task: "coding", priority: 3),
+                      RoutingJob(task: "research", priority: 2)])
+        session = await session.checked(enabled: true, policy: .init(), snapshotURL: snapshot,
+                                        ledgerDirectory: ledger, now: { now })
+        // The example turns off reset ordering. This fixture has just one usable pool,
+        // so the UI's unmodified local policy produces the same decisions.
+        XCTAssertEqual(session.advice?.rows, expected.rows)
+        XCTAssertEqual(expected.rows[0].blocked.first?.retry?.actions, [.waitForSlot])
+        XCTAssertEqual(expected.rows[1].suggested?.worker.instance, "codex-main:1")
+        XCTAssertEqual(expected.rows[1].suggested?.worker.model, "demo-coding-model")
+        XCTAssertEqual(expected.rows[2].blocked.first?.retry?.actions, [.fixBinding])
+        XCTAssertEqual(try T3PreferencesFile.read(file), data)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), ["preferences.json"])
     }
 
     func testPartialCatalogDisabledWorkersAndDrift() async throws {

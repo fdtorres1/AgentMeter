@@ -54,6 +54,8 @@
 	<string>%@ usado</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
+	<key>%@ · %@ left · Resets %@</key>
+	<string>%@ · Queda %@ · Se reinicia %@</string>
 	<key>%@ · %@ recovered</key>
 	<string>%@ · %@ disponible de nuevo</string>
 	<key>%@ · %@ until %@</key>
@@ -132,6 +134,8 @@
 	<string>&lt;1 min</string>
 	<key>&gt;%@</key>
 	<string>&gt;%@</string>
+	<key>A 100% reserve blocks every task. Review Planning preferences.</key>
+	<string>Una reserva del 100% bloquea todas las tareas. Revisa las preferencias de planificación.</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
 	<string>Una lectura reciente debe mostrar cuota disponible en cada límite aplicable.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
@@ -140,8 +144,12 @@
 	<string>Un catálogo nuevo borra el borrador y todas las confirmaciones.</string>
 	<key>A request record is incomplete.</key>
 	<string>Hay un registro de solicitud incompleto.</string>
+	<key>A reserved slot needs fresh usage or a verified profile. Check active jobs and wait for updated readings.</key>
+	<string>Una reserva requiere datos recientes o un perfil verificado. Revisa los trabajos activos y espera nuevas mediciones.</string>
 	<key>A saved profile is missing. Check Providers or build a new draft.</key>
 	<string>Falta un perfil guardado. Revisa Proveedores o crea otro borrador.</string>
+	<key>A slot is available and every window has more than %@ left.</key>
+	<string>Hay una plaza disponible y queda más del %@ en cada periodo.</string>
 	<key>AI Premium credits</key>
 	<string>Créditos de AI Premium</string>
 	<key>API key</key>
@@ -200,6 +208,8 @@
 	<string>Permitir sugerencias de pago</string>
 	<key>Allowed tasks</key>
 	<string>Tareas permitidas</string>
+	<key>Alternative</key>
+	<string>Alternativa</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>Una clave de administrador puede ver detalles de facturación y administrar otras claves. AgentMeter solo lee tu saldo; no puede gastar créditos ni cambiar la configuración. Una clave de inferencia es más segura y también funciona con AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -276,8 +286,16 @@
 	<string>Tokens leídos de caché</string>
 	<key>Cancel</key>
 	<string>Cancelar</string>
+	<key>Can’t match this quota. Check the provider in Usage Details and verify the route in setup.</key>
+	<string>No se pudo identificar la cuota. Revisa el proveedor en Detalles de uso y verifica la ruta en la configuración.</string>
+	<key>Can’t open valid routing preferences. Choose the JSON file saved by T3 Routing Setup.</key>
+	<string>No se pudieron abrir preferencias válidas. Elige el archivo JSON guardado en Configuración de rutas de T3.</string>
+	<key>Can’t read reservations safely. Check the coordinator’s local files. Retrying automatically.</key>
+	<string>No se pueden leer las reservas de forma segura. Revisa los archivos locales del coordinador. Se volverá a intentar automáticamente.</string>
 	<key>Can’t read reservations. Retrying automatically.</key>
 	<string>No se pueden leer las reservas. Se volverá a intentar automáticamente.</string>
+	<key>Can’t read saved usage. Check Usage Details and try again after the next update.</key>
+	<string>No se puede leer el uso guardado. Revisa Detalles de uso e inténtalo tras la próxima actualización.</string>
 	<key>Catalog limit 1 MiB  ·  Preferences limit 512 KiB</key>
 	<string>Límite del catálogo 1 MiB  ·  Límite de preferencias 512 KiB</string>
 	<key>Catalog opened. Verify workers.</key>
@@ -290,6 +308,8 @@
 	<string>Volver a comprobar</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
+	<key>Check fresh usage after %@.</key>
+	<string>Comprueba el uso actualizado después de %@.</string>
 	<key>Check key</key>
 	<string>Comprobar la clave</string>
 	<key>Check the actual T3 login and billing independently. A label or model name cannot identify the account.</key>
@@ -304,6 +324,8 @@
 	<string>Comprobando archivos</string>
 	<key>Checking key…</key>
 	<string>Verificando clave…</string>
+	<key>Checking local files…</key>
+	<string>Comprobando archivos locales…</string>
 	<key>Checking usage…</key>
 	<string>Consultando el uso…</string>
 	<key>Checkpoint detected</key>
@@ -492,6 +514,8 @@
 	<string>Predeterminada (~/.codex)</string>
 	<key>Default Codex account, %@</key>
 	<string>Cuenta de Codex predeterminada, %@</string>
+	<key>Deferred</key>
+	<string>En espera</string>
 	<key>Details</key>
 	<string>Detalles</string>
 	<key>Detected</key>
@@ -510,6 +534,8 @@
 	<string>Listo</string>
 	<key>Duplicate worker or model IDs. Export a unique catalog and try again.</key>
 	<string>Hay identificadores de agente o modelo duplicados. Exporta un catálogo sin duplicados e inténtalo de nuevo.</string>
+	<key>Earlier resets take priority. Routes can shift to fit more tasks.</key>
+	<string>Se priorizan los próximos reinicios. Las rutas pueden cambiar para admitir más tareas.</string>
 	<key>Edit Routes</key>
 	<string>Editar rutas</string>
 	<key>Effort</key>
@@ -542,6 +568,8 @@
 	<string>Límite estimado %@</string>
 	<key>Estimates</key>
 	<string>Estimaciones</string>
+	<key>Every window must have more than %@ left. Wait for fresh usage.</key>
+	<string>Debe quedar más del %@ en cada periodo. Espera nuevas mediciones.</string>
 	<key>Exact</key>
 	<string>Exacto</string>
 	<key>Excluding Opus</key>
@@ -614,6 +642,8 @@
 	<string>Google devolvió HTTP %lld</string>
 	<key>Headroom remains for the rest of the window</key>
 	<string>Queda margen para el resto del período</string>
+	<key>Higher priority goes first. Ties favor tasks with fewer available quotas.</key>
+	<string>Las tareas de mayor prioridad van primero. En caso de empate se favorecen las que disponen de menos cuotas.</string>
 	<key>Home path</key>
 	<string>Ruta de inicio</string>
 	<key>Home path is required</key>
@@ -624,6 +654,8 @@
 	<string>Verifiqué el agente, el modelo, el perfil, la financiación, la cuota y las tareas permitidas.</string>
 	<key>Icon only</key>
 	<string>Solo icono</string>
+	<key>Included quota only. This preview never starts work, reserves slots or authorizes spending.</key>
+	<string>Solo se usa la cuota incluida. Esta vista nunca inicia trabajos, reserva plazas ni autoriza gastos.</string>
 	<key>Included subscription</key>
 	<string>Suscripción incluida</string>
 	<key>Included usage</key>
@@ -800,8 +832,12 @@
 	<string>Sin proveedores que consultar</string>
 	<key>No rate-limit data in recent sessions</key>
 	<string>No hay datos de límites en sesiones recientes</string>
+	<key>No reliable usage for this route. Check Usage Details and verify the worker in setup.</key>
+	<string>No hay datos de uso fiables para esta ruta. Revisa Detalles de uso y verifica el agente en la configuración.</string>
 	<key>No request</key>
 	<string>Sin solicitud</string>
+	<key>No saved usage yet. Check agent access in Settings → General and wait for the next update.</key>
+	<string>Aún no hay datos de uso. Revisa el acceso de agentes en Ajustes → General y espera la próxima actualización.</string>
 	<key>No sessions found in this profile.</key>
 	<string>No se encontraron sesiones en este perfil.</string>
 	<key>No sessions found.</key>
@@ -852,10 +888,14 @@
 	<string>Solo se leyó el historial reciente.</string>
 	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
 	<string>Solo se leyó el historial reciente. Las estimaciones se reanudan tras una nueva solicitud completa.</string>
+	<key>Open Preferences…</key>
+	<string>Abrir preferencias…</string>
 	<key>Open Routing Preferences</key>
 	<string>Abrir preferencias de rutas</string>
 	<key>Open Session Context in Usage Details</key>
 	<string>Abrir Contexto de sesión en Detalles de uso</string>
+	<key>Open Settings…</key>
+	<string>Abrir ajustes…</string>
 	<key>Open T3 Catalog</key>
 	<string>Abrir catálogo de T3</string>
 	<key>Open T3 Catalog…</key>
@@ -884,6 +924,8 @@
 	<string>El gasto y los tokens de API de la organización requieren una clave de administrador de Claude Console o una clave personal o de servicio apta sin restricción de espacio de trabajo. Las claves restringidas a un espacio de trabajo y las cuentas individuales no pueden acceder a estos informes. Esta API no ofrece el saldo de créditos prepagados.</string>
 	<key>Other</key>
 	<string>Otro</string>
+	<key>Other routes (%d)</key>
+	<string>Otras rutas (%d)</string>
 	<key>Output tokens</key>
 	<string>Tokens de salida</string>
 	<key>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</key>
@@ -898,6 +940,8 @@
 	<string>¿Pausar %@?</string>
 	<key>Pause monitoring</key>
 	<string>Pausar supervisión</string>
+	<key>Per quota %@</key>
+	<string>Por cuota %@</string>
 	<key>Personal cap</key>
 	<string>Límite personal</string>
 	<key>Phase</key>
@@ -916,10 +960,14 @@
 	<string>Se guardaron las preferencias de planificación.</string>
 	<key>Planning preferences…</key>
 	<string>Preferencias de planificación…</string>
+	<key>Planning settings changed. Waiting for a matching usage update.</key>
+	<string>Los ajustes de planificación cambiaron. Esperando datos de uso con los nuevos ajustes.</string>
 	<key>Prefer earlier resets</key>
 	<string>Priorizar las cuotas que se restablecen antes</string>
 	<key>Prefer included quota</key>
 	<string>Preferir la cuota incluida</string>
+	<key>Preferences changed. Check the new routes and open the file again to start a new queue.</key>
+	<string>Las preferencias cambiaron. Revisa las nuevas rutas y vuelve a abrir el archivo para iniciar otra cola.</string>
 	<key>Preferences reopened. Check each profile, choose funding and confirm every route again.</key>
 	<string>Preferencias reabiertas. Verifica cada perfil, elige la financiación y vuelve a confirmar cada ruta.</string>
 	<key>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</key>
@@ -928,10 +976,18 @@
 	<string>Preferencias validadas. Revisa el orden de las tareas.</string>
 	<key>Prepaid credits</key>
 	<string>Créditos prepagados</string>
+	<key>Preview T3 Routing…</key>
+	<string>Previsualizar rutas de T3…</string>
 	<key>Preview and Order…</key>
 	<string>Vista previa y orden…</string>
+	<key>Preview expired. Checking current readings and reservations…</key>
+	<string>La vista previa caducó. Comprobando las mediciones y reservas actuales…</string>
 	<key>Preview task order</key>
 	<string>Vista previa del orden de tareas</string>
+	<key>Priority %d</key>
+	<string>Prioridad %d</string>
+	<key>Priority for task %d</key>
+	<string>Prioridad de la tarea %d</string>
 	<key>Pro (24h)</key>
 	<string>Pro (24 h)</string>
 	<key>Profile</key>
@@ -942,6 +998,8 @@
 	<string>Perfiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Los perfiles de cada grupo tienen el mismo correo de inicio de sesión y podrían compartir un límite de uso. Para ocultar un perfil, selecciona Desactivado en su modo.</string>
+	<key>Profiles share this quota.</key>
+	<string>Varios perfiles comparten esta cuota.</string>
 	<key>Profiles that share a quota count together. Agents can adjust this limit per request.</key>
 	<string>Los perfiles que comparten cuota se cuentan juntos. Los agentes pueden ajustar este límite en cada solicitud.</string>
 	<key>Provider checked %@</key>
@@ -952,14 +1010,24 @@
 	<string>Proveedores</string>
 	<key>Quit</key>
 	<string>Salir</string>
+	<key>Quota exhausted. A reset alone doesn’t confirm recovery.</key>
+	<string>Cuota agotada. El reinicio por sí solo no confirma que haya cuota disponible.</string>
 	<key>Quota pool</key>
 	<string>Grupo de cuota</string>
+	<key>Quota windows or reset times are incomplete. Wait for a complete reading.</key>
+	<string>Faltan periodos de cuota u horas de reinicio. Espera una medición completa.</string>
+	<key>Read local files again without contacting providers.</key>
+	<string>Volver a leer los archivos locales sin consultar a los proveedores.</string>
 	<key>Reading session metadata…</key>
 	<string>Leyendo metadatos de la sesión…</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Solo lee el saldo prepagado.</string>
+	<key>Recheck</key>
+	<string>Comprobar</string>
 	<key>Recheck after changing a login, billing, model or T3 environment. Saving grants no spending permission.</key>
 	<string>Vuelve a verificar si cambias de cuenta, facturación, modelo o entorno de T3. Guardar no autoriza gastos.</string>
+	<key>Recheck by %@</key>
+	<string>Volver a comprobar antes de %@</string>
 	<key>Refresh</key>
 	<string>Actualizar</string>
 	<key>Refresh automatically with Claude Code</key>
@@ -980,6 +1048,8 @@
 	<string>Eliminar %@</string>
 	<key>Remove Route</key>
 	<string>Eliminar ruta</string>
+	<key>Remove task %d</key>
+	<string>Quitar tarea %d</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Quitar solo olvida la ruta; no cierra la sesión.</string>
 	<key>Rename %@</key>
@@ -1014,6 +1084,12 @@
 	<string>Datos anteriores a %@ UTC</string>
 	<key>Request token counts are unavailable.</key>
 	<string>Los recuentos de tokens de la solicitud no están disponibles.</string>
+	<key>Reserved cost up to %@ USD</key>
+	<string>Coste reservado de hasta %@ USD</string>
+	<key>Reserved on this quota %@ of %@</key>
+	<string>Plazas reservadas en esta cuota %@ de %@</string>
+	<key>Reserved slots %@</key>
+	<string>Plazas reservadas %@</string>
 	<key>Reset</key>
 	<string>Reiniciada</string>
 	<key>Reset times</key>
@@ -1040,6 +1116,8 @@
 	<string>Límite de rutas alcanzado. Elimina una ruta primero.</string>
 	<key>Routes on one allowance share quota, even across profiles. Keep old files for active jobs. Metered routes still need separate spending approval.</key>
 	<string>Las rutas con el mismo límite comparten cuota, incluso entre perfiles. Conserva los archivos anteriores para los trabajos activos. Las rutas de pago por uso requieren autorización de gasto aparte.</string>
+	<key>Routing Preview</key>
+	<string>Vista previa de rutas</string>
 	<key>Routing preferences saved</key>
 	<string>Preferencias de rutas guardadas</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
@@ -1062,6 +1140,8 @@
 	<string>Guarda el objeto structuredContent de orchestrator_capabilities. Omite el resto de la respuesta, el chat, las credenciales y las instrucciones.</string>
 	<key>Saved</key>
 	<string>Guardada</string>
+	<key>Saved order takes priority. Routes can shift to fit more tasks.</key>
+	<string>Se prioriza el orden guardado. Las rutas pueden cambiar para admitir más tareas.</string>
 	<key>Saved routes no longer match this catalog. Check the environment or build a new draft.</key>
 	<string>Las rutas guardadas no coinciden con este catálogo. Verifica el entorno o crea otro borrador.</string>
 	<key>Selected routes only</key>
@@ -1094,6 +1174,8 @@
 	<string>Fijar la capacidad de contexto de %@</string>
 	<key>Set up T3 routing</key>
 	<string>Configurar rutas de T3</string>
+	<key>Set up workers in T3 Routing Setup, then open the preferences file you saved.</key>
+	<string>Configura los agentes en Configuración de rutas de T3 y abre el archivo de preferencias que guardaste.</string>
 	<key>Settings…</key>
 	<string>Ajustes…</string>
 	<key>Shared</key>
@@ -1152,6 +1234,10 @@
 	<string>Renovación de suscripción</string>
 	<key>Subscription renews soon</key>
 	<string>La suscripción se renueva pronto</string>
+	<key>Suggested</key>
+	<string>Sugerencia</string>
+	<key>Suggested %@ of %@ · Deferred %@</key>
+	<string>Sugerencias para %@ de %@ · En espera %@</string>
 	<key>Support ♥</key>
 	<string>Apoyar ♥</string>
 	<key>Switch monitored session</key>
@@ -1160,6 +1246,8 @@
 	<string>Configuración de rutas de T3</string>
 	<key>T3 profile %d</key>
 	<string>Perfil T3 %d</string>
+	<key>Task %d</key>
+	<string>Tarea %d</string>
 	<key>Team pool</key>
 	<string>Pool del equipo</string>
 	<key>The app’s PATH finds a different command at %@</key>
@@ -1168,6 +1256,10 @@
 	<string>Venice rechazó la clave.</string>
 	<key>The link is outside the app’s PATH.</key>
 	<string>El enlace está fuera del PATH de la app.</string>
+	<key>The profile needs a current sign-in check. Check Usage Details and wait for updated usage.</key>
+	<string>Hay que volver a verificar la sesión del perfil. Revisa Detalles de uso y espera nuevas mediciones.</string>
+	<key>The total worker limit is reached. Wait for any slot or remove a competing task.</key>
+	<string>Se alcanzó el límite total de agentes. Espera a que se libere una plaza o quita otra tarea.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>Estos cupos siguen reservados. Confirma el resultado de las tareas antes de liberarlos.</string>
 	<key>Third-party models</key>
@@ -1184,14 +1276,24 @@
 	<string>Esta clave permite que las apps llamen modelos de DeepSeek usando tu saldo prepagado. AgentMeter solo lee cuánto saldo queda; no puede gastar dinero ni cambiar tu cuenta.</string>
 	<key>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
 	<string>Esta clave permite que las apps llamen modelos de Kimi usando tu saldo prepagado. AgentMeter solo lee cuánto saldo queda; no puede gastar dinero ni cambiar tu cuenta.</string>
+	<key>This quota’s slots are full. Wait for a slot or remove a competing task.</key>
+	<string>No quedan plazas en esta cuota. Espera a que se libere una o quita otra tarea.</string>
+	<key>This route isn’t supported. Verify another worker in setup.</key>
+	<string>Esta ruta no es compatible. Verifica otro agente en la configuración.</string>
 	<key>This turns the provider off. Resume it in Settings under Providers.</key>
 	<string>Esto desactiva el proveedor. Puedes reactivarlo en Configuración, en la pestaña Proveedores.</string>
+	<key>This worker can replace the suggested worker for this task. Every window has more than %@ left.</key>
+	<string>Este agente puede sustituir al sugerido para esta tarea. Queda más del %@ en cada periodo.</string>
 	<key>Time quota</key>
 	<string>Cuota de tiempo</string>
+	<key>To preview usage, enable agent &amp; CLI access in Settings → General. You can set up routes with access off.</key>
+	<string>Para ver el uso, activa el acceso de agentes y de la CLI en Ajustes → General. Puedes configurar rutas sin activarlo.</string>
 	<key>Today's totals are not yet fully reported by Anthropic.</key>
 	<string>Anthropic aún no ha informado todos los totales de hoy.</string>
 	<key>Token quota</key>
 	<string>Cuota de tokens</string>
+	<key>Total limit %@</key>
+	<string>Límite total %@</string>
 	<key>Track renewal date</key>
 	<string>Registrar fecha de renovación</string>
 	<key>Transcript records contain conversation text. AgentMeter retains only usage metadata locally and does not export it.</key>
@@ -1234,6 +1336,8 @@
 	<string>Detalles de uso</string>
 	<key>Usage and balance alerts</key>
 	<string>Alertas de uso y saldo</string>
+	<key>Usage expired. Wait for a new reading in Usage Details.</key>
+	<string>Los datos de uso caducaron. Espera una nueva medición en Detalles de uso.</string>
 	<key>Usage is temporarily unavailable. Try again shortly.</key>
 	<string>Los datos de uso no están disponibles temporalmente. Inténtalo de nuevo en breve.</string>
 	<key>Use --preferences with agentmeter-coordinator or select this file when previewing a queue.</key>
@@ -1282,6 +1386,8 @@
 	<string>Esperando autorización en el navegador…</string>
 	<key>Wallet</key>
 	<string>Monedero</string>
+	<key>Wallet routes need separate spending approval, a budget, a cost limit and fresh account funds. Choose an included worker here.</key>
+	<string>Las rutas de pago requieren autorización aparte, presupuesto, límite de coste y fondos verificados recientemente. Elige un agente incluido.</string>
 	<key>Website &amp; source code</key>
 	<string>Sitio web y código fuente</string>
 	<key>Weekly (Opus)</key>
@@ -1292,6 +1398,8 @@
 	<string>Qué usar ahora</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>Si faltan datos de uso o están desactualizados, AgentMeter puede pedir una actualización a la CLI como máximo una vez cada cinco minutos. Claude Code puede solicitar acceso al llavero.</string>
+	<key>Who can take this task?</key>
+	<string>¿Quién puede hacer esta tarea?</string>
 	<key>Window</key>
 	<string>Ventana</string>
 	<key>Workers and models</key>

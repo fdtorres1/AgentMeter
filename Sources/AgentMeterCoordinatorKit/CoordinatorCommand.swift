@@ -170,10 +170,7 @@ package enum CoordinatorCommand {
             var quotaPolicy = try loadQuotaPolicy()
             let snapshotURL = snapshotURL ?? StatusPaths.snapshotFileURL
             func snapshotBytes() throws -> Data {
-                let failure = RecommendationCommand.Failure.snapshotUnreadable
-                guard snapshotURL.isFileURL else { throw failure }
-                return try readFile(snapshotURL.path, limit: maxSnapshotBytes, unreadable: failure,
-                                    oversized: failure, missing: RecommendationCommand.Failure.snapshotMissing)
+                try readSnapshot(snapshotURL)
             }
             func loadSnapshot() throws -> StatusSnapshot {
                 try RecommendationCommand.decodeSnapshot(snapshotBytes())
@@ -285,6 +282,13 @@ package enum CoordinatorCommand {
                      oversized: RoutingPreferencesError.preferencesTooLarge)
     }
 
+    package static func readSnapshot(_ url: URL) throws -> Data {
+        let failure = RecommendationCommand.Failure.snapshotUnreadable
+        guard url.isFileURL else { throw failure }
+        return try readFile(url.path, limit: maxSnapshotBytes, unreadable: failure,
+                            oversized: failure, missing: RecommendationCommand.Failure.snapshotMissing)
+    }
+
     private static func discoverRoutes(_ arguments: [String], input: FileHandle) throws -> Result {
         let generate = arguments.first == "preferences"
         var args = arguments.dropFirst(2).makeIterator()
@@ -327,20 +331,15 @@ package enum CoordinatorCommand {
     private static func resolve(
         _ source: RoutingSource, _ input: Data
     ) throws -> (WorkloadRequest, [String: T3Bindings.Binding]) {
-        let data: Data
-        let bindings: Data
         switch source {
         case let .bindings(file):
-            data = input
-            bindings = try readFile(file, limit: T3Bindings.maxBytes, unreadable: CoordinatorFailure.unreadableBindings,
-                                    oversized: CoordinatorFailure.bindingsTooLarge)
+            let bindings = try readFile(file, limit: T3Bindings.maxBytes, unreadable: CoordinatorFailure.unreadableBindings,
+                                        oversized: CoordinatorFailure.bindingsTooLarge)
+            let request = try WorkloadRequest.decode(input)
+            return (request, try T3Bindings.resolve(bindings, for: request))
         case let .preferences(file):
-            let expanded = try RoutingPreferences.expand(queueData: input, preferencesData: readPreferences(file))
-            data = expanded.workloadData
-            bindings = expanded.bindingsData
+            return try CoordinatorPlanning.resolve(queue: input, preferences: readPreferences(file))
         }
-        let request = try WorkloadRequest.decode(data)
-        return (request, try T3Bindings.resolve(bindings, for: request))
     }
 
     private static func routingSource(_ arguments: [String]) throws -> (RoutingSource, Int?, String?) {

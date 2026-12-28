@@ -37,6 +37,27 @@ public enum RoutingPreferences {
         _ = try decodePreferences(preferencesData)
     }
 
+    /// Only the displayable part of the validated preferences. Keep profile IDs
+    /// and quota keys out of the task picker and worker labels.
+    package struct Menu: Equatable, Sendable {
+        package struct Worker: Equatable, Sendable {
+            package let instance: String
+            package let model: String
+            package let wallet: Bool
+        }
+
+        package let tasks: [String]
+        package let workers: [String: Worker]
+
+        package init(_ data: Data) throws {
+            let file = try decodePreferences(data)
+            tasks = file.tasks.map(\.taskType)
+            workers = Dictionary(uniqueKeysWithValues: file.routes.map {
+                ($0.routeId, Worker(instance: $0.instanceId, model: $0.model, wallet: $0.pool == "wallet"))
+            })
+        }
+    }
+
     public static func expand(queueData: Data, preferencesData: Data) throws -> Expansion {
         let preferences = try decodePreferences(preferencesData)
         let queue = try RoutingJSON.decode(
