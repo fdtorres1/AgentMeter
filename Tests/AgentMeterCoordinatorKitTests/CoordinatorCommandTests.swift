@@ -36,6 +36,32 @@ final class CoordinatorCommandTests: XCTestCase {
         }
     }
 
+    func testPreferencesCommandsWorkOfflineAndFeedBothModes() throws {
+        let file = try example("routing-preferences")
+        let queue = try example("routing-queue")
+        let status = try example("status")
+        let printed = try run(flags: ["preferences", "example"])
+        XCTAssertEqual(try XCTUnwrap(printed.stdout) + "\n", String(decoding: file, as: UTF8.self))
+        let validate = ["preferences", "validate", "--preferences", "FILE", "--json"]
+        XCTAssertEqual(try run(bindings: file, flags: validate).exitCode, 0)
+        let bad = Data(String(decoding: file, as: UTF8.self)
+            .replacingOccurrences(of: "gemini-demo-research-model", with: "gpt-wrong-pool").utf8)
+        check(try run(bindings: bad, flags: validate), "invalid_routing_route")
+        let options = ["--json", "--preferences", "FILE", "--request", "-"]
+        check(try run(flags: ["plan"] + options + ["--bindings", "FILE"]), "invalid_arguments")
+        for operation in ["plan", "reserve"] {
+            let result = try run(request: queue, bindings: file, snapshot: status, flags: [operation] + options)
+            let encoded = Data(try XCTUnwrap(result.stdout, result.stderr ?? "").utf8)
+            let output = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+            // The example snapshot only contains Codex. The research job can't use it.
+            let targets = try XCTUnwrap(output["targets"] as? [[String: String]])
+            XCTAssertEqual(targets.map { $0["jobId"] }, ["j2"])
+            XCTAssertEqual(targets.first?["instanceId"], "demo-codex")
+            XCTAssertEqual(output["dryRun"] as? Bool, operation == "plan")
+            XCTAssertEqual((output["reservations"] as? [[String: Any]])?.count, operation == "reserve" ? 1 : nil)
+        }
+    }
+
     func testOfflineHelpAndInstalledVersion() throws {
         let help = try run(flags: ["--help"])
         XCTAssertEqual(help.exitCode, 0)

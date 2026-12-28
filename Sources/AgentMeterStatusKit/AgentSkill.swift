@@ -154,6 +154,14 @@ Require `coordinatorVersion == 1` and `dryRun == true`. Join `targets` to
 recommended decisions in `plan` by both job and route ID. Never dispatch
 a deferred job. A preview grants no authorization to run work or spend.
 
+For recurring tasks, `agentmeter-coordinator preferences example` prints a
+sample. Replace the synthetic workers with verified routes. Check the file
+with `agentmeter-coordinator preferences validate --preferences FILE --json`.
+Use `--preferences FILE` in place of `--bindings FILE` and send
+`{"queueVersion":1,"jobs":[{"jobId":"j1","taskType":"coding","priority":1}],"inFlight":[]}`
+on stdin. A job can narrow its task's routes. Keep funding and cost bounds
+in the current queue.
+
 For explicitly authorized coordination, `reserve` takes the same inputs as
 `plan` and creates local holds. Include only outside work in `inFlight`.
 Inspect `agentmeter-coordinator reservations --json` after any interruption.
