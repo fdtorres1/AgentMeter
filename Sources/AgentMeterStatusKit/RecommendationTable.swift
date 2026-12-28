@@ -41,6 +41,9 @@ enum RecommendationTable {
             }
             sections.append("\nExcluded pools")
             sections.append(table(["PROFILE", "POOL", "REASONS"], rows))
+            if report.excluded.contains(where: { $0.reasonCodes.contains(QuotaRules.missingReset) }) {
+                sections.append("\nAntigravity did not report all reset times for the affected pools. Check /usage in Antigravity, then refresh AgentMeter and run the recommendation again.")
+            }
         }
         return sections.joined(separator: "\n")
     }

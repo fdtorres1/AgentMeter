@@ -85,6 +85,7 @@ the unfamiliar evidence.
 | `unsupported_usage` | The provider data uses an unsupported usage format for this quota pool |
 | `unsupported_pool` | A window has missing or unrecognized pool metadata |
 | `invalid_window` | A window has invalid usage, duration or reset data |
+| `missing_reset` | Antigravity reported both quota windows but omitted at least one reset time or supplied a nonpositive reset timestamp |
 | `incomplete_windows` | The applicable windows are incomplete or have an unsupported combination |
 | `reset_passed` | The observed reset has passed and a new measurement is required |
 | `exhausted` | At least one applicable window has no remaining headroom |
@@ -100,6 +101,14 @@ as an exclusion reason.
 
 The report uses machine identifiers and excludes account emails, account
 labels, file paths, provider error messages, credentials and session data.
+
+An Antigravity pool with `missing_reset` is excluded from recommendations
+and workload assignments. The app and status snapshot still show reported
+utilization, including 0% used. Check `/usage` in Antigravity, refresh
+AgentMeter and evaluate again. A fresh pair with valid future resets is
+evaluated normally. Gemini and Claude & GPT are separate Antigravity pools.
+Older snapshots that lack both the duration and reset time need a fresh
+observation to distinguish a missing reset from an invalid window.
 
 ## Exit behavior
 

@@ -70,7 +70,7 @@ struct AntigravityUsageReport: Decodable, Equatable, Sendable {
         let description: String?
         let window: String?
         let remainingFraction: Double?
-        let resetTime: String?
+        let resetTime: ResetTime?
         let disabled: Bool?
         let status: String?
 
@@ -78,6 +78,15 @@ struct AntigravityUsageReport: Decodable, Equatable, Sendable {
             case id, name, description, window, disabled, status
             case remainingFraction = "remaining_fraction"
             case resetTime = "reset_time"
+        }
+    }
+
+    struct ResetTime: Decodable, Equatable, Sendable {
+        let value: String?
+
+        init(from decoder: Decoder) throws {
+            // A malformed reset field must not invalidate other quota pools.
+            value = try? decoder.singleValueContainer().decode(String.self)
         }
     }
 }
@@ -290,16 +299,20 @@ enum AntigravityCLIClient {
                     duration = nil
                     pool = .shared
                 }
-                let reset: Date? = bucket.resetTime.flatMap {
+                let parsedReset = bucket.resetTime?.value.flatMap {
                     ISO8601DateFormatter.flexible.date(from: $0) ?? ISO8601DateFormatter.plain.date(from: $0)
-                }.flatMap {
+                }
+                let reset = parsedReset.flatMap {
                     $0.timeIntervalSince1970 > 0 ? $0 : nil
                 }
+                // A known duration is independent of an omitted or nonpositive reset.
+                // Omit it for a malformed reset so that the window fails validation.
+                let malformedReset = bucket.resetTime != nil && parsedReset == nil
                 let window = UsageWindow(
                     label: label,
                     usedPercent: max(0, min(100, (1 - fraction) * 100)),
                     resetsAt: reset,
-                    windowDuration: reset == nil ? nil : duration,
+                    windowDuration: malformedReset ? nil : duration,
                     pool: (0...1).contains(fraction) ? pool : .shared
                 )
                 buckets.append((order, buckets.count, id, window))
