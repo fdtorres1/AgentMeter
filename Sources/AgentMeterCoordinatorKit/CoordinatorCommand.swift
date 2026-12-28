@@ -5,6 +5,7 @@ import Foundation
 enum CoordinatorFailure: String, Error {
     case invalidArguments = "invalid_arguments"
     case unreadableBindings = "bindings_unreadable"
+    case unreadablePreferences = "routing_preferences_unreadable"
     case bindingsTooLarge = "bindings_too_large"
     case invalidBindings = "invalid_bindings"
     case unsupportedBindingsVersion = "unsupported_bindings_version"
@@ -19,6 +20,10 @@ package enum CoordinatorCommand {
     Usage:
       agentmeter-coordinator plan --json --bindings FILE --request - < request.json
       agentmeter-coordinator reserve --json --bindings FILE --request - < request.json
+      agentmeter-coordinator preferences example
+      agentmeter-coordinator preferences validate --preferences FILE --json
+      agentmeter-coordinator plan --json --preferences FILE --request - < queue.json
+      agentmeter-coordinator reserve --json --preferences FILE --request - < queue.json
       agentmeter-coordinator reservations --json
       agentmeter-coordinator release --json --id ID
       agentmeter-coordinator --version
@@ -26,6 +31,9 @@ package enum CoordinatorCommand {
 
     Use a v1 workload request and an operator-verified bindingsVersion 1 file.
     Each binding needs routeId, providerId, pool, instanceId and model.
+    Or use a preferencesVersion 1 file with routes and per-task allowlists.
+    With --preferences, supply queueVersion 1, jobs (jobId, taskType, priority)
+    and inFlight. Each job can narrow its saved list with eligibleRouteIds.
     Check the exact instance and model in T3 before relying on a target.
     A deferred job has no target. No command dispatches work or spends funds.
     Plan is read-only. Reserve holds slots and cost bounds in a local ledger.
@@ -57,6 +65,20 @@ package enum CoordinatorCommand {
                           stderr: nil)
         }
         do {
+            if arguments == ["preferences", "example"] {
+                let example = String(decoding: RoutingPreferences.examplePreferences.dropLast(), as: UTF8.self)
+                return Result(exitCode: 0, stdout: example, stderr: nil)
+            }
+            if arguments.starts(with: ["preferences", "validate"]) {
+                guard arguments.count == 5 else { throw CoordinatorFailure.invalidArguments }
+                let path: String
+                if arguments[2] == "--json", arguments[3] == "--preferences" { path = arguments[4] }
+                else if arguments[2] == "--preferences", arguments[4] == "--json" { path = arguments[3] }
+                else { throw CoordinatorFailure.invalidArguments }
+                guard !path.isEmpty, !path.hasPrefix("-") else { throw CoordinatorFailure.invalidArguments }
+                try RoutingPreferences.validate(readPreferences(path))
+                return try success(Validation())
+            }
             let ledger = ReservationLedger(directory: ledgerDirectory, clock: now)
             if arguments == ["reservations", "--json"] {
                 return try success(Inspection(reservations: ledger.reservations()))
@@ -69,13 +91,25 @@ package enum CoordinatorCommand {
                 else { throw CoordinatorFailure.invalidArguments }
                 return try success(Release(released: ledger.release(id: id)))
             }
-            let file = try bindingsPath(arguments)
-            let data = try read(input, limit: WorkloadPlanner.maxRequestBytes,
+            let source = try routingSource(arguments)
+            let data: Data
+            let bindings: Data
+            switch source {
+            case let .bindings(file):
+                data = try read(input, limit: WorkloadPlanner.maxRequestBytes,
                                 unreadable: WorkloadValidationError.invalidRequest,
                                 oversized: WorkloadValidationError.tooLarge)
-            let bindings = try readFile(file, limit: T3Bindings.maxBytes,
+                bindings = try readFile(file, limit: T3Bindings.maxBytes,
                                         unreadable: CoordinatorFailure.unreadableBindings,
                                         oversized: CoordinatorFailure.bindingsTooLarge)
+            case let .preferences(file):
+                let queue = try read(input, limit: RoutingPreferences.maxInputBytes,
+                                     unreadable: RoutingPreferencesError.invalidQueue,
+                                     oversized: RoutingPreferencesError.queueTooLarge)
+                let expanded = try RoutingPreferences.expand(queueData: queue, preferencesData: readPreferences(file))
+                data = expanded.workloadData
+                bindings = expanded.bindingsData
+            }
             // Finish reading and validating untrusted input before opening a writer lock.
             let request = try WorkloadRequest.decode(data)
             let routes = try T3Bindings.resolve(bindings, for: request)
@@ -102,6 +136,9 @@ package enum CoordinatorCommand {
             }
             guard let preview = selection else { throw ReservationError.commitUnconfirmed }
             return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets))
+        } catch let failure as RoutingPreferencesError {
+            let unsupported = failure == .unsupportedPreferencesVersion || failure == .unsupportedQueueVersion
+            return .failure(failure.rawValue, exit: unsupported ? 5 : 1)
         } catch let failure as ReservationError {
             return .failure(failure.rawValue, exit: failure == .invalid || failure == .conflict ? 1 : 2)
         } catch let failure as CoordinatorFailure {
@@ -130,27 +167,40 @@ package enum CoordinatorCommand {
         return Result(exitCode: 0, stdout: String(decoding: output, as: UTF8.self), stderr: nil)
     }
 
-    private static func bindingsPath(_ arguments: [String]) throws -> String {
+    private struct Validation: Encodable {
+        let coordinatorVersion = 1
+        let preferencesVersion = 1
+        let valid = true
+    }
+
+    private static func readPreferences(_ path: String) throws -> Data {
+        try readFile(path, limit: RoutingPreferences.maxInputBytes, unreadable: CoordinatorFailure.unreadablePreferences,
+                     oversized: RoutingPreferencesError.preferencesTooLarge)
+    }
+
+    private enum RoutingSource { case bindings(String), preferences(String) }
+
+    private static func routingSource(_ arguments: [String]) throws -> RoutingSource {
         let invalid = CoordinatorFailure.invalidArguments
         guard arguments.first == "plan" || arguments.first == "reserve" else { throw invalid }
         var args = arguments.dropFirst().makeIterator()
-        var path: String?
+        var source: RoutingSource?
         var json = false
         var request = false
         while let flag = args.next() {
             switch flag {
             case "--json" where !json: json = true
-            case "--bindings" where path == nil:
-                guard let file = args.next(), !file.isEmpty, !file.hasPrefix("-") else { throw invalid }
-                path = file
+            case "--bindings", "--preferences":
+                guard source == nil, let file = args.next(), !file.isEmpty, !file.hasPrefix("-") else { throw invalid }
+                source = flag == "--bindings" ? .bindings(file) : .preferences(file)
             case "--request" where !request:
                 guard args.next() == "-" else { throw invalid }
                 request = true
             default: throw invalid
             }
         }
-        guard let path, json, request else { throw invalid }
-        return path
+        guard let source, json, request else { throw invalid }
+        return source
     }
 
     // Open once, reject special files without waiting for a FIFO writer, and

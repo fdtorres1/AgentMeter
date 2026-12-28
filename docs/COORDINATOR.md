@@ -71,6 +71,10 @@ reset is later. The complete `targets` array is
   plan --json --bindings bindings.json --request - < request.json
 ```
 
+For recurring job types, use [routing preferences](ROUTING_PREFERENCES.md)
+with `--preferences FILE` instead of `--bindings FILE`. Both `plan` and
+`reserve` accept this format. The saved file grants no spending authority.
+
 ## Binding rules
 
 The request retains its [wire limits](schemas/workload-request.schema.json),

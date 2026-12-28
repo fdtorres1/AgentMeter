@@ -5,7 +5,7 @@ import Foundation
 struct T3Bindings: Decodable {
     static let maxBytes = 128 * 1024
 
-    struct Binding: Decodable {
+    struct Binding: Codable {
         let routeId: String
         let providerId: String
         let pool: String

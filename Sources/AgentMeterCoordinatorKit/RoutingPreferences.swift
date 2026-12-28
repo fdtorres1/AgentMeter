@@ -146,15 +146,13 @@ public enum RoutingPreferences {
         var profilesByInstance: [String: String] = [:]
         var workers = Set<Worker>()
         for route in preferences.routes {
-            guard validID(route.routeId), validID(route.providerId, extra: [58], limit: 128), validID(route.pool),
-                  validID(route.instanceId), validID(route.model, extra: [46, 47, 58], limit: 128),
-                  !route.model.contains(".."), !route.model.contains("//"), !route.model.hasSuffix("/") else {
-                throw RoutingPreferencesError.invalidRoute
-            }
             let worker = Worker(instanceId: route.instanceId, model: route.model)
             guard routeIds.insert(route.routeId).inserted, workers.insert(worker).inserted,
                   profilesByInstance[route.instanceId, default: route.providerId] == route.providerId else {
                 throw RoutingPreferencesError.conflictingRoute
+            }
+            guard route.isValid, !route.model.contains("..") else {
+                throw RoutingPreferencesError.invalidRoute
             }
             profilesByInstance[route.instanceId] = route.providerId
         }
@@ -168,21 +166,8 @@ public enum RoutingPreferences {
         return preferences
     }
 
-    private static func validID(_ id: String, extra: Set<UInt8> = [], limit: Int = 64) -> Bool {
-        func alphanumeric(_ byte: UInt8) -> Bool {
-            (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte)
-        }
-        return id.utf8.count <= limit && id.utf8.first.map(alphanumeric) == true
-            && id.utf8.allSatisfy { alphanumeric($0) || $0 == 45 || $0 == 95 || extra.contains($0) }
-    }
-
-    private static func validCost(_ value: Decimal) -> Bool {
-        guard value.isFinite, value > 0, value <= 1_000_000 else { return false }
-        var value = value
-        var cents = Decimal()
-        NSDecimalRound(&cents, &value, 2, .plain)
-        return value == cents
-    }
+    private static func validID(_ id: String) -> Bool { WorkloadRequest.validID(id) }
+    private static func validCost(_ value: Decimal) -> Bool { WorkloadRequest.validCost(value) }
 
     private struct Preferences: Decodable {
         static let fields: [String: Set<String>] = [
@@ -206,13 +191,7 @@ public enum RoutingPreferences {
         let model: String
     }
 
-    private struct Binding: Codable {
-        let routeId: String
-        let providerId: String
-        let pool: String
-        let instanceId: String
-        let model: String
-    }
+    private typealias Binding = T3Bindings.Binding
 
     private struct Bindings: Encodable {
         let bindingsVersion = 1

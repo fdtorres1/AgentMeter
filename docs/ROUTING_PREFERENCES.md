@@ -18,7 +18,9 @@ agentmeter-coordinator plan --preferences routing-preferences.json --json --requ
 The [example preferences](coordinator/routing-preferences.json) contain
 synthetic instance and model IDs. Replace those IDs and confirm the profile
 and pool for each real worker. Validation is local and checks the file's
-syntax and declarations. The planning command evaluates them against the
+syntax, binding scopes and declarations. On success validation prints
+`{"coordinatorVersion":1,"preferencesVersion":1,"valid":true}` without
+reading usage, creating a ledger or contacting T3. The planning command evaluates them against the
 current AgentMeter observations. Keep prompts, account names, email
 addresses, credentials, file paths and customer information out of both
 inputs. Use disposable opaque job IDs and local task labels such as
@@ -45,7 +47,7 @@ jobs using them are in flight.
 | --- | --- |
 | `queueVersion` | Required. Set to `1`. |
 | `jobs` | 1–512 entries. Supply `jobId`, `taskType` and integer `priority` from −1,000,000 to 1,000,000. Optionally supply a narrower `eligibleRouteIds` and a job `maxCostUSD`. |
-| `inFlight` | Required array of 0–512 entries. Supply unique `jobId` and the actual `routeId` for each active job. Include its remaining `maxCostUSD` commitment for paid work. Use `[]` when nothing is running. |
+| `inFlight` | Required array of 0–512 entries. Supply unique `jobId` and the actual `routeId` for every active job outside the coordinator ledger. Include its remaining `maxCostUSD` commitment for paid work. Use `[]` when nothing is running. |
 | `policy` | Optional per-request overrides using the existing [workload policy](WORKLOAD_PLANNING.md#preferences). |
 | `routeCosts` | Optional per-request array of `routeId` and `maxCostUSD` pairs, at most one per declared route. |
 
@@ -56,13 +58,13 @@ or a route outside the saved allowlist fails the batch. Job IDs must be
 unique across queued and active work. Every active route must have a
 binding, even when unused by the queued jobs.
 
-Route and job IDs, pool names, task types and worker instance IDs are 1–64
+Route and job IDs, pool names and task types are 1–64
 ASCII characters. Start with a letter or digit and use letters, digits,
 underscores or hyphens thereafter. Provider IDs additionally allow colons
-and up to 128 characters. Model IDs allow periods, forward slashes and
-colons as well as the base characters, up to 128 characters. Model IDs
-cannot contain consecutive periods, consecutive slashes or a trailing
-slash. Comparisons are case-sensitive. Both inputs are limited to 524,288
+and up to 128 characters. Instance IDs and model IDs must pass the same
+[syntax and scope checks as explicit bindings](COORDINATOR.md#binding-rules).
+Model IDs in preferences also reject consecutive periods.
+Comparisons are case-sensitive. Both inputs are limited to 524,288
 UTF-8 bytes each. Use literal ASCII strings without escapes and plain
 decimal numbers of at most 16 characters. Nulls, unknown and repeated keys,
 trailing commas, and duplicate declarations are invalid.
@@ -80,7 +82,9 @@ commitments. The preference only declares where a job may run.
 The coordinator expands the queue to an ordinary workload request and a
 bindings v1 document. The expanded request can contain up to 8,192 job route
 references and 524,288 bytes. Explicit workload requests still use
-`plan --json --bindings FILE --request -`.
+`plan --json --bindings FILE --request -`. Choose exactly one of `--bindings`
+and `--preferences` per request. With explicit permission, replace `plan` with
+`reserve` to make [local holds](COORDINATOR_RESERVATIONS.md) for the selected jobs.
 
 Jobs compete by descending priority, then number of distinct feasible
 pools, then job ID. Within a job, the saved order is the planner's input

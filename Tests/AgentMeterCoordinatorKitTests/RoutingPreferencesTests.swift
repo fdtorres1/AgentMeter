@@ -128,6 +128,9 @@ final class RoutingPreferencesTests: XCTestCase {
             (#""demo-coding-model""#, #""d\u0065mo""#, .invalidPreferences),
             (#""demo-coding-model""#, #""demo user@example.com""#, .invalidRoute),
             (#""demo-coding-model""#, #""demo/../private""#, .invalidRoute),
+            (#""demo-coding-model""#, #""auto""#, .invalidRoute),
+            (#""demo-coding-model""#, #""vendor/claude-opus-5-5""#, .invalidRoute),
+            (#""gemini-demo-research-model""#, #""gpt-unknown""#, .invalidRoute),
             (#""demo-coding-model""#, #""demo-coding-model","#, .invalidPreferences)
         ]
         for (from, to, code) in invalid {
