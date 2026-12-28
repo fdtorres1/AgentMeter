@@ -3,20 +3,7 @@ import AppKit
 import AgentMeterStatusKit
 
 enum AgentMeterCLI {
-    /// The CLI ships inside AgentMeter.app/Contents/Helpers, where Bundle.main
-    /// does not resolve to the app bundle; walk up from the executable to the
-    /// enclosing .app to report the app's version. "dev" for bare builds.
-    static let version: String = {
-        var url = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
-        while url.path != "/" {
-            if url.pathExtension == "app" {
-                return Bundle(url: url)?
-                    .infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
-            }
-            url.deleteLastPathComponent()
-        }
-        return "dev"
-    }()
+    static let version = CLIInstalledVersion.current ?? "dev"
 
     static func run(arguments: [String] = Array(CommandLine.arguments.dropFirst())) -> Int32 {
         switch CLIArgumentParser.parse(arguments) {
