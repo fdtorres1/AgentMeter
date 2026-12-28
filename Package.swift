@@ -11,6 +11,7 @@ let package = Package(
         // clobber each other in .build. bundle.sh installs it into the app
         // bundle as Contents/Helpers/agentmeter.
         .executable(name: "agentmeter-cli", targets: ["agentmeter-cli"]),
+        .executable(name: "agentmeter-coordinator", targets: ["agentmeter-coordinator"]),
     ],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
@@ -19,6 +20,12 @@ let package = Package(
         .target(
             name: "AgentMeterStatusKit",
             path: "Sources/AgentMeterStatusKit"
+        ),
+        .target(name: "AgentMeterCoordinatorKit", dependencies: ["AgentMeterStatusKit"]),
+        .executableTarget(name: "agentmeter-coordinator", dependencies: ["AgentMeterCoordinatorKit"]),
+        .testTarget(
+            name: "AgentMeterCoordinatorKitTests",
+            dependencies: ["AgentMeterCoordinatorKit", "AgentMeterStatusKit"]
         ),
         .executableTarget(
             name: "AgentMeter",

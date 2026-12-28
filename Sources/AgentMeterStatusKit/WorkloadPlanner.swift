@@ -6,7 +6,13 @@ public enum WorkloadPlanner {
     public static func plan(
         request: Data, report: RecommendationReport, defaults: WorkloadPolicy = WorkloadPolicy()
     ) throws -> WorkloadPlan {
-        let input = try WorkloadRequest.decode(request)
+        try plan(validated: WorkloadRequest.decode(request), report: report, defaults: defaults).plan
+    }
+
+    /// Only pass the result of WorkloadRequest.decode so route IDs are unique and all bounds hold.
+    package static func plan(
+        validated input: WorkloadRequest, report: RecommendationReport, defaults: WorkloadPolicy
+    ) throws -> (plan: WorkloadPlan, policy: WorkloadPolicy) {
         let policy = try input.resolvedPolicy(defaults)
         guard report.recommendationVersion == RecommendationReport.currentVersion, report.advisory,
               report.evaluatedAt.timeIntervalSince1970.isFinite else {
@@ -19,10 +25,11 @@ public enum WorkloadPlanner {
         var seen = Set<String>()
         let evidence = input.routes.compactMap { bindings[$0.routeId]?.evidence }
             .filter { seen.insert($0.poolKey).inserted }
-        return WorkloadPlan(
+        let plan = WorkloadPlan(
             recommendationVersion: WorkloadPlan.currentVersion, evaluatedAt: report.evaluatedAt, advisory: true,
             decisions: decisions, evidence: evidence
         )
+        return (plan, policy)
     }
 }
 

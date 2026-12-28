@@ -3,7 +3,9 @@
 AgentMeter exposes a read-only local interface for scripts and coding agents.
 The menu bar app handles provider access, including requests to providers’ own
 CLIs. The `agentmeter` CLI reads a snapshot file and can ask the app to
-refresh via URL schemes.
+refresh via URL schemes. The separate [coordinator helper](COORDINATOR.md)
+matches an advisory plan to operator-verified T3 instance and model IDs.
+It runs locally and has its own versioned envelope.
 
 ## Security model
 

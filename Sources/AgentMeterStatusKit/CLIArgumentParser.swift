@@ -154,5 +154,6 @@ public enum CLIHelp {
     decisions go to stdout and structured errors go to stderr.
     Start with agentmeter capabilities --json to check what this CLI supports.
     Run agentmeter skill for a complete request and coordinator instructions.
+    See agentmeter-coordinator --help in the same Helpers directory for T3 previews.
     """
 }

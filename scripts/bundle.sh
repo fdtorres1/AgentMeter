@@ -31,6 +31,7 @@ cp ".build/release/${APP_NAME}" "$APP/Contents/MacOS/${APP_NAME}"
 # collide on case-insensitive filesystems.
 mkdir -p "$APP/Contents/Helpers"
 cp ".build/release/agentmeter-cli" "$APP/Contents/Helpers/agentmeter"
+cp ".build/release/agentmeter-coordinator" "$APP/Contents/Helpers/agentmeter-coordinator"
 RESOURCE_BUNDLE=".build/release/AgentMeter_AgentMeter.bundle"
 if [[ ! -d "$RESOURCE_BUNDLE" ]]; then
     echo "error: required resource bundle missing: $RESOURCE_BUNDLE" >&2
@@ -108,6 +109,7 @@ PLIST
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
     codesign --force --sign - "$APP/Contents/Frameworks/Sparkle.framework"
     codesign --force --sign - "$APP/Contents/Helpers/agentmeter"
+    codesign --force --sign - "$APP/Contents/Helpers/agentmeter-coordinator"
     codesign --force --sign - "$APP"
 else
     for xpc in "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/"*.xpc; do
@@ -118,7 +120,8 @@ else
         "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app" \
         "$APP/Contents/Frameworks/Sparkle.framework"
     codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" \
-        "$APP/Contents/Helpers/agentmeter"
+        "$APP/Contents/Helpers/agentmeter" \
+        "$APP/Contents/Helpers/agentmeter-coordinator"
     codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
 fi
 

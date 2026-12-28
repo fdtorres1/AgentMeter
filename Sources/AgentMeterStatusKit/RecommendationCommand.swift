@@ -15,7 +15,7 @@ public enum RecommendationCommand {
         case snapshotUnsupported = "snapshot_unsupported"
         case recommendationUnavailable = "recommendation_unavailable"
 
-        fileprivate var exitCode: Int32 {
+        package var exitCode: Int32 {
             switch self {
             case .invalidArguments: return 1
             case .snapshotUnsupported: return 5
@@ -124,6 +124,10 @@ public enum RecommendationCommand {
             throw Failure.snapshotUnreadable
         }
 
+        return try decodeSnapshot(data)
+    }
+
+    package static func decodeSnapshot(_ data: Data) throws -> StatusSnapshot {
         // Read the version before interpreting the rest of a potentially newer format.
         guard let version = try? JSONDecoder().decode(SnapshotVersion.self, from: data) else {
             throw Failure.snapshotInvalid
