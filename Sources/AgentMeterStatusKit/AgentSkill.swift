@@ -175,6 +175,22 @@ was cancelled or never started. `validUntil` expires advice, never a hold.
 Neither command runs jobs. The separate `agentmeter recommend` command is
 stateless and cannot see these holds.
 
+For operator-selected reserves or burn-before-reset ordering, pass
+`--quota-policy FILE` on every coordinator `plan` and authorized `reserve`
+with either routing format. For example, this v1 file protects 20% on the
+primary Codex pool and favors included headroom resetting within an hour.
+
+```json
+{"quotaPolicyVersion":1,"burnBeforeResetMinutes":60,"reserves":[{"providerId":"codex","pool":"shared","minimumRemainingPercent":20}]}
+```
+
+Omit the horizon for reserves alone. Join `quotaPolicy.pools` by `poolKey`.
+Every window must exceed the strictest applicable floor across aliases.
+Burn mode favors more headroom above the floor when all currently tightest
+windows reset within the horizon. Check the final decision, blockers and
+expiry even for `burnRank` 1. Never drop an unresolved protection to get a
+plan. This option cannot authorize paid work or guarantee a job will fit.
+
 For a short gap during an automatic update, add `--wait-for-fresh 10`
 to `plan` or `reserve` (1–60 seconds, immediate by default). It watches
 local evidence only and never triggers a refresh. No slots are held for

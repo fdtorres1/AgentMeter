@@ -66,6 +66,7 @@ public struct ReservationInFlight: Sendable {
 public struct ReservationProposal: Sendable {
     let report: RecommendationReport
     let policy: WorkloadPolicy
+    var poolRules = WorkloadPoolRules()
     let claims: [ReservationClaim]
     let inFlight: [ReservationInFlight]
 

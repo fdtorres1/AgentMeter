@@ -15,16 +15,18 @@ package struct CoordinatorPreview: Encodable {
     package let plan: WorkloadPlan
     package let targets: [CoordinatorTarget]
     let retryGuidance: RetryGuidance.ByJob
+    let quotaPolicy: QuotaPolicyEvidence?
 
     init(
         reservations: [ReservationRecord]? = nil, plan: WorkloadPlan, targets: [CoordinatorTarget],
-        retryGuidance: RetryGuidance.ByJob
+        retryGuidance: RetryGuidance.ByJob, quotaPolicy: QuotaPolicyEvidence? = nil
     ) {
         self.dryRun = reservations == nil
         self.reservations = reservations
         self.plan = plan
         self.targets = targets
         self.retryGuidance = retryGuidance
+        self.quotaPolicy = quotaPolicy
     }
 }
 
@@ -34,6 +36,7 @@ package struct CoordinatorPlanning {
     package let policy: WorkloadPolicy
     package let report: RecommendationReport
     package let preview: CoordinatorPreview
+    private let poolRules: WorkloadPoolRules
 
     package static func evaluate(
         request data: Data, bindings: Data, active: [ReservationRecord] = [],
@@ -46,7 +49,7 @@ package struct CoordinatorPlanning {
 
     static func evaluate(
         request: WorkloadRequest, routes: [String: T3Bindings.Binding], active: [ReservationRecord],
-        loadSnapshot: () throws -> StatusSnapshot, now: () -> Date
+        quotaPolicy: QuotaPolicy? = nil, loadSnapshot: () throws -> StatusSnapshot, now: () -> Date
     ) throws -> Self {
         let held = Set(active.map(\.jobId))
         guard request.jobs.allSatisfy({ !held.contains($0.jobId) }),
@@ -61,15 +64,18 @@ package struct CoordinatorPlanning {
         let defaults = snapshot.planningPolicy ?? WorkloadPolicy()
         guard (try? defaults.validate()) != nil else { throw RecommendationCommand.Failure.snapshotInvalid }
         let report = RecommendationEngine.evaluate(snapshot, at: now())
+        let effective = try request.resolvedPolicy(defaults)
+        let quota = try quotaPolicy?.resolve(report: report, request: request, policy: effective)
+        let rules = quota?.rules ?? WorkloadPoolRules()
         var commitments = WorkloadCommitments()
         if !active.isEmpty {
             // An old hold may be for a profile outside the current route list.
             // Resolve against today's entire report, then seed the planner exactly once.
-            let check = ReservationProposal(report: report, policy: try request.resolvedPolicy(defaults), claims: [])
+            let check = ReservationProposal(report: report, policy: effective, claims: [])
             commitments = try check.validate(active: active, at: report.evaluatedAt).commitments
         }
         let (plan, policy) = try WorkloadPlanner.plan(
-            validated: request, report: report, defaults: defaults, commitments: commitments
+            validated: request, report: report, defaults: defaults, commitments: commitments, poolRules: rules
         )
         let targets = try plan.decisions.compactMap { decision -> CoordinatorTarget? in
             if decision.decision == "defer" { return nil }
@@ -79,9 +85,10 @@ package struct CoordinatorPlanning {
             return CoordinatorTarget(jobId: decision.jobId, routeId: id,
                                      instanceId: binding.instanceId, model: binding.model)
         }
-        let guidance = RetryGuidance.evaluate(plan: plan, report: report, policy: policy)
-        return Self(request: request, policy: policy, report: report,
-                    preview: CoordinatorPreview(plan: plan, targets: targets, retryGuidance: guidance))
+        let guidance = RetryGuidance.evaluate(plan: plan, report: report, policy: policy, poolRules: rules)
+        let preview = CoordinatorPreview(plan: plan, targets: targets, retryGuidance: guidance,
+                                         quotaPolicy: quota?.evidence)
+        return Self(request: request, policy: policy, report: report, preview: preview, poolRules: rules)
     }
 
     func proposal() throws -> ReservationProposal {
@@ -96,6 +103,8 @@ package struct CoordinatorPlanning {
             return ReservationInFlight(jobId: work.jobId, providerId: route.providerId, pool: route.pool,
                                        maxCostUSD: work.maxCostUSD)
         }
-        return ReservationProposal(report: report, policy: policy, claims: claims, inFlight: outside)
+        var proposal = ReservationProposal(report: report, policy: policy, claims: claims, inFlight: outside)
+        proposal.poolRules = poolRules
+        return proposal
     }
 }

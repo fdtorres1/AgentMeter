@@ -77,6 +77,11 @@ with `--preferences FILE` instead of `--bindings FILE`. Both `plan` and
 You can [discover candidate routes from a T3 export](T3_ROUTE_DISCOVERY.md)
 and generate preferences after confirming each binding and task allowlist.
 
+For either routing format, add [`--quota-policy FILE`](QUOTA_POLICY.md)
+to protect a shared pool or favor included quota whose limiting windows
+reset soon. Supply it to both `plan` and `reserve`. The optional
+`quotaPolicy.pools` explains the ordering and floors by `poolKey`.
+
 ## Waiting for fresh evidence
 
 Both commands return immediately by default. To allow an automatic update
