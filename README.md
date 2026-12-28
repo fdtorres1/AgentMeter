@@ -265,6 +265,11 @@ get a reminder a few days before. Full guide:
 
 ## Agent & CLI access
 
+In **Settings → General → Command-Line Tools…**, select **Install or Repair
+Tools** to set up `agentmeter` and `agentmeter-coordinator`. Settings shows the
+status of each tool and can copy a command that runs directly from the app.
+See [installation and PATH guidance](docs/AGENT_INTERFACE.md#install-the-command-line-tools).
+
 ### Discover what the installed CLI supports
 
 Start a coordinator integration with the [offline commands](docs/AGENT_INTERFACE.md#offline-discovery-for-coordinators).
@@ -321,10 +326,6 @@ Credits and past spend cannot stand in for an account balance. Your
 coordinator controls execution, reservations and actual spending.
 See [workload planning](docs/WORKLOAD_PLANNING.md) for both schemas and
 a worked example.
-
-Homebrew puts `agentmeter` on your PATH. For a manual install use **Settings →
-General → Install Command-Line Tool…** or run the bundled helper directly at
-`/Applications/AgentMeter.app/Contents/Helpers/agentmeter`.
 
 To teach your coding agent to check its own budget before big tasks, install
 the bundled skill (Codex, Claude Code, and Cursor all read this format):

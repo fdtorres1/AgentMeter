@@ -1,6 +1,38 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Command-Line Tools…": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Command-Line Tools…"}},"es":{"stringUnit":{"state":"translated","value":"Herramientas de línea de comandos…"}}}},
+    "Command-Line Tools": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Command-Line Tools"}},"es":{"stringUnit":{"state":"translated","value":"Herramientas de línea de comandos"}}}},
+    "Installs missing links in ~/.local/bin. Check command lookup in your own terminal.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Installs missing links in ~/.local/bin. Check command lookup in your own terminal."}},"es":{"stringUnit":{"state":"translated","value":"Instala los enlaces que faltan en ~/.local/bin. Comprueba en tu terminal dónde se encuentran los comandos."}}}},
+    "Check which commands your shell finds in Terminal.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Check which commands your shell finds in Terminal."}},"es":{"stringUnit":{"state":"translated","value":"Comprueba en Terminal qué comandos encuentra tu shell."}}}},
+    "Check Again": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Check Again"}},"es":{"stringUnit":{"state":"translated","value":"Volver a comprobar"}}}},
+    "Checking command-line tools…": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Checking command-line tools…"}},"es":{"stringUnit":{"state":"translated","value":"Comprobando las herramientas de línea de comandos…"}}}},
+    "Installing command-line tools…": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Installing command-line tools…"}},"es":{"stringUnit":{"state":"translated","value":"Instalando las herramientas de línea de comandos…"}}}},
+    "Command-line tool status checked.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Command-line tool status checked."}},"es":{"stringUnit":{"state":"translated","value":"Se comprobó el estado de las herramientas de línea de comandos."}}}},
+    "Stop": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Stop"}},"es":{"stringUnit":{"state":"translated","value":"Detener"}}}},
+    "Done": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Done"}},"es":{"stringUnit":{"state":"translated","value":"Listo"}}}},
+    "Install or Repair Tools": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Install or Repair Tools"}},"es":{"stringUnit":{"state":"translated","value":"Instalar o reparar herramientas"}}}},
+    "Linked to this app at %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Linked to this app at %@"}},"es":{"stringUnit":{"state":"translated","value":"Enlace a esta app en %@"}}}},
+    "Bundled command found at %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Bundled command found at %@"}},"es":{"stringUnit":{"state":"translated","value":"Comando incluido encontrado en %@"}}}},
+    "No link to this app found.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"No link to this app found."}},"es":{"stringUnit":{"state":"translated","value":"No se encontró ningún enlace a esta app."}}}},
+    "Bundled tool unavailable. Open a complete copy of AgentMeter.app.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Bundled tool unavailable. Open a complete copy of AgentMeter.app."}},"es":{"stringUnit":{"state":"translated","value":"La herramienta incluida no está disponible. Abre una copia completa de AgentMeter.app."}}}},
+    "The app’s PATH finds a different command at %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"The app’s PATH finds a different command at %@"}},"es":{"stringUnit":{"state":"translated","value":"El PATH de la app encuentra otro comando en %@"}}}},
+    "The link is outside the app’s PATH.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"The link is outside the app’s PATH."}},"es":{"stringUnit":{"state":"translated","value":"El enlace está fuera del PATH de la app."}}}},
+    "Link points to %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Link points to %@"}},"es":{"stringUnit":{"state":"translated","value":"El enlace apunta a %@"}}}},
+    "Copy Bundled Command": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Copy Bundled Command"}},"es":{"stringUnit":{"state":"translated","value":"Copiar comando incluido"}}}},
+    "Copy bundled command for %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Copy bundled command for %@"}},"es":{"stringUnit":{"state":"translated","value":"Copiar el comando incluido de %@"}}}},
+    "Bundled command copied.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Bundled command copied."}},"es":{"stringUnit":{"state":"translated","value":"Se copió el comando incluido."}}}},
+    "Broken AgentMeter link at %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Broken AgentMeter link at %@"}},"es":{"stringUnit":{"state":"translated","value":"Enlace de AgentMeter roto en %@"}}}},
+    "Broken AgentMeter link at %@. Repair it through its original installation.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Broken AgentMeter link at %@. Repair it through its original installation."}},"es":{"stringUnit":{"state":"translated","value":"Hay un enlace roto de AgentMeter en %@. Repáralo desde su instalación original."}}}},
+    "Another file or link occupies %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Another file or link occupies %@"}},"es":{"stringUnit":{"state":"translated","value":"Otro archivo o enlace ocupa %@"}}}},
+    "Could not check %@": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Could not check %@"}},"es":{"stringUnit":{"state":"translated","value":"No se pudo comprobar %@"}}}},
+    "Existing command verified.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Existing command verified."}},"es":{"stringUnit":{"state":"translated","value":"Se verificó el comando existente."}}}},
+    "Link installed.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Link installed."}},"es":{"stringUnit":{"state":"translated","value":"Se instaló el enlace."}}}},
+    "Link repaired.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Link repaired."}},"es":{"stringUnit":{"state":"translated","value":"Se reparó el enlace."}}}},
+    "Install unavailable. Open a complete copy of AgentMeter.app.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Install unavailable. Open a complete copy of AgentMeter.app."}},"es":{"stringUnit":{"state":"translated","value":"La instalación no está disponible. Abre una copia completa de AgentMeter.app."}}}},
+    "Install blocked. Review the entry in ~/.local/bin or copy the bundled command.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Install blocked. Review the entry in ~/.local/bin or copy the bundled command."}},"es":{"stringUnit":{"state":"translated","value":"Instalación bloqueada. Revisa el archivo o enlace en ~/.local/bin o copia el comando incluido."}}}},
+    "Could not verify installation. Check that ~/.local/bin is writable and try again.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Could not verify installation. Check that ~/.local/bin is writable and try again."}},"es":{"stringUnit":{"state":"translated","value":"No se pudo verificar la instalación. Comprueba que puedes escribir en ~/.local/bin y vuelve a intentarlo."}}}},
+    "Stopped before updating this tool.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Stopped before updating this tool."}},"es":{"stringUnit":{"state":"translated","value":"Se detuvo la instalación antes de actualizar esta herramienta."}}}},
     "Local reservations": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Local reservations"}},"es":{"stringUnit":{"state":"translated","value":"Reservas locales"}}}},
     "Slots held": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Slots held"}},"es":{"stringUnit":{"state":"translated","value":"Cupos reservados"}}}},
     "Maximum total cost (USD)": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Maximum total cost (USD)"}},"es":{"stringUnit":{"state":"translated","value":"Costo máximo total (USD)"}}}},
@@ -1496,38 +1528,6 @@
         }
       }
     },
-    "Command-line tool installed at %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Command-line tool installed at %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herramienta de línea de comandos instalada en %@"
-          }
-        }
-      }
-    },
-    "Command-line tool not on your PATH.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Command-line tool not on your PATH."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La herramienta de línea de comandos no está en tu PATH."
-          }
-        }
-      }
-    },
     "Compact (worst only)": {
       "localizations": {
         "es": {
@@ -1668,22 +1668,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo verificar la clave"
-          }
-        }
-      }
-    },
-    "Couldn't install the command-line tool: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't install the command-line tool: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo instalar la herramienta de línea de comandos: %@"
           }
         }
       }
@@ -2156,38 +2140,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clave de inferencia"
-          }
-        }
-      }
-    },
-    "Install Command-Line Tool…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Install Command-Line Tool…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instalar herramienta de línea de comandos…"
-          }
-        }
-      }
-    },
-    "Installed. Open a new terminal and run agentmeter --help.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installed. Open a new terminal and run agentmeter --help."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instalada. Abre una terminal nueva y ejecuta agentmeter --help."
           }
         }
       }
@@ -2854,22 +2806,6 @@
         }
       }
     },
-    "Reinstall Command-Line Tool…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reinstall Command-Line Tool…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reinstalar herramienta de línea de comandos…"
-          }
-        }
-      }
-    },
     "Relative": {
       "localizations": {
         "es": {
@@ -2982,22 +2918,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiempos de restablecimiento"
-          }
-        }
-      }
-    },
-    "Run from AgentMeter.app to install the command-line tool.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Run from AgentMeter.app to install the command-line tool."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ejecuta desde AgentMeter.app para instalar la herramienta de línea de comandos."
           }
         }
       }

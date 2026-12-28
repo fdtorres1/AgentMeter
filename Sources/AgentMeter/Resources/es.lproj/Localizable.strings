@@ -186,6 +186,8 @@
 	<string>Una clave de administrador muestra más detalle de facturación, pero es más poderosa — cámbiala solo si necesitas ese detalle extra.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>Una clave de inferencia es la opción más segura por defecto: permite que las apps ejecuten modelos, pero limita el acceso a facturación y administración de claves. AgentMeter solo lee tu saldo mediante un punto de acceso de solo lectura; no puede gastar créditos.</string>
+	<key>Another file or link occupies %@</key>
+	<string>Otro archivo o enlace ocupa %@</string>
 	<key>Antigravity</key>
 	<string>Antigravity</string>
 	<key>Antigravity %d</key>
@@ -232,6 +234,16 @@
 	<string>Ambos límites alcanzados. Vuelve a consultar después de %@.</string>
 	<key>Both reset at %@ · %@, %@ · %@, %@</key>
 	<string>Ambos se reinician a las %@ · %@, %@ · %@, %@</string>
+	<key>Broken AgentMeter link at %@</key>
+	<string>Enlace de AgentMeter roto en %@</string>
+	<key>Broken AgentMeter link at %@. Repair it through its original installation.</key>
+	<string>Hay un enlace roto de AgentMeter en %@. Repáralo desde su instalación original.</string>
+	<key>Bundled command copied.</key>
+	<string>Se copió el comando incluido.</string>
+	<key>Bundled command found at %@</key>
+	<string>Comando incluido encontrado en %@</string>
+	<key>Bundled tool unavailable. Open a complete copy of AgentMeter.app.</key>
+	<string>La herramienta incluida no está disponible. Abre una copia completa de AgentMeter.app.</string>
 	<key>Cache creation tokens</key>
 	<string>Tokens de creación de caché</string>
 	<key>Cache estimate: %@</key>
@@ -246,12 +258,18 @@
 	<string>ChatGPT</string>
 	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
 	<string>Consulta /usage en Antigravity y actualiza AgentMeter.</string>
+	<key>Check Again</key>
+	<string>Volver a comprobar</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
 	<key>Check key</key>
 	<string>Comprobar la clave</string>
+	<key>Check which commands your shell finds in Terminal.</key>
+	<string>Comprueba en Terminal qué comandos encuentra tu shell.</string>
 	<key>Checked</key>
 	<string>Consultado</string>
+	<key>Checking command-line tools…</key>
+	<string>Comprobando las herramientas de línea de comandos…</string>
 	<key>Checking key…</key>
 	<string>Verificando clave…</string>
 	<key>Checking usage…</key>
@@ -324,10 +342,12 @@
 	<string>Inicio de sesión de Codex sin verificar</string>
 	<key>Codex · Default</key>
 	<string>Codex · Predeterminado</string>
-	<key>Command-line tool installed at %@</key>
-	<string>Herramienta de línea de comandos instalada en %@</string>
-	<key>Command-line tool not on your PATH.</key>
-	<string>La herramienta de línea de comandos no está en tu PATH.</string>
+	<key>Command-Line Tools</key>
+	<string>Herramientas de línea de comandos</string>
+	<key>Command-Line Tools…</key>
+	<string>Herramientas de línea de comandos…</string>
+	<key>Command-line tool status checked.</key>
+	<string>Se comprobó el estado de las herramientas de línea de comandos.</string>
 	<key>Compact (worst only)</key>
 	<string>Compacto (solo el peor)</string>
 	<key>Compact menu bar (worst only)</key>
@@ -362,10 +382,16 @@
 	<string>Copia información de diagnóstico redactada al portapapeles — nunca incluye claves ni tokens.</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copia el comando de Terminal para iniciar sesión en esta cuenta de Codex</string>
+	<key>Copy Bundled Command</key>
+	<string>Copiar comando incluido</string>
 	<key>Copy Diagnostics</key>
 	<string>Copiar diagnóstico</string>
+	<key>Copy bundled command for %@</key>
+	<string>Copiar el comando incluido de %@</string>
 	<key>Copy login command</key>
 	<string>Copiar comando de inicio de sesión</string>
+	<key>Could not check %@</key>
+	<string>No se pudo comprobar %@</string>
 	<key>Could not connect to Claude API reporting</key>
 	<string>No se pudo conectar a los informes de Claude API</string>
 	<key>Could not read session file</key>
@@ -374,10 +400,10 @@
 	<string>No se pudo eliminar la clave de API del Llavero. Inténtalo de nuevo.</string>
 	<key>Could not save the API key in Keychain. Please try again.</key>
 	<string>No se pudo guardar la clave de API en el Llavero. Inténtalo de nuevo.</string>
+	<key>Could not verify installation. Check that ~/.local/bin is writable and try again.</key>
+	<string>No se pudo verificar la instalación. Comprueba que puedes escribir en ~/.local/bin y vuelve a intentarlo.</string>
 	<key>Couldn't check key</key>
 	<string>No se pudo verificar la clave</string>
-	<key>Couldn't install the command-line tool: %@</key>
-	<string>No se pudo instalar la herramienta de línea de comandos: %@</string>
 	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
 	<string>No se pudo leer el uso local de Claude Code. Ejecuta /usage en Claude Code.</string>
 	<key>Count direction</key>
@@ -416,6 +442,8 @@
 	<string>Buscar perfiles T3…</string>
 	<key>Display</key>
 	<string>Visualización</string>
+	<key>Done</key>
+	<string>Listo</string>
 	<key>Effort</key>
 	<string>Esfuerzo</string>
 	<key>Effort changed</key>
@@ -452,6 +480,8 @@
 	<string>Sin incluir Opus</string>
 	<key>Execution</key>
 	<string>Ejecución</string>
+	<key>Existing command verified.</key>
+	<string>Se verificó el comando existente.</string>
 	<key>Expected usage %@</key>
 	<string>Uso esperado %@</string>
 	<key>Expired recommendations</key>
@@ -528,10 +558,16 @@
 	<string>Clave de inferencia</string>
 	<key>Input tokens</key>
 	<string>Tokens de entrada</string>
-	<key>Install Command-Line Tool…</key>
-	<string>Instalar herramienta de línea de comandos…</string>
-	<key>Installed. Open a new terminal and run agentmeter --help.</key>
-	<string>Instalada. Abre una terminal nueva y ejecuta agentmeter --help.</string>
+	<key>Install blocked. Review the entry in ~/.local/bin or copy the bundled command.</key>
+	<string>Instalación bloqueada. Revisa el archivo o enlace en ~/.local/bin o copia el comando incluido.</string>
+	<key>Install or Repair Tools</key>
+	<string>Instalar o reparar herramientas</string>
+	<key>Install unavailable. Open a complete copy of AgentMeter.app.</key>
+	<string>La instalación no está disponible. Abre una copia completa de AgentMeter.app.</string>
+	<key>Installing command-line tools…</key>
+	<string>Instalando las herramientas de línea de comandos…</string>
+	<key>Installs missing links in ~/.local/bin. Check command lookup in your own terminal.</key>
+	<string>Instala los enlaces que faltan en ~/.local/bin. Comprueba en tu terminal dónde se encuentran los comandos.</string>
 	<key>Invalid cache lifetime</key>
 	<string>Duración de caché no válida</string>
 	<key>Invalid timestamp</key>
@@ -578,6 +614,14 @@
 	<string>Historial limitado. A la espera de una nueva solicitud completada.</string>
 	<key>Limited key</key>
 	<string>Clave limitada</string>
+	<key>Link installed.</key>
+	<string>Se instaló el enlace.</string>
+	<key>Link points to %@</key>
+	<string>El enlace apunta a %@</string>
+	<key>Link repaired.</key>
+	<string>Se reparó el enlace.</string>
+	<key>Linked to this app at %@</key>
+	<string>Enlace a esta app en %@</string>
 	<key>Loading session context…</key>
 	<string>Cargando contexto de sesión…</string>
 	<key>Loading…</key>
@@ -644,6 +688,8 @@
 	<string>No hay una solicitud completada disponible.</string>
 	<key>No fresh usable quota with a known reset.</key>
 	<string>No hay cuota disponible con datos recientes y un reinicio previsto.</string>
+	<key>No link to this app found.</key>
+	<string>No se encontró ningún enlace a esta app.</string>
 	<key>No local reservations.</key>
 	<string>No hay reservas locales.</string>
 	<key>No new sources found, or the source limit was reached.</key>
@@ -800,8 +846,6 @@
 	<string>Intervalo de actualización</string>
 	<key>Refresh status</key>
 	<string>Estado de la actualización</string>
-	<key>Reinstall Command-Line Tool…</key>
-	<string>Reinstalar herramienta de línea de comandos…</string>
 	<key>Relative</key>
 	<string>Relativo</string>
 	<key>Remind me</key>
@@ -872,8 +916,6 @@
 	<string>Ejecuta /usage en Claude Code para actualizar estos límites.</string>
 	<key>Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item.</key>
 	<string>Ejecuta /usage en Claude Code para actualizar tus límites. AgentMeter lee el uso guardado sin acceder a la entrada de Claude Code en el llavero.</string>
-	<key>Run from AgentMeter.app to install the command-line tool.</key>
-	<string>Ejecuta desde AgentMeter.app para instalar la herramienta de línea de comandos.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
 	<string>Ejecuta esto en Terminal para iniciar sesión en esa cuenta. AgentMeter nunca maneja tu inicio de sesión ni tus tokens — eso lo hace la CLI de Codex.</string>
 	<key>Save</key>
@@ -944,8 +986,12 @@
 	<string>Clave estándar</string>
 	<key>Status</key>
 	<string>Estado</string>
+	<key>Stop</key>
+	<string>Detener</string>
 	<key>Stop monitoring profiles</key>
 	<string>Dejar de supervisar perfiles</string>
+	<key>Stopped before updating this tool.</key>
+	<string>Se detuvo la instalación antes de actualizar esta herramienta.</string>
 	<key>Subscription</key>
 	<string>Suscripción</string>
 	<key>Subscription renewal</key>
@@ -960,8 +1006,12 @@
 	<string>Perfil T3 %d</string>
 	<key>Team pool</key>
 	<string>Pool del equipo</string>
+	<key>The app’s PATH finds a different command at %@</key>
+	<string>El PATH de la app encuentra otro comando en %@</string>
 	<key>The key was rejected by Venice.</key>
 	<string>Venice rechazó la clave.</string>
+	<key>The link is outside the app’s PATH.</key>
+	<string>El enlace está fuera del PATH de la app.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>Estos cupos siguen reservados. Confirma el resultado de las tareas antes de liberarlos.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>

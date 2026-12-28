@@ -140,6 +140,8 @@
 	<string>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</string>
 	<key>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</key>
 	<string>An Inference key is the safer default — it lets apps run models but limits access to billing and key management. AgentMeter only reads your balance through a read-only endpoint; it cannot spend credits.</string>
+	<key>Another file or link occupies %@</key>
+	<string>Another file or link occupies %@</string>
 	<key>Antigravity</key>
 	<string>Antigravity</string>
 	<key>Antigravity %d</key>
@@ -178,6 +180,16 @@
 	<string>Both limits reached. Check again after %@.</string>
 	<key>Both reset at %@ · %@, %@ · %@, %@</key>
 	<string>Both reset at %@ · %@, %@ · %@, %@</string>
+	<key>Broken AgentMeter link at %@</key>
+	<string>Broken AgentMeter link at %@</string>
+	<key>Broken AgentMeter link at %@. Repair it through its original installation.</key>
+	<string>Broken AgentMeter link at %@. Repair it through its original installation.</string>
+	<key>Bundled command copied.</key>
+	<string>Bundled command copied.</string>
+	<key>Bundled command found at %@</key>
+	<string>Bundled command found at %@</string>
+	<key>Bundled tool unavailable. Open a complete copy of AgentMeter.app.</key>
+	<string>Bundled tool unavailable. Open a complete copy of AgentMeter.app.</string>
 	<key>Cache creation tokens</key>
 	<string>Cache creation tokens</string>
 	<key>Cache estimate: %@</key>
@@ -192,10 +204,16 @@
 	<string>ChatGPT</string>
 	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
 	<string>Check /usage in Antigravity, then refresh AgentMeter.</string>
+	<key>Check Again</key>
+	<string>Check Again</string>
 	<key>Check key</key>
 	<string>Check key</string>
+	<key>Check which commands your shell finds in Terminal.</key>
+	<string>Check which commands your shell finds in Terminal.</string>
 	<key>Checked</key>
 	<string>Checked</string>
+	<key>Checking command-line tools…</key>
+	<string>Checking command-line tools…</string>
 	<key>Checking key…</key>
 	<string>Checking key…</string>
 	<key>Checking usage…</key>
@@ -268,10 +286,12 @@
 	<string>Codex sign-in unverified</string>
 	<key>Codex · Default</key>
 	<string>Codex · Default</string>
-	<key>Command-line tool installed at %@</key>
-	<string>Command-line tool installed at %@</string>
-	<key>Command-line tool not on your PATH.</key>
-	<string>Command-line tool not on your PATH.</string>
+	<key>Command-Line Tools</key>
+	<string>Command-Line Tools</string>
+	<key>Command-Line Tools…</key>
+	<string>Command-Line Tools…</string>
+	<key>Command-line tool status checked.</key>
+	<string>Command-line tool status checked.</string>
 	<key>Concurrent jobs per pool</key>
 	<string>Concurrent jobs per pool</string>
 	<key>Connection failed</key>
@@ -294,18 +314,24 @@
 	<string>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
+	<key>Copy Bundled Command</key>
+	<string>Copy Bundled Command</string>
+	<key>Copy bundled command for %@</key>
+	<string>Copy bundled command for %@</string>
 	<key>Copy login command</key>
 	<string>Copy login command</string>
+	<key>Could not check %@</key>
+	<string>Could not check %@</string>
 	<key>Could not connect to Claude API reporting</key>
 	<string>Could not connect to Claude API reporting</string>
 	<key>Could not remove the API key from Keychain. Please try again.</key>
 	<string>Could not remove the API key from Keychain. Please try again.</string>
 	<key>Could not save the API key in Keychain. Please try again.</key>
 	<string>Could not save the API key in Keychain. Please try again.</string>
+	<key>Could not verify installation. Check that ~/.local/bin is writable and try again.</key>
+	<string>Could not verify installation. Check that ~/.local/bin is writable and try again.</string>
 	<key>Couldn't check key</key>
 	<string>Couldn't check key</string>
-	<key>Couldn't install the command-line tool: %@</key>
-	<string>Couldn't install the command-line tool: %@</string>
 	<key>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</key>
 	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
 	<key>Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots.</key>
@@ -322,6 +348,8 @@
 	<string>Diagnostics copied</string>
 	<key>Discover T3 profiles…</key>
 	<string>Discover T3 profiles…</string>
+	<key>Done</key>
+	<string>Done</string>
 	<key>Effort</key>
 	<string>Effort</string>
 	<key>Effort changed</key>
@@ -356,6 +384,8 @@
 	<string>Excluding Opus</string>
 	<key>Execution</key>
 	<string>Execution</string>
+	<key>Existing command verified.</key>
+	<string>Existing command verified.</string>
 	<key>Expected usage %@</key>
 	<string>Expected usage %@</string>
 	<key>Expired recommendations</key>
@@ -416,10 +446,16 @@
 	<string>Inference key</string>
 	<key>Input tokens</key>
 	<string>Input tokens</string>
-	<key>Install Command-Line Tool…</key>
-	<string>Install Command-Line Tool…</string>
-	<key>Installed. Open a new terminal and run agentmeter --help.</key>
-	<string>Installed. Open a new terminal and run agentmeter --help.</string>
+	<key>Install blocked. Review the entry in ~/.local/bin or copy the bundled command.</key>
+	<string>Install blocked. Review the entry in ~/.local/bin or copy the bundled command.</string>
+	<key>Install or Repair Tools</key>
+	<string>Install or Repair Tools</string>
+	<key>Install unavailable. Open a complete copy of AgentMeter.app.</key>
+	<string>Install unavailable. Open a complete copy of AgentMeter.app.</string>
+	<key>Installing command-line tools…</key>
+	<string>Installing command-line tools…</string>
+	<key>Installs missing links in ~/.local/bin. Check command lookup in your own terminal.</key>
+	<string>Installs missing links in ~/.local/bin. Check command lookup in your own terminal.</string>
 	<key>Invalid cache lifetime</key>
 	<string>Invalid cache lifetime</string>
 	<key>Invalid timestamp</key>
@@ -460,6 +496,14 @@
 	<string>Limited history. Waiting for a new completed request.</string>
 	<key>Limited key</key>
 	<string>Limited key</string>
+	<key>Link installed.</key>
+	<string>Link installed.</string>
+	<key>Link points to %@</key>
+	<string>Link points to %@</string>
+	<key>Link repaired.</key>
+	<string>Link repaired.</string>
+	<key>Linked to this app at %@</key>
+	<string>Linked to this app at %@</string>
 	<key>Loading session context…</key>
 	<string>Loading session context…</string>
 	<key>Local reservations</key>
@@ -516,6 +560,8 @@
 	<string>No completed request available.</string>
 	<key>No fresh usable quota with a known reset.</key>
 	<string>No fresh usable quota with a known reset.</string>
+	<key>No link to this app found.</key>
+	<string>No link to this app found.</string>
 	<key>No local reservations.</key>
 	<string>No local reservations.</string>
 	<key>No new sources found, or the source limit was reached.</key>
@@ -632,8 +678,6 @@
 	<string>Refresh automatically with Claude Code</string>
 	<key>Refresh status</key>
 	<string>Refresh status</string>
-	<key>Reinstall Command-Line Tool…</key>
-	<string>Reinstall Command-Line Tool…</string>
 	<key>Remind me</key>
 	<string>Remind me</string>
 	<key>Remind me in the last 30 minutes if quota remains</key>
@@ -700,8 +744,6 @@
 	<string>Run /usage in Claude Code to update these limits.</string>
 	<key>Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item.</key>
 	<string>Run /usage in Claude Code to update your limits. AgentMeter reads the saved usage without accessing Claude Code’s Keychain item.</string>
-	<key>Run from AgentMeter.app to install the command-line tool.</key>
-	<string>Run from AgentMeter.app to install the command-line tool.</string>
 	<key>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</key>
 	<string>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</string>
 	<key>Save</key>
@@ -762,8 +804,12 @@
 	<string>Standard API key</string>
 	<key>Standard key</key>
 	<string>Standard key</string>
+	<key>Stop</key>
+	<string>Stop</string>
 	<key>Stop monitoring profiles</key>
 	<string>Stop monitoring profiles</string>
+	<key>Stopped before updating this tool.</key>
+	<string>Stopped before updating this tool.</string>
 	<key>Subscription</key>
 	<string>Subscription</string>
 	<key>Subscription renewal</key>
@@ -774,8 +820,12 @@
 	<string>Switch monitored session</string>
 	<key>T3 profile %d</key>
 	<string>T3 profile %d</string>
+	<key>The app’s PATH finds a different command at %@</key>
+	<string>The app’s PATH finds a different command at %@</string>
 	<key>The key was rejected by Venice.</key>
 	<string>The key was rejected by Venice.</string>
+	<key>The link is outside the app’s PATH.</key>
+	<string>The link is outside the app’s PATH.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>These slots stay reserved. Check job outcomes before releasing them.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
