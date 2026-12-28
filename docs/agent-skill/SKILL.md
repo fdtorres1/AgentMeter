@@ -173,6 +173,13 @@ Require `coordinatorVersion == 1` and `dryRun == true`. Join `targets` to
 recommended decisions in `plan` by both job and route ID. Never dispatch
 a deferred job. A preview grants no authorization to run work or spend.
 
+For guided setup, direct the user to Settings → General → Set Up T3 Routing.
+When asked for a catalog, save just the `structuredContent` object from the
+intended T3 environment’s `orchestrator_capabilities` result in a new private
+JSON file outside the repository. Give the user the local path. Keep the
+contents out of chat. The user verifies the mappings in AgentMeter and
+saves preferences. The catalog alone cannot verify an account or quota.
+
 For recurring tasks, `agentmeter-coordinator preferences example` prints a
 sample. To use a T3 capability export, run
 `agentmeter-coordinator routes discover --catalog FILE --json`. Confirm the

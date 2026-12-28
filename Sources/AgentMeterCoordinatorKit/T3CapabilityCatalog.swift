@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-enum T3RouteError: String, Error {
+package enum T3RouteError: String, Error {
     case catalogUnreadable = "t3_catalog_unreadable"
     case catalogTooLarge = "t3_catalog_too_large"
     case invalidCatalog = "invalid_t3_catalog"
@@ -68,14 +68,7 @@ struct T3CapabilityCatalog: Decodable {
             let status: Availability
         }
 
-        enum Availability: String, Encodable {
-            case candidate
-            case unsupportedInstanceId = "unsupported_instance_id"
-            case unsupportedModelId = "unsupported_model_id"
-            case childTaskUnavailable = "child_task_unavailable"
-            case crossProviderUnavailable = "cross_provider_unavailable"
-            case inheritedInstanceUnknown = "inherited_instance_unknown"
-        }
+        typealias Availability = T3Availability
     }
 
     init(from decoder: Decoder) throws {
@@ -156,6 +149,15 @@ struct T3CapabilityCatalog: Decodable {
         let input = fields.map { "\($0.utf8.count):\($0)" }.joined()
         return SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
     }
+}
+
+package enum T3Availability: String, Encodable, Sendable {
+    case candidate
+    case unsupportedInstanceId = "unsupported_instance_id"
+    case unsupportedModelId = "unsupported_model_id"
+    case childTaskUnavailable = "child_task_unavailable"
+    case crossProviderUnavailable = "cross_provider_unavailable"
+    case inheritedInstanceUnknown = "inherited_instance_unknown"
 }
 
 /// JSONDecoder ignores repeated keys. Check them before decoding the small set

@@ -66,6 +66,10 @@
 	<string>%@, %@, resets in %@</string>
 	<key>%@: %@</key>
 	<string>%@: %@</string>
+	<key>%d of %d routes confirmed</key>
+	<string>%d of %d routes confirmed</string>
+	<key>%d. %@</key>
+	<string>%d. %@</string>
 	<key>%lld%% remaining</key>
 	<string>%lld%% remaining</string>
 	<key>%lld%% used</key>
@@ -76,6 +80,10 @@
 	<string>(expected)</string>
 	<key>1 day before</key>
 	<string>1 day before</string>
+	<key>1. Ask the agent that will assign work in T3 Code to save a catalog of workers and models.</key>
+	<string>1. Ask the agent that will assign work in T3 Code to save a catalog of workers and models.</string>
+	<key>2. Open the JSON file your agent saved. To edit existing preferences, start with a current catalog.</key>
+	<string>2. Open the JSON file your agent saved. To edit existing preferences, start with a current catalog.</string>
 	<key>3 days before</key>
 	<string>3 days before</string>
 	<key>30-day limit</key>
@@ -94,8 +102,12 @@
 	<string>A fresh reading must show room in each applicable limit.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
 	<string>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</string>
+	<key>A new catalog clears the draft and all confirmations.</key>
+	<string>A new catalog clears the draft and all confirmations.</string>
 	<key>A request record is incomplete.</key>
 	<string>A request record is incomplete.</string>
+	<key>A saved profile is missing. Check Providers or build a new draft.</key>
+	<string>A saved profile is missing. Check Providers or build a new draft.</string>
 	<key>AI Premium credits</key>
 	<string>AI Premium credits</string>
 	<key>API key removed</key>
@@ -112,6 +124,10 @@
 	<string>Add</string>
 	<key>Add Antigravity folder…</key>
 	<string>Add Antigravity folder…</string>
+	<key>Add Route</key>
+	<string>Add Route</string>
+	<key>Add Task</key>
+	<string>Add Task</string>
 	<key>Add account…</key>
 	<string>Add account…</string>
 	<key>Adds this account to AgentMeter using the folder name as its label.</key>
@@ -124,6 +140,8 @@
 	<string>AgentMeter</string>
 	<key>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</key>
 	<string>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</string>
+	<key>AgentMeter profile</key>
+	<string>AgentMeter profile</string>
 	<key>Ahead of pace</key>
 	<string>Ahead of pace</string>
 	<key>All Providers</key>
@@ -134,6 +152,8 @@
 	<string>Allow AgentMeter in System Settings → Notifications.</string>
 	<key>Allow paid suggestions</key>
 	<string>Allow paid suggestions</string>
+	<key>Allowed tasks</key>
+	<string>Allowed tasks</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -166,6 +186,10 @@
 	<string>Assumed cache lifetime: %d minutes</string>
 	<key>Auto-updates powered by Sparkle (MIT License).</key>
 	<string>Auto-updates powered by Sparkle (MIT License).</string>
+	<key>Available</key>
+	<string>Available</string>
+	<key>Back</key>
+	<string>Back</string>
 	<key>Balance works through the limited rate-limits endpoint.</key>
 	<string>Balance works through the limited rate-limits endpoint.</string>
 	<key>Based on assumed lifetime</key>
@@ -200,6 +224,10 @@
 	<string>Cancel</string>
 	<key>Can’t read reservations. Retrying automatically.</key>
 	<string>Can’t read reservations. Retrying automatically.</string>
+	<key>Catalog limit 1 MiB  ·  Preferences limit 512 KiB</key>
+	<string>Catalog limit 1 MiB  ·  Preferences limit 512 KiB</string>
+	<key>Catalog opened. Verify workers.</key>
+	<string>Catalog opened. Verify workers.</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
 	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
@@ -208,18 +236,24 @@
 	<string>Check Again</string>
 	<key>Check key</key>
 	<string>Check key</string>
+	<key>Check the actual T3 login and billing independently. A label or model name cannot identify the account.</key>
+	<string>Check the actual T3 login and billing independently. A label or model name cannot identify the account.</string>
 	<key>Check which commands your shell finds in Terminal.</key>
 	<string>Check which commands your shell finds in Terminal.</string>
 	<key>Checked</key>
 	<string>Checked</string>
 	<key>Checking command-line tools…</key>
 	<string>Checking command-line tools…</string>
+	<key>Checking files</key>
+	<string>Checking files</string>
 	<key>Checking key…</key>
 	<string>Checking key…</string>
 	<key>Checking usage…</key>
 	<string>Checking usage…</string>
 	<key>Checkpoint detected</key>
 	<string>Checkpoint detected</string>
+	<key>Child tasks unavailable</key>
+	<string>Child tasks unavailable</string>
 	<key>Choose Folder</key>
 	<string>Choose Folder</string>
 	<key>Choose T3 profiles folder…</key>
@@ -230,10 +264,18 @@
 	<string>Choose a monitored profile or manage profiles in Settings.</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Choose a path other than ~/.codex</string>
+	<key>Choose a private local folder. Keep old routes until active jobs finish.</key>
+	<string>Choose a private local folder. Keep old routes until active jobs finish.</string>
 	<key>Choose a source</key>
 	<string>Choose a source</string>
+	<key>Choose a worker and model</key>
+	<string>Choose a worker and model</string>
 	<key>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</key>
 	<string>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</string>
+	<key>Choose which workers can handle each task and put them in order.</key>
+	<string>Choose which workers can handle each task and put them in order.</string>
+	<key>Choose…</key>
+	<string>Choose…</string>
 	<key>Claude</key>
 	<string>Claude</string>
 	<key>Claude &amp; GPT</key>
@@ -294,6 +336,8 @@
 	<string>Command-line tool status checked.</string>
 	<key>Concurrent jobs per pool</key>
 	<string>Concurrent jobs per pool</string>
+	<key>Confirmed</key>
+	<string>Confirmed</string>
 	<key>Connection failed</key>
 	<string>Connection failed</string>
 	<key>Context capacity</key>
@@ -312,10 +356,16 @@
 	<string>Context used</string>
 	<key>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</key>
 	<string>Context uses the last reported request total. Input includes cached tokens. Follow tracks file updates even in background sessions.</string>
+	<key>Copied to Clipboard</key>
+	<string>Copied to Clipboard</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
 	<string>Copies the Terminal command to sign in this Codex account</string>
 	<key>Copy Bundled Command</key>
 	<string>Copy Bundled Command</string>
+	<key>Copy File Path</key>
+	<string>Copy File Path</string>
+	<key>Copy Request for T3</key>
+	<string>Copy Request for T3</string>
 	<key>Copy bundled command for %@</key>
 	<string>Copy bundled command for %@</string>
 	<key>Copy login command</key>
@@ -324,10 +374,18 @@
 	<string>Could not check %@</string>
 	<key>Could not connect to Claude API reporting</key>
 	<string>Could not connect to Claude API reporting</string>
+	<key>Could not copy to the clipboard. Try again.</key>
+	<string>Could not copy to the clipboard. Try again.</string>
+	<key>Could not open preferences. Choose a valid routing preferences file up to 512 KiB.</key>
+	<string>Could not open preferences. Choose a valid routing preferences file up to 512 KiB.</string>
+	<key>Could not open the catalog. Choose the structuredContent JSON file up to 1 MiB.</key>
+	<string>Could not open the catalog. Choose the structuredContent JSON file up to 1 MiB.</string>
 	<key>Could not remove the API key from Keychain. Please try again.</key>
 	<string>Could not remove the API key from Keychain. Please try again.</string>
 	<key>Could not save the API key in Keychain. Please try again.</key>
 	<string>Could not save the API key in Keychain. Please try again.</string>
+	<key>Could not save. Choose a new file in a writable private folder. Existing files were preserved.</key>
+	<string>Could not save. Choose a new file in a writable private folder. Existing files were preserved.</string>
 	<key>Could not verify installation. Check that ~/.local/bin is writable and try again.</key>
 	<string>Could not verify installation. Check that ~/.local/bin is writable and try again.</string>
 	<key>Couldn't check key</key>
@@ -336,8 +394,12 @@
 	<string>Couldn’t read Claude Code’s local usage. Run /usage in Claude Code.</string>
 	<key>Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots.</key>
 	<string>Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots.</string>
+	<key>Cross-provider tasks unavailable</key>
+	<string>Cross-provider tasks unavailable</string>
 	<key>Ctx %@</key>
 	<string>Ctx %@</string>
+	<key>Custom task ID</key>
+	<string>Custom task ID</string>
 	<key>Default (~/.codex)</key>
 	<string>Default (~/.codex)</string>
 	<key>Default Codex account, %@</key>
@@ -346,10 +408,16 @@
 	<string>Details</string>
 	<key>Diagnostics copied</key>
 	<string>Diagnostics copied</string>
+	<key>Discard this draft and start over?</key>
+	<string>Discard this draft and start over?</string>
 	<key>Discover T3 profiles…</key>
 	<string>Discover T3 profiles…</string>
 	<key>Done</key>
 	<string>Done</string>
+	<key>Duplicate worker or model IDs. Export a unique catalog and try again.</key>
+	<string>Duplicate worker or model IDs. Export a unique catalog and try again.</string>
+	<key>Edit Routes</key>
+	<string>Edit Routes</string>
 	<key>Effort</key>
 	<string>Effort</string>
 	<key>Effort changed</key>
@@ -392,8 +460,12 @@
 	<string>Expired recommendations</string>
 	<key>Expiring</key>
 	<string>Expiring</string>
+	<key>Export format</key>
+	<string>Export format</string>
 	<key>Failed to parse Venice response: %@</key>
 	<string>Failed to parse Venice response: %@</string>
+	<key>Filter workers or models</key>
+	<string>Filter workers or models</string>
 	<key>Folder added disabled; session data was not found yet.</key>
 	<string>Folder added disabled; session data was not found yet.</string>
 	<key>Follow latest update</key>
@@ -414,6 +486,8 @@
 	<string>Full access including billing and key management.</string>
 	<key>Full account access — more powerful than AgentMeter needs.</key>
 	<string>Full account access — more powerful than AgentMeter needs.</string>
+	<key>Funding</key>
+	<string>Funding</string>
 	<key>GLM Coding Plan API key</key>
 	<string>GLM Coding Plan API key</string>
 	<key>GLM Coding Plan key</key>
@@ -438,12 +512,20 @@
 	<string>Home path is required</string>
 	<key>I confirmed this date today</key>
 	<string>I confirmed this date today</string>
+	<key>I verified this worker, model, profile, funding, pool and allowed tasks.</key>
+	<string>I verified this worker, model, profile, funding, pool and allowed tasks.</string>
+	<key>Included subscription</key>
+	<string>Included subscription</string>
+	<key>Incompatible model, profile, funding or pool. Check the worker’s actual allowance.</key>
+	<string>Incompatible model, profile, funding or pool. Check the worker’s actual allowance.</string>
 	<key>Incomplete request</key>
 	<string>Incomplete request</string>
 	<key>Inference and Admin Venice API keys are supported. x402 wallet balances are not supported.</key>
 	<string>Inference and Admin Venice API keys are supported. x402 wallet balances are not supported.</string>
 	<key>Inference key</key>
 	<string>Inference key</string>
+	<key>Inherited worker unknown</key>
+	<string>Inherited worker unknown</string>
 	<key>Input tokens</key>
 	<string>Input tokens</string>
 	<key>Install blocked. Review the entry in ~/.local/bin or copy the bundled command.</key>
@@ -460,6 +542,8 @@
 	<string>Invalid cache lifetime</string>
 	<key>Invalid timestamp</key>
 	<string>Invalid timestamp</string>
+	<key>Keep the export private. Setup works offline and never enables agent access, launches workers or authorizes spending.</key>
+	<string>Keep the export private. Setup works offline and never enables agent access, launches workers or authorizes spending.</string>
 	<key>Key limit</key>
 	<string>Key limit</string>
 	<key>Key not working</key>
@@ -506,6 +590,8 @@
 	<string>Linked to this app at %@</string>
 	<key>Loading session context…</key>
 	<string>Loading session context…</string>
+	<key>Local profiles changed. Check each worker and confirm again.</key>
+	<string>Local profiles changed. Check each worker and confirm again.</string>
 	<key>Local reservations</key>
 	<string>Local reservations</string>
 	<key>Login command copied</key>
@@ -530,6 +616,8 @@
 	<string>Measured reuse</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
 	<string>Menu bar monitor for AI coding usage limits.</string>
+	<key>Metered wallet</key>
+	<string>Metered wallet</string>
 	<key>Minimum remaining per window</key>
 	<string>Minimum remaining per window</string>
 	<key>Missing model or request time</key>
@@ -550,6 +638,14 @@
 	<string>Month to date (UTC)</string>
 	<key>Most recent is based on file modification, not foreground activity.</key>
 	<string>Most recent is based on file modification, not foreground activity.</string>
+	<key>Move %@ down for %@</key>
+	<string>Move %@ down for %@</string>
+	<key>Move %@ up for %@</key>
+	<string>Move %@ up for %@</string>
+	<key>Moved to position %d</key>
+	<string>Moved to position %d</string>
+	<key>Needs confirmation</key>
+	<string>Needs confirmation</string>
 	<key>New input tokens</key>
 	<string>New input tokens</string>
 	<key>New profiles are ready to select above.</key>
@@ -564,6 +660,10 @@
 	<string>No link to this app found.</string>
 	<key>No local reservations.</key>
 	<string>No local reservations.</string>
+	<key>No matching workers</key>
+	<string>No matching workers</string>
+	<key>No models listed</key>
+	<string>No models listed</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No new sources found, or the source limit was reached.</string>
 	<key>No providers to check</key>
@@ -592,6 +692,8 @@
 	<string>Observed</string>
 	<key>Off / unknown</key>
 	<string>Off / unknown</string>
+	<key>Omitted models: %@</key>
+	<string>Omitted models: %@</string>
 	<key>On pace</key>
 	<string>On pace</string>
 	<key>Only a bounded recent subset of sessions is shown.</key>
@@ -602,8 +704,14 @@
 	<string>Only recent history was read.</string>
 	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
 	<string>Only recent history was read. Estimates resume after a fresh complete request.</string>
+	<key>Open Routing Preferences</key>
+	<string>Open Routing Preferences</string>
 	<key>Open Session Context in Usage Details</key>
 	<string>Open Session Context in Usage Details</string>
+	<key>Open T3 Catalog</key>
+	<string>Open T3 Catalog</string>
+	<key>Open T3 Catalog…</key>
+	<string>Open T3 Catalog…</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
@@ -624,6 +732,8 @@
 	<string>Output tokens</string>
 	<key>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</key>
 	<string>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</string>
+	<key>Partial catalog. Export again for missing models.</key>
+	<string>Partial catalog. Export again for missing models.</string>
 	<key>Pause</key>
 	<string>Pause</string>
 	<key>Pause %@</key>
@@ -652,10 +762,18 @@
 	<string>Prefer earlier resets</string>
 	<key>Prefer included quota</key>
 	<string>Prefer included quota</string>
+	<key>Preferences reopened. Check each profile, choose funding and confirm every route again.</key>
+	<string>Preferences reopened. Check each profile, choose funding and confirm every route again.</string>
 	<key>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</key>
 	<string>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</string>
+	<key>Preferences validated. Preview task order.</key>
+	<string>Preferences validated. Preview task order.</string>
 	<key>Prepaid credits</key>
 	<string>Prepaid credits</string>
+	<key>Preview and Order…</key>
+	<string>Preview and Order…</string>
+	<key>Preview task order</key>
+	<string>Preview task order</string>
 	<key>Profile</key>
 	<string>Profile</string>
 	<key>Profile nickname</key>
@@ -670,10 +788,14 @@
 	<string>Provider checked %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
+	<key>Quota pool</key>
+	<string>Quota pool</string>
 	<key>Reading session metadata…</key>
 	<string>Reading session metadata…</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Reads prepaid balance only.</string>
+	<key>Recheck after changing a login, billing, model or T3 environment. Saving grants no spending permission.</key>
+	<string>Recheck after changing a login, billing, model or T3 environment. Saving grants no spending permission.</string>
 	<key>Refresh automatically with Claude Code</key>
 	<string>Refresh automatically with Claude Code</string>
 	<key>Refresh status</key>
@@ -686,6 +808,8 @@
 	<string>Remove</string>
 	<key>Remove %@</key>
 	<string>Remove %@</string>
+	<key>Remove Route</key>
+	<string>Remove Route</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Removing only forgets the path; it does not sign out.</string>
 	<key>Rename %@</key>
@@ -696,8 +820,12 @@
 	<string>Renews %@</string>
 	<key>Renews on</key>
 	<string>Renews on</string>
+	<key>Reopen Preferences…</key>
+	<string>Reopen Preferences…</string>
 	<key>Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.</key>
 	<string>Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.</string>
+	<key>Replace this draft with unconfirmed choices from a saved file.</key>
+	<string>Replace this draft with unconfirmed choices from a saved file.</string>
 	<key>Report an issue</key>
 	<string>Report an issue</string>
 	<key>Report time unavailable</key>
@@ -736,6 +864,12 @@
 	<string>Review %@ settings</string>
 	<key>Review possible duplicate Codex profiles</key>
 	<string>Review possible duplicate Codex profiles</string>
+	<key>Route limit reached. Remove a route first.</key>
+	<string>Route limit reached. Remove a route first.</string>
+	<key>Routes on one allowance share quota, even across profiles. Keep old files for active jobs. Metered routes still need separate spending approval.</key>
+	<string>Routes on one allowance share quota, even across profiles. Keep old files for active jobs. Metered routes still need separate spending approval.</string>
+	<key>Routing preferences saved</key>
+	<string>Routing preferences saved</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</string>
 	<key>Run /usage in Claude Code to load your limits.</key>
@@ -748,6 +882,16 @@
 	<string>Run this in Terminal to sign in that account. AgentMeter never handles your login or tokens — the Codex CLI does.</string>
 	<key>Save</key>
 	<string>Save</string>
+	<key>Save Preferences…</key>
+	<string>Save Preferences…</string>
+	<key>Save Routing Preferences</key>
+	<string>Save Routing Preferences</string>
+	<key>Save the structuredContent object from orchestrator_capabilities. Omit the response wrapper, chat, credentials and prompts.</key>
+	<string>Save the structuredContent object from orchestrator_capabilities. Omit the response wrapper, chat, credentials and prompts.</string>
+	<key>Saved routes no longer match this catalog. Check the environment or build a new draft.</key>
+	<string>Saved routes no longer match this catalog. Check the environment or build a new draft.</string>
+	<key>Selected routes only</key>
+	<string>Selected routes only</string>
 	<key>Selected session unavailable.</key>
 	<string>Selected session unavailable.</string>
 	<key>Session</key>
@@ -766,12 +910,20 @@
 	<string>Session monitoring is paused</string>
 	<key>Session timestamps are unavailable or invalid</key>
 	<string>Session timestamps are unavailable or invalid</string>
+	<key>Set Up T3 Routing…</key>
+	<string>Set Up T3 Routing…</string>
 	<key>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</key>
 	<string>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</string>
 	<key>Set capacity…</key>
 	<string>Set capacity…</string>
 	<key>Set context capacity for %@</key>
 	<string>Set context capacity for %@</string>
+	<key>Set up T3 routing</key>
+	<string>Set up T3 routing</string>
+	<key>Shared</key>
+	<string>Shared</string>
+	<key>Show in Finder</key>
+	<string>Show in Finder</string>
 	<key>Show next reset</key>
 	<string>Show next reset</string>
 	<key>Show pace indicator</key>
@@ -804,6 +956,8 @@
 	<string>Standard API key</string>
 	<key>Standard key</key>
 	<string>Standard key</string>
+	<key>Start Over</key>
+	<string>Start Over</string>
 	<key>Stop</key>
 	<string>Stop</string>
 	<key>Stop monitoring profiles</key>
@@ -818,6 +972,8 @@
 	<string>Subscription renews soon</string>
 	<key>Switch monitored session</key>
 	<string>Switch monitored session</string>
+	<key>T3 Routing Setup</key>
+	<string>T3 Routing Setup</string>
 	<key>T3 profile %d</key>
 	<string>T3 profile %d</string>
 	<key>The app’s PATH finds a different command at %@</key>
@@ -828,6 +984,8 @@
 	<string>The link is outside the app’s PATH.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>These slots stay reserved. Check job outcomes before releasing them.</string>
+	<key>Third-party models</key>
+	<string>Third-party models</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
@@ -860,6 +1018,10 @@
 	<string>Unexpected response from Antigravity CLI</string>
 	<key>Unknown</key>
 	<string>Unknown</string>
+	<key>Unsupported model ID or automatic alias</key>
+	<string>Unsupported model ID or automatic alias</string>
+	<key>Unsupported worker ID</key>
+	<string>Unsupported worker ID</string>
 	<key>Usage</key>
 	<string>Usage</string>
 	<key>Usage Details</key>
@@ -868,12 +1030,22 @@
 	<string>Usage and balance alerts</string>
 	<key>Usage is temporarily unavailable. Try again shortly.</key>
 	<string>Usage is temporarily unavailable. Try again shortly.</string>
+	<key>Use --preferences with agentmeter-coordinator or select this file when previewing a queue.</key>
+	<string>Use --preferences with agentmeter-coordinator or select this file when previewing a queue.</string>
+	<key>Use a unique, nonprivate ID of 1–64 ASCII letters or digits. After the first character, - and _ are also allowed.</key>
+	<string>Use a unique, nonprivate ID of 1–64 ASCII letters or digits. After the first character, - and _ are also allowed.</string>
+	<key>Use this T3 environment’s orchestrator_capabilities result to save only its structuredContent object as a new private .json file for AgentMeter outside my repositories. Exclude chat, prompts and credentials. Tell me where you saved it without printing its contents. Leave settings unchanged and do not launch workers.</key>
+	<string>Use this T3 environment’s orchestrator_capabilities result to save only its structuredContent object as a new private .json file for AgentMeter outside my repositories. Exclude chat, prompts and credentials. Tell me where you saved it without printing its contents. Leave settings unchanged and do not launch workers.</string>
 	<key>User-configured capacity</key>
 	<string>User-configured capacity</string>
 	<key>Valid key</key>
 	<string>Valid key</string>
 	<key>Valid key, but Z.ai only exposes usage for GLM Coding Plans</key>
 	<string>Valid key, but Z.ai only exposes usage for GLM Coding Plans</string>
+	<key>Validated for the coordinator. Move alternatives up or down. Planning policy and available quota can affect the final order.</key>
+	<string>Validated for the coordinator. Move alternatives up or down. Planning policy and available quota can affect the final order.</string>
+	<key>Validation failed. Check the routes and reduce the number of alternatives.</key>
+	<string>Validation failed. Check the routes and reduce the number of alternatives.</string>
 	<key>Venice API error: %@</key>
 	<string>Venice API error: %@</string>
 	<key>Venice API key</key>
@@ -882,6 +1054,10 @@
 	<string>Venice did not accept this key. Try pasting it again, or create a new Inference or Admin key on Venice's website.</string>
 	<key>Verification failed — your key may still work.</key>
 	<string>Verification failed — your key may still work.</string>
+	<key>Verify the actual login and billing in T3. Profile and funding apply to every model on this worker.</key>
+	<string>Verify the actual login and billing in T3. Profile and funding apply to every model on this worker.</string>
+	<key>Verify workers</key>
+	<string>Verify workers</string>
 	<key>Version %@</key>
 	<string>Version %@</string>
 	<key>View credit options</key>
@@ -894,12 +1070,16 @@
 	<string>Waiting for a completed request.</string>
 	<key>Waiting for browser authorization…</key>
 	<string>Waiting for browser authorization…</string>
+	<key>Wallet</key>
+	<string>Wallet</string>
 	<key>Website &amp; source code</key>
 	<string>Website &amp; source code</string>
 	<key>What to use next</key>
 	<string>What to use next</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</string>
+	<key>Workers and models</key>
+	<string>Workers and models</string>
 	<key>Workload planning</key>
 	<string>Workload planning</string>
 	<key>Works for usage monitoring.</key>
@@ -918,6 +1098,8 @@
 	<string>Z.ai monitoring supports GLM Coding Plans only. Standard API billing and balance are not available through an API.</string>
 	<key>Z.ai usage requires an active GLM Coding Plan on this account.</key>
 	<string>Z.ai usage requires an active GLM Coding Plan on this account.</string>
+	<key>coding</key>
+	<string>coding</string>
 	<key>data is stale</key>
 	<string>data is stale</string>
 	<key>error</key>
@@ -934,8 +1116,12 @@
 	<string>nearly used up</string>
 	<key>paused</key>
 	<string>paused</string>
+	<key>research</key>
+	<string>research</string>
 	<key>resets in %@</key>
 	<string>resets in %@</string>
+	<key>review</key>
+	<string>review</string>
 	<key>stale</key>
 	<string>stale</string>
 	<key>under 1% left</key>

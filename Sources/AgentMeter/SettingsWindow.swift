@@ -97,6 +97,10 @@ private struct GeneralSettingsTab: View {
             Section {
                 Button(L("Command-Line Tools…")) { showingCLIHelpers = true }
                     .sheet(isPresented: $showingCLIHelpers) { CLIHelperSetupSheet() }
+                Button(L("Set Up T3 Routing…")) {
+                    openWindow(id: T3SetupView.windowID)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
             }
             Section {
                 Picker(L("Refresh interval"), selection: Binding(

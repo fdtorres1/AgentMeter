@@ -280,7 +280,7 @@ package enum CoordinatorCommand {
         let valid = true
     }
 
-    private static func readPreferences(_ path: String) throws -> Data {
+    package static func readPreferences(_ path: String) throws -> Data {
         try readFile(path, limit: RoutingPreferences.maxInputBytes, unreadable: CoordinatorFailure.unreadablePreferences,
                      oversized: RoutingPreferencesError.preferencesTooLarge)
     }
@@ -377,7 +377,7 @@ package enum CoordinatorCommand {
 
     // Open once, reject special files without waiting for a FIFO writer, and
     // enforce the limit while reading even when the file grows after fstat.
-    private static func readFile(
+    static func readFile(
         _ path: String, limit: Int, unreadable: Error, oversized: Error, missing: Error? = nil
     ) throws -> Data {
         let fd = open(path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
