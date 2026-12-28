@@ -82,6 +82,10 @@
 	<string>%@, %@, se reinicia en %@</string>
 	<key>%@: %@</key>
 	<string>%@: %@</string>
+	<key>%d of %d routes confirmed</key>
+	<string>%d de %d rutas confirmadas</string>
+	<key>%d. %@</key>
+	<string>%d. %@</string>
 	<key>%lld%%</key>
 	<string>%lld%%</string>
 	<key>%lld%% left</key>
@@ -104,6 +108,10 @@
 	<string>1 día antes</string>
 	<key>1 minute</key>
 	<string>1 minuto</string>
+	<key>1. Ask the agent that will assign work in T3 Code to save a catalog of workers and models.</key>
+	<string>1. Pide al agente que asignará el trabajo en T3 Code que guarde un catálogo de agentes y modelos.</string>
+	<key>2. Open the JSON file your agent saved. To edit existing preferences, start with a current catalog.</key>
+	<string>2. Abre el archivo JSON que guardó el agente. Para editar preferencias existentes, empieza con un catálogo actualizado.</string>
 	<key>3 days before</key>
 	<string>3 días antes</string>
 	<key>30 seconds</key>
@@ -128,8 +136,12 @@
 	<string>Una lectura reciente debe mostrar cuota disponible en cada límite aplicable.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
 	<string>Una clave de administración puede controlar toda tu cuenta de OpenRouter, incluida la creación y eliminación de otras claves API. AgentMeter solo lee el uso y el saldo; no puede gastar créditos ni cambiar nada. Una clave API normal es más segura; usa Conectar para obtener una clave dedicada para AgentMeter que puedas revocar en cualquier momento.</string>
+	<key>A new catalog clears the draft and all confirmations.</key>
+	<string>Un catálogo nuevo borra el borrador y todas las confirmaciones.</string>
 	<key>A request record is incomplete.</key>
 	<string>Hay un registro de solicitud incompleto.</string>
+	<key>A saved profile is missing. Check Providers or build a new draft.</key>
+	<string>Falta un perfil guardado. Revisa Proveedores o crea otro borrador.</string>
 	<key>AI Premium credits</key>
 	<string>Créditos de AI Premium</string>
 	<key>API key</key>
@@ -150,6 +162,10 @@
 	<string>Agregar</string>
 	<key>Add Antigravity folder…</key>
 	<string>Añadir carpeta de Antigravity…</string>
+	<key>Add Route</key>
+	<string>Añadir ruta</string>
+	<key>Add Task</key>
+	<string>Añadir tarea</string>
 	<key>Add account…</key>
 	<string>Agregar cuenta…</string>
 	<key>Adds this account to AgentMeter using the folder name as its label.</key>
@@ -162,6 +178,8 @@
 	<string>AgentMeter</string>
 	<key>AgentMeter could not reach the provider to check this key. That is usually a network issue or a temporary API change. Your saved key was not removed.</key>
 	<string>AgentMeter no pudo contactar al proveedor para verificar esta clave. Suele ser un problema de red o un cambio temporal en la API. Tu clave guardada no se eliminó.</string>
+	<key>AgentMeter profile</key>
+	<string>Perfil de AgentMeter</string>
 	<key>Ahead of pace</key>
 	<string>Por encima del ritmo esperado</string>
 	<key>Alert when remaining falls below</key>
@@ -180,6 +198,8 @@
 	<string>Permite las notificaciones de AgentMeter en Ajustes del Sistema → Notificaciones.</string>
 	<key>Allow paid suggestions</key>
 	<string>Permitir sugerencias de pago</string>
+	<key>Allowed tasks</key>
+	<string>Tareas permitidas</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>Una clave de administrador puede ver detalles de facturación y administrar otras claves. AgentMeter solo lee tu saldo; no puede gastar créditos ni cambiar la configuración. Una clave de inferencia es más segura y también funciona con AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -216,6 +236,10 @@
 	<string>Uso automático</string>
 	<key>Auto-updates powered by Sparkle (MIT License).</key>
 	<string>Actualizaciones automáticas con Sparkle (licencia MIT).</string>
+	<key>Available</key>
+	<string>Disponible</string>
+	<key>Back</key>
+	<string>Atrás</string>
 	<key>Balance</key>
 	<string>Saldo</string>
 	<key>Balance alert below</key>
@@ -254,6 +278,10 @@
 	<string>Cancelar</string>
 	<key>Can’t read reservations. Retrying automatically.</key>
 	<string>No se pueden leer las reservas. Se volverá a intentar automáticamente.</string>
+	<key>Catalog limit 1 MiB  ·  Preferences limit 512 KiB</key>
+	<string>Límite del catálogo 1 MiB  ·  Límite de preferencias 512 KiB</string>
+	<key>Catalog opened. Verify workers.</key>
+	<string>Catálogo abierto. Verifica los agentes.</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
 	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
@@ -264,18 +292,24 @@
 	<string>Buscar actualizaciones…</string>
 	<key>Check key</key>
 	<string>Comprobar la clave</string>
+	<key>Check the actual T3 login and billing independently. A label or model name cannot identify the account.</key>
+	<string>Comprueba por separado la cuenta activa y la facturación de T3. Una etiqueta o el nombre de un modelo no identifican la cuenta.</string>
 	<key>Check which commands your shell finds in Terminal.</key>
 	<string>Comprueba en Terminal qué comandos encuentra tu shell.</string>
 	<key>Checked</key>
 	<string>Consultado</string>
 	<key>Checking command-line tools…</key>
 	<string>Comprobando las herramientas de línea de comandos…</string>
+	<key>Checking files</key>
+	<string>Comprobando archivos</string>
 	<key>Checking key…</key>
 	<string>Verificando clave…</string>
 	<key>Checking usage…</key>
 	<string>Consultando el uso…</string>
 	<key>Checkpoint detected</key>
 	<string>Punto de control detectado</string>
+	<key>Child tasks unavailable</key>
+	<string>Subtareas no disponibles</string>
 	<key>Choose Folder</key>
 	<string>Elegir carpeta</string>
 	<key>Choose T3 profiles folder…</key>
@@ -286,10 +320,18 @@
 	<string>Elige un perfil supervisado o administra los perfiles en Configuración.</string>
 	<key>Choose a path other than ~/.codex</key>
 	<string>Elige una ruta distinta de ~/.codex</string>
+	<key>Choose a private local folder. Keep old routes until active jobs finish.</key>
+	<string>Elige una carpeta local privada. Conserva las rutas anteriores hasta que terminen los trabajos activos.</string>
 	<key>Choose a source</key>
 	<string>Elegir una fuente</string>
+	<key>Choose a worker and model</key>
+	<string>Elige un agente y un modelo</string>
 	<key>Choose the profiles you want to monitor. AgentMeter reads transcript records, which can contain conversation text, only for the session selected in AgentMeter. Usage metadata stays local.</key>
 	<string>Elige los perfiles que quieres supervisar. AgentMeter lee los registros de la sesión seleccionada, que pueden contener texto de la conversación. Los metadatos de uso se quedan en el equipo.</string>
+	<key>Choose which workers can handle each task and put them in order.</key>
+	<string>Elige qué agentes pueden encargarse de cada tarea y en qué orden.</string>
+	<key>Choose…</key>
+	<string>Elegir…</string>
 	<key>Claude</key>
 	<string>Claude</string>
 	<key>Claude &amp; GPT</key>
@@ -354,6 +396,8 @@
 	<string>Barra de menús compacta (solo el peor)</string>
 	<key>Concurrent jobs per pool</key>
 	<string>Tareas simultáneas por cuota compartida</string>
+	<key>Confirmed</key>
+	<string>Confirmado</string>
 	<key>Connected</key>
 	<string>Conectado</string>
 	<key>Connection failed</key>
@@ -378,6 +422,8 @@
 	<string>El contexto usa el total de la última solicitud registrada. La entrada incluye los tokens en caché. El seguimiento se basa en los cambios de archivos, sin detectar la ventana activa.</string>
 	<key>Copied</key>
 	<string>Copiado</string>
+	<key>Copied to Clipboard</key>
+	<string>Se copió al portapapeles</string>
 	<key>Copies redacted troubleshooting info to the clipboard — never includes keys or tokens.</key>
 	<string>Copia información de diagnóstico redactada al portapapeles — nunca incluye claves ni tokens.</string>
 	<key>Copies the Terminal command to sign in this Codex account</key>
@@ -386,6 +432,10 @@
 	<string>Copiar comando incluido</string>
 	<key>Copy Diagnostics</key>
 	<string>Copiar diagnóstico</string>
+	<key>Copy File Path</key>
+	<string>Copiar ruta del archivo</string>
+	<key>Copy Request for T3</key>
+	<string>Copiar solicitud para T3</string>
 	<key>Copy bundled command for %@</key>
 	<string>Copiar el comando incluido de %@</string>
 	<key>Copy login command</key>
@@ -394,12 +444,20 @@
 	<string>No se pudo comprobar %@</string>
 	<key>Could not connect to Claude API reporting</key>
 	<string>No se pudo conectar a los informes de Claude API</string>
+	<key>Could not copy to the clipboard. Try again.</key>
+	<string>No se pudo copiar al portapapeles. Inténtalo de nuevo.</string>
+	<key>Could not open preferences. Choose a valid routing preferences file up to 512 KiB.</key>
+	<string>No se pudieron abrir las preferencias. Elige un archivo de preferencias de rutas válido de hasta 512 KiB.</string>
+	<key>Could not open the catalog. Choose the structuredContent JSON file up to 1 MiB.</key>
+	<string>No se pudo abrir el catálogo. Elige el archivo JSON de structuredContent de hasta 1 MiB.</string>
 	<key>Could not read session file</key>
 	<string>No se pudo leer el archivo de sesión</string>
 	<key>Could not remove the API key from Keychain. Please try again.</key>
 	<string>No se pudo eliminar la clave de API del Llavero. Inténtalo de nuevo.</string>
 	<key>Could not save the API key in Keychain. Please try again.</key>
 	<string>No se pudo guardar la clave de API en el Llavero. Inténtalo de nuevo.</string>
+	<key>Could not save. Choose a new file in a writable private folder. Existing files were preserved.</key>
+	<string>No se pudo guardar. Elige un archivo nuevo en una carpeta privada donde puedas escribir. Se conservaron los archivos existentes.</string>
 	<key>Could not verify installation. Check that ~/.local/bin is writable and try again.</key>
 	<string>No se pudo verificar la instalación. Comprueba que puedes escribir en ~/.local/bin y vuelve a intentarlo.</string>
 	<key>Couldn't check key</key>
@@ -412,6 +470,8 @@
 	<string>Cuenta las tareas declaradas, incluidas las de pago. Los coordinadores también cuentan las reservas locales de este usuario. Las tareas en curso conservan su cupo.</string>
 	<key>Credits</key>
 	<string>Créditos</string>
+	<key>Cross-provider tasks unavailable</key>
+	<string>Tareas entre proveedores no disponibles</string>
 	<key>Ctx %@</key>
 	<string>Ctx %@</string>
 	<key>Cursor session expired — sign in to Cursor again</key>
@@ -420,6 +480,8 @@
 	<string>El token de sesión de Cursor tiene un formato inesperado</string>
 	<key>Cursor session token not found (is Cursor signed in?)</key>
 	<string>No se encontró el token de sesión de Cursor (¿estás conectado en Cursor?)</string>
+	<key>Custom task ID</key>
+	<string>ID de tarea personalizada</string>
 	<key>Data as of %@</key>
 	<string>Datos al %@</string>
 	<key>DeepSeek key rejected — check the key in Settings</key>
@@ -436,6 +498,8 @@
 	<string>Detectado</string>
 	<key>Diagnostics copied</key>
 	<string>Diagnóstico copiado</string>
+	<key>Discard this draft and start over?</key>
+	<string>¿Descartar este borrador y volver a empezar?</string>
 	<key>Disconnect</key>
 	<string>Desconectar</string>
 	<key>Discover T3 profiles…</key>
@@ -444,6 +508,10 @@
 	<string>Visualización</string>
 	<key>Done</key>
 	<string>Listo</string>
+	<key>Duplicate worker or model IDs. Export a unique catalog and try again.</key>
+	<string>Hay identificadores de agente o modelo duplicados. Exporta un catálogo sin duplicados e inténtalo de nuevo.</string>
+	<key>Edit Routes</key>
+	<string>Editar rutas</string>
 	<key>Effort</key>
 	<string>Esfuerzo</string>
 	<key>Effort changed</key>
@@ -488,8 +556,12 @@
 	<string>Recomendaciones vencidas</string>
 	<key>Expiring</key>
 	<string>Por vencer</string>
+	<key>Export format</key>
+	<string>Formato de exportación</string>
 	<key>Failed to parse Venice response: %@</key>
 	<string>No se pudo interpretar la respuesta de Venice: %@</string>
+	<key>Filter workers or models</key>
+	<string>Filtrar agentes o modelos</string>
 	<key>Flash (24h)</key>
 	<string>Flash (24 h)</string>
 	<key>Flash-Lite (24h)</key>
@@ -516,6 +588,8 @@
 	<string>Acceso completo, incluida la facturación y la administración de claves.</string>
 	<key>Full account access — more powerful than AgentMeter needs.</key>
 	<string>Acceso completo a la cuenta — más poderoso de lo que AgentMeter necesita.</string>
+	<key>Funding</key>
+	<string>Financiación</string>
 	<key>GLM Coding Plan API key</key>
 	<string>Clave de API del plan GLM Coding</string>
 	<key>GLM Coding Plan key</key>
@@ -546,16 +620,24 @@
 	<string>La ruta de inicio es obligatoria</string>
 	<key>I confirmed this date today</key>
 	<string>Confirmé esta fecha hoy</string>
+	<key>I verified this worker, model, profile, funding, pool and allowed tasks.</key>
+	<string>Verifiqué el agente, el modelo, el perfil, la financiación, la cuota y las tareas permitidas.</string>
 	<key>Icon only</key>
 	<string>Solo icono</string>
+	<key>Included subscription</key>
+	<string>Suscripción incluida</string>
 	<key>Included usage</key>
 	<string>Uso incluido</string>
+	<key>Incompatible model, profile, funding or pool. Check the worker’s actual allowance.</key>
+	<string>El modelo, el perfil, la financiación o la cuota son incompatibles. Comprueba la cuota real del agente.</string>
 	<key>Incomplete request</key>
 	<string>Solicitud incompleta</string>
 	<key>Inference and Admin Venice API keys are supported. x402 wallet balances are not supported.</key>
 	<string>Se admiten claves de API de Venice de tipo Inference y Admin. Los saldos de billeteras x402 no son compatibles.</string>
 	<key>Inference key</key>
 	<string>Clave de inferencia</string>
+	<key>Inherited worker unknown</key>
+	<string>Se desconoce el agente heredado</string>
 	<key>Input tokens</key>
 	<string>Tokens de entrada</string>
 	<key>Install blocked. Review the entry in ~/.local/bin or copy the bundled command.</key>
@@ -572,6 +654,8 @@
 	<string>Duración de caché no válida</string>
 	<key>Invalid timestamp</key>
 	<string>Marca de tiempo no válida</string>
+	<key>Keep the export private. Setup works offline and never enables agent access, launches workers or authorizes spending.</key>
+	<string>Mantén la exportación en privado. La configuración funciona sin conexión y nunca habilita el acceso de agentes, inicia trabajos ni autoriza gastos.</string>
 	<key>Key limit</key>
 	<string>Límite de la clave</string>
 	<key>Key not working</key>
@@ -626,6 +710,8 @@
 	<string>Cargando contexto de sesión…</string>
 	<key>Loading…</key>
 	<string>Cargando…</string>
+	<key>Local profiles changed. Check each worker and confirm again.</key>
+	<string>Los perfiles locales cambiaron. Verifica cada agente y vuelve a confirmar.</string>
 	<key>Local reservations</key>
 	<string>Reservas locales</string>
 	<key>Login command copied</key>
@@ -652,6 +738,8 @@
 	<string>Monitor de límites de uso de IA para programación en la barra de menús.</string>
 	<key>Menu bar style</key>
 	<string>Estilo de barra de menús</string>
+	<key>Metered wallet</key>
+	<string>Monedero de pago por uso</string>
 	<key>Minimum remaining per window</key>
 	<string>Mínimo disponible por período</string>
 	<key>Missing model or request time</key>
@@ -674,6 +762,14 @@
 	<string>Mes hasta la fecha (UTC)</string>
 	<key>Most recent is based on file modification, not foreground activity.</key>
 	<string>La más reciente se determina por la modificación del archivo, no por la actividad en primer plano.</string>
+	<key>Move %@ down for %@</key>
+	<string>Bajar %@ para %@</string>
+	<key>Move %@ up for %@</key>
+	<string>Subir %@ para %@</string>
+	<key>Moved to position %d</key>
+	<string>Se movió a la posición %d</string>
+	<key>Needs confirmation</key>
+	<string>Falta confirmar</string>
 	<key>New input tokens</key>
 	<string>Tokens de entrada nuevos</string>
 	<key>New profiles are ready to select above.</key>
@@ -692,6 +788,10 @@
 	<string>No se encontró ningún enlace a esta app.</string>
 	<key>No local reservations.</key>
 	<string>No hay reservas locales.</string>
+	<key>No matching workers</key>
+	<string>No hay agentes que coincidan</string>
+	<key>No models listed</key>
+	<string>No se enumeran modelos</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No se encontraron fuentes nuevas o se alcanzó el límite.</string>
 	<key>No providers enabled. Open Settings to turn some on.</key>
@@ -734,6 +834,8 @@
 	<string>Desactivado</string>
 	<key>Off / unknown</key>
 	<string>Desactivada / desconocida</string>
+	<key>Omitted models: %@</key>
+	<string>Modelos omitidos: %@</string>
 	<key>On</key>
 	<string>Activado</string>
 	<key>On pace</key>
@@ -750,8 +852,14 @@
 	<string>Solo se leyó el historial reciente.</string>
 	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
 	<string>Solo se leyó el historial reciente. Las estimaciones se reanudan tras una nueva solicitud completa.</string>
+	<key>Open Routing Preferences</key>
+	<string>Abrir preferencias de rutas</string>
 	<key>Open Session Context in Usage Details</key>
 	<string>Abrir Contexto de sesión en Detalles de uso</string>
+	<key>Open T3 Catalog</key>
+	<string>Abrir catálogo de T3</string>
+	<key>Open T3 Catalog…</key>
+	<string>Abrir catálogo de T3…</string>
 	<key>OpenAI doesn't publish subscription renewal dates, so confirm yours on the platform that bills you — ChatGPT, Apple, or Google Play. Renewal dates are separate from usage-limit resets.</key>
 	<string>OpenAI no publica las fechas de renovación de suscripción, así que confirma la tuya en la plataforma que te factura — ChatGPT, Apple o Google Play. Las fechas de renovación son distintas de los reinicios de límites de uso.</string>
 	<key>OpenRouter connect failed: key could not be saved</key>
@@ -780,6 +888,8 @@
 	<string>Tokens de salida</string>
 	<key>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</key>
 	<string>Las sugerencias de pago también requieren un presupuesto y un límite de costo en la solicitud. AgentMeter sugiere asignaciones. Tu agente controla los gastos.</string>
+	<key>Partial catalog. Export again for missing models.</key>
+	<string>Catálogo parcial. Vuelve a exportarlo para incluir los modelos que faltan.</string>
 	<key>Pause</key>
 	<string>Pausar</string>
 	<key>Pause %@</key>
@@ -810,10 +920,18 @@
 	<string>Priorizar las cuotas que se restablecen antes</string>
 	<key>Prefer included quota</key>
 	<string>Preferir la cuota incluida</string>
+	<key>Preferences reopened. Check each profile, choose funding and confirm every route again.</key>
+	<string>Preferencias reabiertas. Verifica cada perfil, elige la financiación y vuelve a confirmar cada ruta.</string>
 	<key>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</key>
 	<string>Se guardaron las preferencias. No se pudieron actualizar los datos de la CLI. Intenta actualizar AgentMeter.</string>
+	<key>Preferences validated. Preview task order.</key>
+	<string>Preferencias validadas. Revisa el orden de las tareas.</string>
 	<key>Prepaid credits</key>
 	<string>Créditos prepagados</string>
+	<key>Preview and Order…</key>
+	<string>Vista previa y orden…</string>
+	<key>Preview task order</key>
+	<string>Vista previa del orden de tareas</string>
 	<key>Pro (24h)</key>
 	<string>Pro (24 h)</string>
 	<key>Profile</key>
@@ -834,10 +952,14 @@
 	<string>Proveedores</string>
 	<key>Quit</key>
 	<string>Salir</string>
+	<key>Quota pool</key>
+	<string>Grupo de cuota</string>
 	<key>Reading session metadata…</key>
 	<string>Leyendo metadatos de la sesión…</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Solo lee el saldo prepagado.</string>
+	<key>Recheck after changing a login, billing, model or T3 environment. Saving grants no spending permission.</key>
+	<string>Vuelve a verificar si cambias de cuenta, facturación, modelo o entorno de T3. Guardar no autoriza gastos.</string>
 	<key>Refresh</key>
 	<string>Actualizar</string>
 	<key>Refresh automatically with Claude Code</key>
@@ -856,6 +978,8 @@
 	<string>Eliminar</string>
 	<key>Remove %@</key>
 	<string>Eliminar %@</string>
+	<key>Remove Route</key>
+	<string>Eliminar ruta</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Quitar solo olvida la ruta; no cierra la sesión.</string>
 	<key>Rename %@</key>
@@ -866,8 +990,12 @@
 	<string>Se renueva el %@</string>
 	<key>Renews on</key>
 	<string>Se renueva el</string>
+	<key>Reopen Preferences…</key>
+	<string>Reabrir preferencias…</string>
 	<key>Replace quota numbers with the soonest usable reset among providers pinned to the menu bar.</key>
 	<string>Sustituye las cuotas por el próximo reinicio con cuota disponible entre los proveedores fijados en la barra de menús.</string>
+	<key>Replace this draft with unconfirmed choices from a saved file.</key>
+	<string>Sustituye el borrador por las opciones sin confirmar de un archivo guardado.</string>
 	<key>Report an issue</key>
 	<string>Reportar un problema</string>
 	<key>Report time unavailable</key>
@@ -908,6 +1036,12 @@
 	<string>Revisar la configuración de %@</string>
 	<key>Review possible duplicate Codex profiles</key>
 	<string>Revisar posibles perfiles duplicados de Codex</string>
+	<key>Route limit reached. Remove a route first.</key>
+	<string>Límite de rutas alcanzado. Elimina una ruta primero.</string>
+	<key>Routes on one allowance share quota, even across profiles. Keep old files for active jobs. Metered routes still need separate spending approval.</key>
+	<string>Las rutas con el mismo límite comparten cuota, incluso entre perfiles. Conserva los archivos anteriores para los trabajos activos. Las rutas de pago por uso requieren autorización de gasto aparte.</string>
+	<key>Routing preferences saved</key>
+	<string>Preferencias de rutas guardadas</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
 	<string>El enrutamiento, la eliminación de caché o los cambios de instrucciones pueden afectar su reutilización. Una caché fría no significa que se haya perdido la conversación.</string>
 	<key>Run /usage in Claude Code to load your limits.</key>
@@ -920,8 +1054,18 @@
 	<string>Ejecuta esto en Terminal para iniciar sesión en esa cuenta. AgentMeter nunca maneja tu inicio de sesión ni tus tokens — eso lo hace la CLI de Codex.</string>
 	<key>Save</key>
 	<string>Guardar</string>
+	<key>Save Preferences…</key>
+	<string>Guardar preferencias…</string>
+	<key>Save Routing Preferences</key>
+	<string>Guardar preferencias de rutas</string>
+	<key>Save the structuredContent object from orchestrator_capabilities. Omit the response wrapper, chat, credentials and prompts.</key>
+	<string>Guarda el objeto structuredContent de orchestrator_capabilities. Omite el resto de la respuesta, el chat, las credenciales y las instrucciones.</string>
 	<key>Saved</key>
 	<string>Guardada</string>
+	<key>Saved routes no longer match this catalog. Check the environment or build a new draft.</key>
+	<string>Las rutas guardadas no coinciden con este catálogo. Verifica el entorno o crea otro borrador.</string>
+	<key>Selected routes only</key>
+	<string>Solo rutas seleccionadas</string>
 	<key>Selected session unavailable.</key>
 	<string>La sesión seleccionada no está disponible.</string>
 	<key>Session</key>
@@ -940,14 +1084,22 @@
 	<string>La supervisión de sesiones está en pausa</string>
 	<key>Session timestamps are unavailable or invalid</key>
 	<string>Las marcas de tiempo de la sesión no están disponibles o no son válidas</string>
+	<key>Set Up T3 Routing…</key>
+	<string>Configurar rutas de T3…</string>
 	<key>Set a capacity in tokens for each enrolled profile. AgentMeter uses the measured count when the capacity is unknown.</key>
 	<string>Fija una capacidad en tokens para cada perfil registrado. AgentMeter muestra el recuento medido cuando la capacidad se desconoce.</string>
 	<key>Set capacity…</key>
 	<string>Fijar capacidad…</string>
 	<key>Set context capacity for %@</key>
 	<string>Fijar la capacidad de contexto de %@</string>
+	<key>Set up T3 routing</key>
+	<string>Configurar rutas de T3</string>
 	<key>Settings…</key>
 	<string>Ajustes…</string>
+	<key>Shared</key>
+	<string>Compartida</string>
+	<key>Show in Finder</key>
+	<string>Mostrar en Finder</string>
 	<key>Show in menu bar</key>
 	<string>Mostrar en la barra de menús</string>
 	<key>Show next reset</key>
@@ -984,6 +1136,8 @@
 	<string>Clave API estándar</string>
 	<key>Standard key</key>
 	<string>Clave estándar</string>
+	<key>Start Over</key>
+	<string>Volver a empezar</string>
 	<key>Status</key>
 	<string>Estado</string>
 	<key>Stop</key>
@@ -1002,6 +1156,8 @@
 	<string>Apoyar ♥</string>
 	<key>Switch monitored session</key>
 	<string>Cambiar la sesión supervisada</string>
+	<key>T3 Routing Setup</key>
+	<string>Configuración de rutas de T3</string>
 	<key>T3 profile %d</key>
 	<string>Perfil T3 %d</string>
 	<key>Team pool</key>
@@ -1014,6 +1170,8 @@
 	<string>El enlace está fuera del PATH de la app.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>Estos cupos siguen reservados. Confirma el resultado de las tareas antes de liberarlos.</string>
+	<key>Third-party models</key>
+	<string>Modelos de terceros</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>Esta clave API permite que las apps usen tus créditos de OpenRouter hasta un límite de gasto que tú defines. AgentMeter solo lee cuánto se ha usado; no puede gastar dinero ni cambiar tu cuenta. Si usaste Conectar, OpenRouter creó una clave dedicada solo para AgentMeter que puedes revocar en cualquier momento.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
@@ -1064,6 +1222,10 @@
 	<string>Respuesta inesperada de cursor.com</string>
 	<key>Unknown</key>
 	<string>Desconocido</string>
+	<key>Unsupported model ID or automatic alias</key>
+	<string>Identificador de modelo no compatible o alias automático</string>
+	<key>Unsupported worker ID</key>
+	<string>Identificador de agente no compatible</string>
 	<key>Updated %@</key>
 	<string>Actualizado %@</string>
 	<key>Usage</key>
@@ -1074,12 +1236,22 @@
 	<string>Alertas de uso y saldo</string>
 	<key>Usage is temporarily unavailable. Try again shortly.</key>
 	<string>Los datos de uso no están disponibles temporalmente. Inténtalo de nuevo en breve.</string>
+	<key>Use --preferences with agentmeter-coordinator or select this file when previewing a queue.</key>
+	<string>Usa --preferences con agentmeter-coordinator o elige este archivo al previsualizar una cola.</string>
+	<key>Use a unique, nonprivate ID of 1–64 ASCII letters or digits. After the first character, - and _ are also allowed.</key>
+	<string>Usa un ID único sin datos privados de 1 a 64 letras o dígitos ASCII. Después del primer carácter también se permiten - y _.</string>
+	<key>Use this T3 environment’s orchestrator_capabilities result to save only its structuredContent object as a new private .json file for AgentMeter outside my repositories. Exclude chat, prompts and credentials. Tell me where you saved it without printing its contents. Leave settings unchanged and do not launch workers.</key>
+	<string>Usa el resultado de orchestrator_capabilities de este entorno de T3 para guardar solo el objeto structuredContent en un nuevo archivo .json privado para AgentMeter fuera de mis repositorios. Excluye el chat, las instrucciones y las credenciales. Dime dónde lo guardaste sin mostrar el contenido. No cambies los ajustes ni inicies agentes.</string>
 	<key>User-configured capacity</key>
 	<string>Capacidad configurada por el usuario</string>
 	<key>Valid key</key>
 	<string>Clave válida</string>
 	<key>Valid key, but Z.ai only exposes usage for GLM Coding Plans</key>
 	<string>Clave válida, pero Z.ai solo expone el uso para planes GLM Coding</string>
+	<key>Validated for the coordinator. Move alternatives up or down. Planning policy and available quota can affect the final order.</key>
+	<string>Validado para el coordinador. Sube o baja las alternativas. La política de planificación y la cuota disponible pueden afectar al orden final.</string>
+	<key>Validation failed. Check the routes and reduce the number of alternatives.</key>
+	<string>La validación falló. Revisa las rutas y reduce la cantidad de alternativas.</string>
 	<key>Venice API error: %@</key>
 	<string>Error de la API de Venice: %@</string>
 	<key>Venice API key</key>
@@ -1092,6 +1264,10 @@
 	<string>Venice devolvió HTTP %lld</string>
 	<key>Verification failed — your key may still work.</key>
 	<string>La verificación falló — tu clave puede seguir funcionando.</string>
+	<key>Verify the actual login and billing in T3. Profile and funding apply to every model on this worker.</key>
+	<string>Verifica la cuenta activa y la facturación en T3. El perfil y la financiación se aplican a todos los modelos de este agente.</string>
+	<key>Verify workers</key>
+	<string>Verificar agentes</string>
 	<key>Version %@</key>
 	<string>Versión %@</string>
 	<key>View credit options</key>
@@ -1104,6 +1280,8 @@
 	<string>A la espera de una solicitud completada.</string>
 	<key>Waiting for browser authorization…</key>
 	<string>Esperando autorización en el navegador…</string>
+	<key>Wallet</key>
+	<string>Monedero</string>
 	<key>Website &amp; source code</key>
 	<string>Sitio web y código fuente</string>
 	<key>Weekly (Opus)</key>
@@ -1116,6 +1294,8 @@
 	<string>Si faltan datos de uso o están desactualizados, AgentMeter puede pedir una actualización a la CLI como máximo una vez cada cinco minutos. Claude Code puede solicitar acceso al llavero.</string>
 	<key>Window</key>
 	<string>Ventana</string>
+	<key>Workers and models</key>
+	<string>Agentes y modelos</string>
 	<key>Workload planning</key>
 	<string>Planificación del trabajo</string>
 	<key>Works for usage monitoring.</key>
@@ -1138,6 +1318,8 @@
 	<string>Z.ai devolvió HTTP %lld</string>
 	<key>Z.ai usage requires an active GLM Coding Plan on this account.</key>
 	<string>Para ver el uso de Z.ai, esta cuenta necesita un GLM Coding Plan activo.</string>
+	<key>coding</key>
+	<string>Programación (coding)</string>
 	<key>cursor.com returned HTTP %lld</key>
 	<string>cursor.com devolvió HTTP %lld</string>
 	<key>data is stale</key>
@@ -1174,6 +1356,8 @@
 	<string>casi agotado</string>
 	<key>paused</key>
 	<string>en pausa</string>
+	<key>research</key>
+	<string>Investigación (research)</string>
 	<key>resets %@</key>
 	<string>se restablece %@</string>
 	<key>resets %@ (%@)</key>
@@ -1188,6 +1372,8 @@
 	<string>se restablece en %@m</string>
 	<key>resets soon</key>
 	<string>se restablece pronto</string>
+	<key>review</key>
+	<string>Revisión (review)</string>
 	<key>stale</key>
 	<string>sin actualizar</string>
 	<key>under 1% left</key>

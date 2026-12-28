@@ -1,5 +1,74 @@
 # Discover T3 routes from an export
 
+## Set up routes in AgentMeter
+
+Open **Settings → General → Set Up T3 Routing…**. This optional window
+works with agent access off. It never connects to T3, signs in, launches
+work or enables spending.
+
+1. Choose **Copy Request for T3**. Paste the request into the T3 Code thread
+   that will assign work. The request asks your agent to save a private JSON
+   file and tell you where it is. AgentMeter copies only the instructions.
+   To prepare the file yourself, save the `structuredContent` object from
+   `orchestrator_capabilities` in that environment. Exclude the outer response,
+   chat transcript, prompts and credentials.
+2. Choose **Open T3 Catalog…** (⌘O). Filter by worker or model. Check
+   omissions and unavailable rows before proceeding. A duplicate invalidates
+   the export. A successful new import clears the current draft.
+3. Select an available model and choose **Add Route**. Independently check
+   the worker's login, funding and model permissions. Choose the corresponding
+   local profile, funding and pool. Changing profile or funding affects every
+   model on that worker. Two routes can draw on one allowance, including
+   aliases of the same account.
+4. Check each permitted task or add a custom opaque task ID. Confirm the
+   mapping and tasks for each route. Choose **Preview and Order…** (⌘Return)
+   and use the up and down buttons to set alternatives separately for each task.
+   With keyboard navigation enabled, use Tab, arrow keys and Space. VoiceOver
+   announces confirmation, validation and changes of position.
+5. Choose **Save Preferences…** (⌘S) and select a private local destination.
+   Use **Copy File Path** or **Show in Finder**. Supply that same file to
+   `agentmeter-coordinator preferences validate --preferences FILE --json`
+   or to [a queue preview](ROUTING_PREFERENCES.md). Planning requires separate
+   usage access. Saving only writes the validated preferences, including the
+   exact worker and model IDs, opaque route IDs, profile IDs, pools and task
+   lists. It stores no export, account labels or confirmation history.
+
+To edit a generated file, open a current catalog and choose **Reopen
+Preferences…** (⇧⌘O). This replaces the draft after validation. Funding
+and confirmations start blank. Recheck the login and billing even when all
+IDs match. A different context, missing profile, unavailable route or custom
+route ID can prevent reopening. In that case start a fresh draft. Save under
+a different name if earlier jobs are active. Canceling the save or failing
+validation leaves the previous file intact. Only regular, single-link, owned
+preferences files can be replaced.
+
+### Synthetic walkthrough
+
+Open [the sample export](coordinator/t3-capabilities.json). Expect a partial
+catalog, four available pairs, an unsupported automatic alias, an empty worker
+and blocked child or cross-provider tasks. The following choices reproduce
+[the sample verification](coordinator/t3-verified.json) using the test's
+injected profiles. No account changes are necessary to run the test.
+
+| Worker | Model | Included profile and pool | Tasks |
+| --- | --- | --- | --- |
+| `codex-main:1` | `demo-coding-model` | Codex, Shared | coding, review |
+| `codex-alt.2` | `demo-coding-model` | Codex — Demo, Shared | coding |
+| `codex-main:1` | `vendor/demo.dev:1` | Codex, Shared | review |
+| `antigravity_antigravity_main` | `gemini-demo-research-model` | Antigravity, Gemini | research |
+
+Keep the main worker first for coding. Move `vendor/demo.dev:1` first for
+review. The synthetic alternate profile exists only in the test. For a manual
+trial without an extra profile, omit the second route. Never use sample
+bindings for real work.
+
+Run `swift test --filter T3SetupTests` for the complete synthetic walkthrough.
+Set `AGENTMETER_122_RENDER_DIR` to an existing private temporary directory to
+retain `setup-preferences.json` and the four offscreen screenshots there.
+The test compares the saved bytes with the coordinator's generation result.
+
+## Use the command line
+
 Save the `structuredContent` object from T3's `orchestrator_capabilities`
 response for the intended environment. Save the object itself as JSON. Run
 the helper from AgentMeter's `Contents/Helpers` directory or put that

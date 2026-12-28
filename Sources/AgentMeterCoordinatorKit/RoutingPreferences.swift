@@ -133,7 +133,7 @@ public enum RoutingPreferences {
     }
     """ + "\n").utf8)
 
-    private static func decodePreferences(_ data: Data) throws -> Preferences {
+    static func decodePreferences(_ data: Data) throws -> Preferences {
         let preferences = try RoutingJSON.decode(
             Preferences.self, data: data, fields: Preferences.fields, tooLarge: .preferencesTooLarge,
             invalid: .invalidPreferences

@@ -39,8 +39,8 @@ enum T3RouteVerification {
             guard let profile = profiles[pair.instanceSelector] else { throw T3RouteError.missingProfile }
             guard (route.pool == "wallet") == (profile.funding == .metered) else { throw T3RouteError.fundingMismatch }
             // Changing the worker or the declared allowance must not redirect an old route ID.
-            let routeId = T3CapabilityCatalog.selector(["route-v1", route.selector, profile.providerId,
-                                                        profile.funding.rawValue, route.pool])
+            let routeId = routeID(selector: route.selector, provider: profile.providerId,
+                                  funding: profile.funding, pool: route.pool)
             guard aliases.updateValue(routeId, forKey: route.alias) == nil, usedSelectors.insert(route.selector).inserted
             else { throw T3RouteError.conflictingVerification }
             usedInstances.insert(pair.instanceSelector)
@@ -88,7 +88,11 @@ enum T3RouteVerification {
         let available: Bool
     }
 
-    private struct Verification: Decodable {
+    static func routeID(selector: String, provider: String, funding: Verification.Funding, pool: String) -> String {
+        T3CapabilityCatalog.selector(["route-v1", selector, provider, funding.rawValue, pool])
+    }
+
+    struct Verification: Codable {
         static let fields: [String: Set<String>] = [
             "": ["verificationVersion", "profiles", "routes", "tasks"],
             "profiles": ["instanceSelector", "providerId", "funding"],
@@ -96,21 +100,21 @@ enum T3RouteVerification {
             "tasks": ["taskType", "eligibleAliases"]
         ]
 
-        enum Funding: String, Decodable { case included, metered }
+        enum Funding: String, Codable { case included, metered }
 
-        struct Profile: Decodable {
+        struct Profile: Codable, Equatable {
             let instanceSelector: String
             let providerId: String
             let funding: Funding
         }
 
-        struct Route: Decodable {
+        struct Route: Codable {
             let alias: String
             let selector: String
             let pool: String
         }
 
-        struct Task: Decodable {
+        struct Task: Codable {
             let taskType: String
             let eligibleAliases: [String]
         }

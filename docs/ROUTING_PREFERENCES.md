@@ -1,5 +1,10 @@
 # Coordinator routing preferences
 
+To create this file without editing JSON, open **Settings → General →
+Set Up T3 Routing…**. Follow the [guided setup](T3_ROUTE_DISCOVERY.md#set-up-routes-in-agentmeter)
+to verify workers, order alternatives and save the file. You can check it
+with the same `preferences validate` command below.
+
 Save ordered route allowlists for recurring task types in a local file. Each
 route declares a specific worker instance, model, AgentMeter provider profile
 and quota pool. Before using the file, verify that the worker can run that

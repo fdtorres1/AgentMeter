@@ -353,11 +353,13 @@ coordinator=/Applications/AgentMeter.app/Contents/Helpers/agentmeter-coordinator
 "$coordinator" preferences example
 ```
 
-Start with a [preferences file](docs/ROUTING_PREFERENCES.md) or
-[discover routes from a T3 export](docs/T3_ROUTE_DISCOVERY.md). Verify
-which account, model and funding source each worker uses and which tasks
-it can handle. Repeat this check after an account change, even if the T3
-IDs stayed the same. Sample IDs are fictional.
+Open **Settings → General → Set Up T3 Routing…** and choose **Copy Request
+for T3**. Ask your T3 agent to save the catalog, then [open it in AgentMeter
+and choose your routes](docs/T3_ROUTE_DISCOVERY.md#set-up-routes-in-agentmeter).
+You can also [prepare preferences with the CLI](docs/ROUTING_PREFERENCES.md).
+Verify which account, model and funding source each worker uses and which
+tasks it can handle. Repeat this check after an account change, even if the
+T3 IDs stayed the same. Sample IDs are fictional.
 
 Supply opaque job IDs, task types and priorities in a
 [queue](docs/coordinator/routing-queue.json). Leave prompts, account
