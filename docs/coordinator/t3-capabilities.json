@@ -1,0 +1,77 @@
+{
+  "features": { "exampleMetadata": "Privé — synthetic" },
+  "inheritedModel": "demo-coding-model",
+  "inheritedOptions": [{ "id": "effort", "value": "low" }],
+  "inheritedProviderInstanceId": "codex-main:1",
+  "interactionMode": "default",
+  "parentThreadId": "synthetic-thread",
+  "runtimeMode": "auto",
+  "providers": [
+    {
+      "canRunChildTask": true,
+      "canRunCrossProviderChildTask": false,
+      "constraints": [],
+      "displayName": "Compte privé 🧪",
+      "driverKind": "codex",
+      "models": [
+        {
+          "id": "demo-coding-model",
+          "label": "Création 🧪",
+          "favorite": true,
+          "options": [{ "id": "effort", "default": "low", "values": ["low", "medium", true] }]
+        },
+        { "id": "vendor/demo.dev:1", "label": null },
+        { "id": "auto" }
+      ],
+      "omittedModels": 2,
+      "providerInstanceId": "codex-main:1",
+      "runtimeModes": ["auto"]
+    },
+    {
+      "canRunChildTask": true,
+      "canRunCrossProviderChildTask": true,
+      "constraints": [],
+      "displayName": null,
+      "driverKind": "codex",
+      "models": [{ "id": "demo-coding-model" }],
+      "providerInstanceId": "codex-alt.2"
+    },
+    {
+      "canRunChildTask": true,
+      "canRunCrossProviderChildTask": true,
+      "constraints": [],
+      "displayName": null,
+      "driverKind": "antigravity",
+      "models": [{ "id": "gemini-demo-research-model" }],
+      "omittedModels": null,
+      "providerInstanceId": "antigravity_antigravity_main"
+    },
+    {
+      "canRunChildTask": true,
+      "canRunCrossProviderChildTask": false,
+      "constraints": ["Synthetic restriction"],
+      "displayName": null,
+      "driverKind": "claudeAgent",
+      "models": [{ "id": "claude-sonnet-5-5" }, { "id": "claude-opus-5-5" }],
+      "providerInstanceId": "claude.local:2"
+    },
+    {
+      "canRunChildTask": true,
+      "canRunCrossProviderChildTask": true,
+      "constraints": [],
+      "displayName": null,
+      "driverKind": "codex",
+      "models": [],
+      "providerInstanceId": "demo-empty"
+    },
+    {
+      "canRunChildTask": false,
+      "canRunCrossProviderChildTask": true,
+      "constraints": ["No child support in this synthetic environment"],
+      "displayName": null,
+      "driverKind": "codex",
+      "models": [{ "id": "demo-disabled-model" }],
+      "providerInstanceId": "demo-disabled"
+    }
+  ]
+}

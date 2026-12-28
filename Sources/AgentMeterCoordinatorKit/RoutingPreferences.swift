@@ -169,20 +169,20 @@ public enum RoutingPreferences {
     private static func validID(_ id: String) -> Bool { WorkloadRequest.validID(id) }
     private static func validCost(_ value: Decimal) -> Bool { WorkloadRequest.validCost(value) }
 
-    private struct Preferences: Decodable {
+    struct Preferences: Codable {
         static let fields: [String: Set<String>] = [
             "": ["preferencesVersion", "routes", "tasks"],
             "routes": ["routeId", "providerId", "pool", "instanceId", "model"],
             "tasks": ["taskType", "eligibleRouteIds"]
         ]
 
-        struct Task: Decodable {
+        struct Task: Codable {
             let taskType: String
             let eligibleRouteIds: [String]
         }
 
         let preferencesVersion: Int
-        let routes: [Binding]
+        let routes: [T3Bindings.Binding]
         let tasks: [Task]
     }
 
@@ -191,11 +191,9 @@ public enum RoutingPreferences {
         let model: String
     }
 
-    private typealias Binding = T3Bindings.Binding
-
     private struct Bindings: Encodable {
         let bindingsVersion = 1
-        let bindings: [Binding]
+        let bindings: [T3Bindings.Binding]
     }
 
     private struct Queue: Decodable {

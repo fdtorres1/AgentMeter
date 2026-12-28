@@ -1,0 +1,31 @@
+{
+  "verificationVersion": 1,
+  "profiles": [
+    {
+      "instanceSelector": "6217d624e482482061b6db1e7f329a12fda86df16c75c7a2200c476a242b5954",
+      "providerId": "codex",
+      "funding": "included"
+    },
+    {
+      "instanceSelector": "8e004d92473460feb22e954a055846165929a1007ac0616070e890026eb85aaf",
+      "providerId": "codex:11111111-1111-4111-8111-111111111111",
+      "funding": "included"
+    },
+    {
+      "instanceSelector": "057d0aae182c6de4472b238efbcf0747dae8605cdf1d7356e8f72dc09de77eb8",
+      "providerId": "antigravity",
+      "funding": "included"
+    }
+  ],
+  "routes": [
+    { "alias": "build", "selector": "3609168b40917463b7f12e080125fdaca147a2de9c36f7aeccfaa420f12d5e80", "pool": "shared" },
+    { "alias": "backup", "selector": "4fb2c6063625cd2a9f759169c2dd30e85843199193cfa81f8c39b28061ea32b1", "pool": "shared" },
+    { "alias": "review", "selector": "b9f2b12145ec2f3217f5d9743387b5bbdf44e7e789f3ba0bb4e59e6087d21360", "pool": "shared" },
+    { "alias": "research", "selector": "b1c2c9bbb64c7c80dc0717d3739fd766433db48874584f8fc26c29f5b7d05cdb", "pool": "gemini" }
+  ],
+  "tasks": [
+    { "taskType": "coding", "eligibleAliases": ["build", "backup"] },
+    { "taskType": "review", "eligibleAliases": ["review", "build"] },
+    { "taskType": "research", "eligibleAliases": ["research"] }
+  ]
+}

@@ -17,7 +17,7 @@ struct T3Bindings: Decodable {
         var hasSupportedScope: Bool {
             let name = model.lowercased()
             guard let leaf = name.split(separator: "/").last,
-                  !["auto", "default", "unknown"].contains(leaf) else { return false }
+                  Self.isConcrete(leaf) else { return false }
             switch providerId {
             case "claude":
                 return pool == "shared" && name.wholeMatch(
@@ -41,9 +41,20 @@ struct T3Bindings: Decodable {
         var isValid: Bool {
             WorkloadRequest.validID(routeId) && WorkloadRequest.validID(providerId, qualified: true)
                 && WorkloadRequest.validID(pool)
-                && instanceId.wholeMatch(of: #/[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}/#) != nil
-                && model.wholeMatch(of: #/(?:[a-zA-Z0-9][a-zA-Z0-9_.-]*\/)?[a-zA-Z0-9][a-zA-Z0-9_.:-]*/#) != nil
+                && Self.validInstanceId(instanceId) && Self.validModelId(model)
                 && hasSupportedScope
+        }
+
+        static func validInstanceId(_ id: String) -> Bool {
+            id.wholeMatch(of: #/[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}/#) != nil
+        }
+
+        static func validModelId(_ id: String) -> Bool {
+            id.wholeMatch(of: #/(?:[a-zA-Z0-9][a-zA-Z0-9_.-]*\/)?[a-zA-Z0-9][a-zA-Z0-9_.:-]*/#) != nil
+        }
+
+        static func isConcrete(_ modelLeaf: Substring) -> Bool {
+            !["auto", "default", "unknown"].contains(modelLeaf)
         }
     }
 
