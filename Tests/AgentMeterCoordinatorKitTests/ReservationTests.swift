@@ -67,6 +67,21 @@ final class ReservationTests: XCTestCase {
         }
     }
 
+    func testSystemAliasesShareOneLedgerButNestedLinksRemainRejected() throws {
+        let shortened = URL(fileURLWithPath: String(directory.path.dropFirst("/private".count)))
+        let other = ReservationLedger(directory: shortened, clock: { self.now })
+        let held = try ledger.reserve { _, _ in try self.proposal("same") }
+        XCTAssertEqual(try other.reservations(), held)
+        let link = root.appendingPathComponent("alias")
+        try fm.createSymbolicLink(at: link, withDestinationURL: root)
+        let linked = ReservationLedger(directory: link.appendingPathComponent("coordinator"))
+        XCTAssertThrowsError(try linked.reservations()) {
+            XCTAssertEqual($0 as? ReservationError, .unsafeStorage)
+        }
+        _ = try other.release(id: XCTUnwrap(held.first?.id))
+        XCTAssertTrue(try ledger.reservations().isEmpty)
+    }
+
     func testInspectionAndReleaseDoNotActivateStorageAndRowsAreMinimal() throws {
         XCTAssertEqual(try ledger.reservations(), [])
         fails(.notFound, try ledger.release(id: UUID().uuidString))

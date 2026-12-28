@@ -14,8 +14,14 @@ struct ReservationStorage {
         let path = directory.path
         guard directory.isFileURL, path.hasPrefix("/"), !path.utf8.contains(0),
               !directory.pathComponents.contains("..") else { throw ReservationError.unsafeStorage }
-        let parent = Darwin.open(directory.deletingLastPathComponent().path,
-                                 O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW_ANY)
+        // Foundation can shorten /private/var and /private/tmp even after
+        // resolvingSymlinksInPath(). Expand only the two macOS system aliases.
+        // Never resolve user-controlled links in the remaining components.
+        var parentPath = directory.deletingLastPathComponent().path
+        if parentPath.hasPrefix("/var/") || parentPath.hasPrefix("/tmp/") {
+            parentPath = "/private" + parentPath
+        }
+        let parent = Darwin.open(parentPath, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW_ANY)
         guard parent >= 0 else {
             if !create && errno == ENOENT { return nil }
             throw ReservationError.unsafeStorage
