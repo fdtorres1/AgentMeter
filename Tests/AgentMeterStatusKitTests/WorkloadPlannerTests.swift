@@ -96,6 +96,43 @@ final class WorkloadPlannerTests: XCTestCase {
         let result = try plan(input)
         XCTAssertEqual(result.decisions.map(\.routeId), ["build-alt", "gemini", "spare", nil])
         XCTAssertEqual(try plan(input), result)
+        let three = try plan(input, defaults: .init(maxConcurrentTotal: 3))
+        XCTAssertEqual(three.decisions.map(\.routeId), result.decisions.map(\.routeId))
+        XCTAssertEqual(three.decisions.last?.blocked.first?.reasonCodes, ["total_slots_full"])
+        let two = try plan(input, defaults: .init(maxConcurrentTotal: 2))
+        XCTAssertEqual(two.decisions.map(\.routeId), [nil, "build", "gemini", nil])
+        XCTAssertEqual(two.decisions[0].blocked.first?.reasonCodes, ["total_slots_full"])
+        XCTAssertTrue(two.decisions[0].alternatives.isEmpty)
+        XCTAssertEqual(two.decisions[2].alternatives.map(\.routeId), ["spare"])
+    }
+
+    func testTotalCountsMixedWorkOnceAndRejectsOverrides() throws {
+        let jobs = [job("low", ["gemini", "api"], cost: 1), job("high", ["api"], priority: 3, cost: 2),
+                    job("first", ["spare"], priority: 4), job("middle", ["build", "build-alt"], priority: 2)]
+        let outside: [[String: Any]] = [["jobId": "x", "routeId": "build-alt"],
+                                        ["jobId": "y", "routeId": "api", "maxCostUSD": 1]]
+        var policy: [String: Any] = ["allowMetered": true, "maxSpendUSD": 4, "maxConcurrentPerPool": 64]
+        let input = try request(jobs: jobs, policy: policy, active: outside)
+        var local = paid
+        local.maxConcurrentTotal = 4
+        let result = try plan(input, defaults: local)
+        XCTAssertEqual(result.decisions.map(\.routeId), [nil, "api", nil, "build"])
+        XCTAssertEqual(result.decisions[3].alternatives.map(\.routeId), ["build-alt"])
+        XCTAssertEqual(result.decisions[0].blocked.map(\.reasonCodes), [["total_slots_full"], ["total_slots_full"]])
+        XCTAssertTrue(result.decisions[0].alternatives.isEmpty)
+        XCTAssertEqual(result.decisions[2].blocked.first?.reasonCodes, ["below_reserve"])
+        for limit in [1, 2] {
+            local.maxConcurrentTotal = limit
+            let full = try plan(input, defaults: local)
+            XCTAssertTrue(full.decisions.allSatisfy { $0.decision == "defer" && $0.alternatives.isEmpty })
+            XCTAssertEqual(full.decisions[1].blocked.first?.reasonCodes, ["total_slots_full"])
+        }
+        local.maxConcurrentTotal = nil
+        XCTAssertEqual(try plan(input, defaults: local).decisions.map(\.routeId), ["gemini", "api", nil, "build"])
+        policy["maxConcurrentTotal"] = 64
+        XCTAssertThrowsError(try plan(request(jobs: jobs, policy: policy), defaults: .init(maxConcurrentTotal: 1))) {
+            XCTAssertEqual($0 as? WorkloadValidationError, .invalidRequest)
+        }
     }
 
     func testScarcityCountsPoolsAndReserveUsesEveryWindow() throws {
@@ -257,6 +294,7 @@ final class WorkloadPlannerTests: XCTestCase {
         ]
         for data in malformed { XCTAssertThrowsError(try plan(data)) }
         for defaults in [WorkloadPolicy(minimumRemainingPercent: .nan), .init(maxConcurrentPerPool: 65),
+                         .init(maxConcurrentTotal: 0), .init(maxConcurrentTotal: 65),
                          .init(maxSpendUSD: .nan), .init(maxSpendUSD: -1)] {
             XCTAssertThrowsError(try defaults.validate())
             XCTAssertThrowsError(try plan(example("request"), defaults: defaults))

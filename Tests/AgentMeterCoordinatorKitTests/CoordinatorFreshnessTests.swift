@@ -228,6 +228,83 @@ final class CoordinatorFreshnessTests: XCTestCase {
         }
     }
 
+    func testTotalAcrossPoolsBothFormsAndDisableWithExistingHolds() throws {
+        var limited = try StatusJSON.decode(example("status-total-limit"))
+        try publish(limited)
+        try example("routing-preferences").write(to: file)
+        let queue = String(decoding: try example("routing-queue"), as: UTF8.self)
+        func checkFull(_ result: [String: Any], job: String, route: String) throws {
+            let decision = try XCTUnwrap(plan(result).decisions.first { $0.jobId == job })
+            XCTAssertEqual(decision.decision, "defer")
+            XCTAssertEqual(decision.blocked.first?.reasonCodes, ["total_slots_full"])
+            let guidance = try XCTUnwrap(result["retryGuidance"] as? [String: [String: [String: [String]]]])
+            XCTAssertEqual(guidance[job]?[route], ["actions": ["wait_for_slot"]])
+        }
+        for command in ["plan", "reserve"] {
+            let result = try perform(command, body: queue, preferences: true)
+            XCTAssertEqual(try plan(result).decisions.map(\.routeId), [nil, "build", nil])
+            try checkFull(result, job: "j3", route: "research")
+        }
+        let holds = ReservationLedger(directory: ledger)
+        let first = try XCTUnwrap(holds.reservations().first)
+        XCTAssertEqual(first.jobId, "j2")
+        let outside = """
+        {"queueVersion":1,"jobs":[{"jobId":"new","taskType":"coding","priority":1}],
+         "inFlight":[{"jobId":"outside","routeId":"build"}]}
+        """
+        limited.planningPolicy?.maxConcurrentTotal = 2
+        try publish(limited)
+        try checkFull(perform("reserve", body: outside, preferences: true), job: "new", route: "build")
+        let research = """
+        {"queueVersion":1,"jobs":[{"jobId":"research","taskType":"summarize","priority":1}],"inFlight":[]}
+        """
+        let next = try perform("reserve", body: research, preferences: true)
+        XCTAssertEqual(try plan(next).decisions.first?.routeId, "research")
+        limited.planningPolicy?.maxConcurrentTotal = 1
+        try publish(limited)
+        try example("bindings").write(to: file)
+        let other = request.replacingOccurrences(of: "j2", with: "other")
+        for command in ["plan", "reserve"] {
+            let full = try perform(command, body: other)
+            try checkFull(full, job: "other", route: "build")
+            XCTAssertEqual((full["targets"] as? [Any])?.count, 0)
+            XCTAssertEqual(try holds.reservations().count, 2)
+        }
+        try holds.release(id: first.id)
+        try checkFull(perform(body: other), job: "other", route: "build")
+        limited.planningPolicy?.maxConcurrentTotal = nil
+        try publish(limited)
+        let restored = try perform("reserve", body: other)
+        XCTAssertEqual((restored["reservations"] as? [Any])?.count, 2)
+        XCTAssertEqual(try holds.reservations().map(\.jobId), ["research", "j1", "other"])
+        XCTAssertEqual(steps, 0)
+    }
+
+    func testWaitRechecksTotalAfterAnotherPoolReservesAndReleaseRestoresCapacity() throws {
+        let limited = try StatusJSON.decode(example("status-total-limit"))
+        let research = """
+        {"queueVersion":1,"jobs":[{"jobId":"other","taskType":"summarize","priority":1}],"inFlight":[]}
+        """
+        let result = try perform("reserve") { _ in
+            try self.publish(limited)
+            try self.example("routing-preferences").write(to: self.file)
+            let winner = try self.perform("reserve", wait: nil, body: research, preferences: true)
+            XCTAssertEqual((winner["reservations"] as? [Any])?.count, 1)
+            try self.example("bindings").write(to: self.file)
+        }
+        XCTAssertEqual(steps, 1)
+        XCTAssertEqual((result["reservations"] as? [Any])?.count, 0)
+        XCTAssertEqual(try plan(result).decisions[1].blocked.first?.reasonCodes, ["total_slots_full"])
+        var staleJob = limited
+        staleJob.providers[0].asOf = base.addingTimeInterval(-300)
+        try publish(staleJob)
+        _ = try perform("reserve") { _ in XCTFail("Usage cannot free an outstanding slot") }
+        let holds = ReservationLedger(directory: ledger)
+        try holds.release(id: XCTUnwrap(holds.reservations().first?.id))
+        try publish(limited)
+        XCTAssertEqual(try plan(perform("reserve")).decisions.map(\.routeId), [nil, "build"])
+    }
+
     func testConcurrentReservationWinsDuringSleepAndStaleHoldStillCounts() throws {
         let other = request.replacingOccurrences(of: "j2", with: "other")
         let result = try perform("reserve") { step in

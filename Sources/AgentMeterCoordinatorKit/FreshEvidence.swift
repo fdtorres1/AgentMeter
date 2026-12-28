@@ -26,6 +26,9 @@ struct FreshEvidence {
 
     init(_ first: CoordinatorPlanning, snapshot: StatusSnapshot, active: [ReservationRecord], reserving: Bool) {
         let request = first.request, policy = first.policy
+        // New readings cannot free slots held by existing work. Queued
+        // selections can still change if a higher-priority route becomes fresh.
+        if let limit = policy.maxConcurrentTotal, active.count + request.inFlight.count >= limit { return }
         let routes = Dictionary(uniqueKeysWithValues: request.routes.map { ($0.routeId, $0) })
         let spent = (active.compactMap(\.maxCostUSD) + request.inFlight.compactMap(\.maxCostUSD)).reduce(0, +)
         let cap = min(policy.maxSpendUSD, active.compactMap(\.maxSpendUSD).min() ?? policy.maxSpendUSD)

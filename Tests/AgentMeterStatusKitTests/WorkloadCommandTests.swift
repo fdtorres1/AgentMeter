@@ -67,6 +67,7 @@ final class WorkloadCommandTests: XCTestCase {
         XCTAssertEqual(snapshot.schemaVersion, 1)
         XCTAssertEqual(try StatusJSON.decode(StatusJSON.encode(snapshot)), snapshot)
         let policy = try XCTUnwrap(snapshot.planningPolicy)
+        XCTAssertEqual(policy.maxConcurrentTotal, 2)
         XCTAssertEqual(policy.maxSpendUSD, Decimal(125) / 100)
         let paid = """
         {"requestVersion":1,"routes":[{"routeId":"api","providerId":"openrouter","pool":"wallet"}],
@@ -77,6 +78,16 @@ final class WorkloadCommandTests: XCTestCase {
         let allowed = try decode(run(Data(paid.utf8), against: file))
         XCTAssertEqual(allowed.decisions.first?.routeId, "api")
         XCTAssertEqual(allowed.decisions.first?.maxCostUSD, Decimal(124) / 100)
+        let limited = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: limited) }
+        var copy = snapshot
+        copy.planningPolicy?.maxConcurrentTotal = 1
+        try StatusJSON.encode(copy).write(to: limited)
+        let full = try decode(run(Data(paid.utf8), against: limited))
+        XCTAssertEqual(full.decisions.first?.blocked.first?.reasonCodes, ["total_slots_full"])
+        copy.planningPolicy?.maxConcurrentTotal = 65
+        try StatusJSON.encode(copy).write(to: limited)
+        XCTAssertTrue(try run(Data(paid.utf8), against: limited).stderr?.contains("snapshot_invalid") == true)
         for text in [paid.replacingOccurrences(of: "1.24", with: "1.25"),
                      paid.replacingOccurrences(of: "true", with: "false")] {
             XCTAssertEqual(try decode(run(Data(text.utf8), against: file)).decisions.first?.decision, "defer")

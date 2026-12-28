@@ -12,6 +12,7 @@ package struct CLICapabilities: Encodable {
         let maxEligibilityEntries = WorkloadRequest.maxEligibilityEntries
         let maxEligibleRoutesPerJob = WorkloadRequest.maxRoutes
         let maxConcurrentPerPool = WorkloadPolicy.maxSupportedConcurrency
+        let maxConcurrentTotal = WorkloadPolicy.maxSupportedConcurrency
         let maxCostUSD = WorkloadRequest.maxCostUSD
         let maxPriority = WorkloadRequest.maxPriority
         let maxIdentifierBytes = WorkloadRequest.maxIdentifierBytes

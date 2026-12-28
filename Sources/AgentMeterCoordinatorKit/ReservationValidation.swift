@@ -130,7 +130,9 @@ extension ReservationProposal {
             try used.add(job: decision.jobId, key: key, funding: pool.funding, cost: decision.maxCostUSD,
                          limit: policy.maxConcurrentPerPool, cap: metered ? policy.maxSpendUSD : nil)
             let amounts = used.amounts
-            guard amounts.slots[key, default: 0] <= amounts.limits[key, default: 0] else {
+            // Check only new claims. A lower setting must not invalidate existing holds.
+            guard policy.maxConcurrentTotal.map({ used.jobs.count <= $0 }) ?? true,
+                  amounts.slots[key, default: 0] <= amounts.limits[key, default: 0] else {
                 throw ReservationError.full
             }
             if metered {

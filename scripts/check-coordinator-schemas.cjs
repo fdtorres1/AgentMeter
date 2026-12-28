@@ -65,6 +65,9 @@ function examples() {
     bad("routing-queue", input["routing-queue"], x => x.jobs[0].maxCostUSD = 0.001);
     bad("routing-queue", input["routing-queue"], x => x.jobs[0].priority = 1000001);
     bad("workload-request", input["workload-request"], x => x.jobs = []);
+    for (const name of ["workload-request", "routing-queue"]) {
+        bad(name, input[name], x => x.policy = { maxConcurrentTotal: 64 });
+    }
     bad("t3-catalog", input["t3-catalog"], x => x.providers[0].canRunChildTask = "yes");
     bad("t3-catalog", input["t3-catalog"], x => x.providers[0].omittedModels = -1);
     bad("t3-verification", input["t3-verification"], x => x.profiles[0].funding = "metered");

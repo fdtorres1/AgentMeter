@@ -56,7 +56,8 @@ final class CLIDiscoveryTests: XCTestCase {
         XCTAssertEqual(object["workloadLimits"] as? [String: Int], [
             "maxRequestBytes": 524_288, "maxRoutes": 128, "maxJobs": 512, "maxInFlight": 512,
             "maxEligibilityEntries": 8_192, "maxEligibleRoutesPerJob": 128,
-            "maxConcurrentPerPool": 64, "maxCostUSD": 1_000_000, "maxPriority": 1_000_000,
+            "maxConcurrentPerPool": 64, "maxConcurrentTotal": 64,
+            "maxCostUSD": 1_000_000, "maxPriority": 1_000_000,
             "maxIdentifierBytes": 64, "maxProviderIDBytes": 128, "maxNumericLiteralBytes": 16,
             "maxJSONDepth": 4
         ])

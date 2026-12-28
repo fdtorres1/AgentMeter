@@ -42,6 +42,7 @@ Top-level object:
 | `appVersion` | `String` | AgentMeter app version |
 | `providers` | `[ProviderStatus]` | Visible providers, in display order |
 | `planningPolicy` | `WorkloadPolicy?` | Local batch preferences, as configured in Settings → General → Planning preferences |
+| `planningPolicy.maxConcurrentTotal` | `Int?` | Optional local maximum across included and paid pools, 1–64. Omitted when off, including upgrades. Requests cannot change it. |
 
 The optional policy uses the [workload policy fields](WORKLOAD_PLANNING.md#preferences).
 A missing policy uses the initial defaults and disables paid suggestions.
@@ -376,7 +377,7 @@ agentmeter schema workload-response
 | `commands` | Command tokens mapped to lists of supported argument forms. An empty argument list means the command can run by itself. Substitute a listed schema name for `<name>` and a nonnegative integer for `<seconds>`. The literal `-` means stdin. Use the listed forms as written. |
 | `schemas` | Exact, case-sensitive names accepted by `agentmeter schema`. |
 | `schemaVersions` | Look up each exported name directly. `recommendation` and `workload-response` use `recommendationVersion`. `workload-request` uses `requestVersion`. The extra `status` entry gives the snapshot's `schemaVersion`. Only names in `schemas` are exportable. |
-| `workloadLimits` | Request size in bytes, maximum route, job and active assignment counts, and eligibility bounds per job and per request. Also reports the concurrency ceiling per pool, the USD ceiling for cost bounds and policy caps, the positive endpoint of the symmetric priority range, and byte and nesting limits. These are validation bounds. See the [workload interface](WORKLOAD_PLANNING.md) for request rules and authorization. |
+| `workloadLimits` | Request size in bytes, maximum route, job and active assignment counts, and eligibility bounds per job and per request. Also reports the per-pool and Settings-only total concurrency ceilings, the USD ceiling for cost bounds and policy caps, the positive endpoint of the symmetric priority range, and byte and nesting limits. These are validation bounds. See the [workload interface](WORKLOAD_PLANNING.md) for request rules and authorization. |
 | `discovery` | `offline` and `readOnly` describe these discovery commands. |
 | `recommendations` | `advisory` and `readOnly` describe recommendation and planning commands. `executesJobs`, `spendsMoney`, and `reservesCapacity` are false. The coordinator enforces capacity and spending decisions. |
 

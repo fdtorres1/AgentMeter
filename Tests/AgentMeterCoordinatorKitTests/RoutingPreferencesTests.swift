@@ -171,6 +171,7 @@ final class RoutingPreferencesTests: XCTestCase {
             (queue().replacingOccurrences(of: #""priority":1"#, with: #""priority":1, "maxCostUSD":0.0100000000000001"#),
              .invalidQueue),
             (queue(extra: #","policy":{"maxConcurrentPerPool":65}"#), .invalidPolicy),
+            (queue(extra: #","policy":{"maxConcurrentTotal":64}"#), .invalidQueue),
             (queue(extra: #","routeCosts":[{"routeId":"build","maxCostUSD":0.16},{"routeId":"build","maxCostUSD":0.16}]"#),
              .invalidRouteCost),
             (queue(extra: #","policy":{"maxSpendUSD":0,"finish":"private"}"#), .invalidQueue),

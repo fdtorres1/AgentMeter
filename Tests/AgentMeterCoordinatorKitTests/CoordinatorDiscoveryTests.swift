@@ -192,6 +192,9 @@ final class CoordinatorDiscoveryTests: XCTestCase {
         let deferred = try run(plan, Data(contentsOf: file("workload-request")), status: exhausted)
         XCTAssertTrue(try XCTUnwrap(deferred.stdout).contains("recheckAfter"))
         fixtures["planning-response", default: []].append(try json(deferred.stdout))
+        let limited = try run(plan, Data(contentsOf: file("workload-request")), status: file("status-total-limit"))
+        XCTAssertTrue(try XCTUnwrap(limited.stdout).contains("total_slots_full"))
+        fixtures["planning-response", default: []].append(try json(limited.stdout))
         let missing = directory.appendingPathComponent("missing")
         let failures = [
             try run(["schema", "missing"], Data(), status: missing),

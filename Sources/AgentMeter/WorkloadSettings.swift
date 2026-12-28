@@ -14,6 +14,16 @@ struct WorkloadSettingsDraft {
         amount = value > 0 ? NSDecimalString(&value, locale) : ""
     }
 
+    var limitsTotal: Bool {
+        get { policy.maxConcurrentTotal != nil }
+        set { policy.maxConcurrentTotal = newValue ? totalLimit : nil }
+    }
+
+    var totalLimit: Int {
+        get { policy.maxConcurrentTotal ?? 1 }
+        set { policy.maxConcurrentTotal = newValue }
+    }
+
     var validated: WorkloadPolicy? {
         var result = policy
         if policy.allowMetered {
@@ -38,67 +48,68 @@ struct WorkloadSettings: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: WorkloadSettingsDraft
     private let save: (WorkloadPolicy) -> Void
+    private let localize: (String.LocalizationValue) -> String
+    private let limits = 1...WorkloadPolicy.maxSupportedConcurrency
 
-    init(policy: WorkloadPolicy, save: @escaping (WorkloadPolicy) -> Void) {
-        _draft = State(initialValue: WorkloadSettingsDraft(policy: policy))
+    init(policy: WorkloadPolicy, locale: Locale = .current,
+         localize: @escaping (String.LocalizationValue) -> String = L,
+         save: @escaping (WorkloadPolicy) -> Void) {
+        _draft = State(initialValue: WorkloadSettingsDraft(policy: policy, locale: locale))
+        self.localize = localize
         self.save = save
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(L("Workload planning")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                hint(L("These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request."))
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(localize("Workload planning")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Divider()
-            Toggle(L("Prefer included quota"), isOn: $draft.policy.preferSubscriptions)
-            Toggle(L("Prefer earlier resets"), isOn: $draft.policy.prioritizeExpiringQuota)
+            Toggle(localize("Prefer included quota"), isOn: $draft.policy.preferSubscriptions)
+            Toggle(localize("Prefer earlier resets"), isOn: $draft.policy.prioritizeExpiringQuota)
             Stepper(value: $draft.policy.minimumRemainingPercent, in: 0...100) {
                 HStack {
-                    Text(L("Minimum remaining per window"))
+                    Text(localize("Minimum remaining per window"))
                     Spacer()
                     Text(reserveLabel).monospacedDigit()
                 }
             }
-            .accessibilityLabel(L("Minimum remaining per window"))
+            .accessibilityLabel(localize("Minimum remaining per window"))
             .accessibilityValue(reserveLabel)
             VStack(alignment: .leading, spacing: 5) {
-                Stepper(value: $draft.policy.maxConcurrentPerPool, in: 1...64) {
-                    HStack {
-                        Text(L("Concurrent jobs per pool"))
-                        Spacer()
-                        Text(draft.policy.maxConcurrentPerPool, format: .number).monospacedDigit()
-                    }
+                workerLimit(localize("Concurrent jobs per pool"), value: $draft.policy.maxConcurrentPerPool)
+                hint(localize("Profiles that share a quota count together. Agents can adjust this limit per request."))
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                Toggle(localize("Limit total workers across all pools"), isOn: $draft.limitsTotal)
+                if draft.limitsTotal {
+                    workerLimit(localize("Maximum total workers"), value: $draft.totalLimit)
                 }
-                .accessibilityLabel(L("Concurrent jobs per pool"))
-                .accessibilityValue(draft.policy.maxConcurrentPerPool.formatted())
-                hint(L("Count running jobs toward the limit. Profiles that share a quota count together."))
+                hint(localize("Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots."))
             }
             Divider()
             VStack(alignment: .leading, spacing: 8) {
-                Toggle(L("Allow paid suggestions"), isOn: $draft.policy.allowMetered)
+                Toggle(localize("Allow paid suggestions"), isOn: $draft.policy.allowMetered)
                 if draft.policy.allowMetered {
-                    LabeledContent(L("Maximum per plan (USD)")) {
+                    LabeledContent(localize("Maximum per plan (USD)")) {
                         TextField("", text: $draft.amount)
-                            .accessibilityLabel(L("Maximum per plan (USD)"))
+                            .accessibilityLabel(localize("Maximum per plan (USD)"))
                             .multilineTextAlignment(.trailing)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 120)
                     }
                     if draft.validated == nil {
-                        Label(L("Enter an amount from 0.01 to 1,000,000 USD with up to two decimal places."),
+                        Label(localize("Enter an amount from 0.01 to 1,000,000 USD with up to two decimal places."),
                               systemImage: "exclamationmark.triangle")
                             .font(.caption)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                hint(L("Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending."))
+                hint(localize("Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending."))
             }
             HStack {
                 Spacer()
-                Button(L("Cancel")) { dismiss() }
+                Button(localize("Cancel")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button(L("Save")) {
+                Button(localize("Save")) {
                     guard let policy = draft.validated else { return }
                     save(policy)
                     dismiss()
@@ -112,7 +123,19 @@ struct WorkloadSettings: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var reserveLabel: String { L("\(Int(draft.policy.minimumRemainingPercent))%") }
+    private var reserveLabel: String { localize("\(Int(draft.policy.minimumRemainingPercent))%") }
+
+    private func workerLimit(_ label: String, value: Binding<Int>) -> some View {
+        Stepper(value: value, in: limits) {
+            HStack {
+                Text(label)
+                Spacer()
+                Text(value.wrappedValue, format: .number).monospacedDigit()
+            }
+        }
+        .accessibilityLabel(label)
+        .accessibilityValue(value.wrappedValue.formatted())
+    }
 
     private func hint(_ text: String) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary)

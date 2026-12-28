@@ -28,6 +28,14 @@ additional work in `inFlight`. A job must occur once across the ledger, that
 list and the queue. Each coordinator must keep reporting outside work until
 it ends. To make a commitment visible across processes, reserve it here.
 
+With the optional [total worker limit](WORKLOAD_PLANNING.md#limit-total-workers),
+each hold, outside job and new claim uses one slot across all pools. The
+coordinator applies the current snapshot's `maxConcurrentTotal` under the
+writer lock and checks the count again before accepting a batch. Carry
+that value unchanged into the effective policy. It is never stored on a
+hold. Lowering the limit cannot invalidate existing holds, and disabling
+it leaves their per-pool and paid constraints in force.
+
 Check `validUntil` again before launch. On expiry, stop and replan with fresh
 evidence. **A deadline never releases a slot or money.** Release only after
 confirming the job finished, was cancelled, or never started. If the process

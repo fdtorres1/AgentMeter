@@ -382,8 +382,8 @@
 	<string>No se pudo leer el uso local de Claude Code. Ejecuta /usage en Claude Code.</string>
 	<key>Count direction</key>
 	<string>Dirección del conteo</string>
-	<key>Count running jobs toward the limit. Profiles that share a quota count together.</key>
-	<string>Las tareas en curso cuentan para el límite. Los perfiles que comparten cuota se cuentan juntos.</string>
+	<key>Counts reported work, including paid jobs. Coordinators also count this user’s local reservations. Running jobs keep their slots.</key>
+	<string>Cuenta las tareas declaradas, incluidas las de pago. Los coordinadores también cuentan las reservas locales de este usuario. Las tareas en curso conservan su cupo.</string>
 	<key>Credits</key>
 	<string>Créditos</string>
 	<key>Ctx %@</key>
@@ -572,6 +572,8 @@
 	<string>Probablemente fría</string>
 	<key>Likely warm</key>
 	<string>Probablemente activa</string>
+	<key>Limit total workers across all pools</key>
+	<string>Limitar el total de agentes en todas las cuotas</string>
 	<key>Limited history. Waiting for a new completed request.</key>
 	<string>Historial limitado. A la espera de una nueva solicitud completada.</string>
 	<key>Limited key</key>
@@ -598,6 +600,8 @@
 	<string>Máximo por plan (USD)</string>
 	<key>Maximum total cost (USD)</key>
 	<string>Costo máximo total (USD)</string>
+	<key>Maximum total workers</key>
+	<string>Máximo total de agentes</string>
 	<key>Measured reuse</key>
 	<string>Reutilización medida</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
@@ -774,6 +778,8 @@
 	<string>Perfiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Los perfiles de cada grupo tienen el mismo correo de inicio de sesión y podrían compartir un límite de uso. Para ocultar un perfil, selecciona Desactivado en su modo.</string>
+	<key>Profiles that share a quota count together. Agents can adjust this limit per request.</key>
+	<string>Los perfiles que comparten cuota se cuentan juntos. Los agentes pueden ajustar este límite en cada solicitud.</string>
 	<key>Provider checked %@</key>
 	<string>Proveedor consultado %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
@@ -956,8 +962,6 @@
 	<string>Pool del equipo</string>
 	<key>The key was rejected by Venice.</key>
 	<string>Venice rechazó la clave.</string>
-	<key>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</key>
-	<string>Estos valores ayudan a los agentes locales a repartir tareas. Los agentes pueden ajustar las preferencias de cuota en cada solicitud.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>Estos cupos siguen reservados. Confirma el resultado de las tareas antes de liberarlos.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>

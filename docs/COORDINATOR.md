@@ -89,6 +89,24 @@ to protect a shared pool or favor included quota whose limiting windows
 reset soon. Supply it to both `plan` and `reserve`. The optional
 `quotaPolicy.pools` explains the ordering and floors by `poolKey`.
 
+## Total workers across pools
+
+Both routing formats respect the optional [total worker limit](WORKLOAD_PLANNING.md#limit-total-workers)
+from Planning preferences. For a synthetic example, use the
+[limited snapshot](coordinator/status-total-limit.json) with the
+[preferences](coordinator/routing-preferences.json) and
+[queue](coordinator/routing-queue.json) at the snapshot time. Each pool
+allows two workers, but the total is one. Only `j2` gets a target.
+The other jobs show `total_slots_full` and `wait_for_slot`, including
+`j3` on the unused research pool. Run this example with
+`swift test --filter CoordinatorFreshnessTests.testTotalAcrossPools`.
+
+The total includes outstanding holds and declared outside work. A preview
+leaves those counts unchanged. Admission checks them again under the writer
+lock using the latest snapshot. After a confirmed completion, release the
+hold or update the outside work list, then replan. `--wait-for-fresh` waits
+for evidence only. It does not queue for a free worker.
+
 ## Waiting for fresh evidence
 
 Both commands return immediately by default. To allow an automatic update

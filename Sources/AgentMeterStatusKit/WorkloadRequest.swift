@@ -2,12 +2,14 @@ import Foundation
 
 /// Local preferences. Paid proposals additionally require explicit per-request consent.
 public struct WorkloadPolicy: Codable, Equatable, Sendable {
-    static let maxSupportedConcurrency = 64
+    package static let maxSupportedConcurrency = 64
 
     public var preferSubscriptions: Bool
     public var prioritizeExpiringQuota: Bool
     public var minimumRemainingPercent: Double
     public var maxConcurrentPerPool: Int
+    /// Settings only. Absence leaves the shared pools independent.
+    public var maxConcurrentTotal: Int?
     public var allowMetered: Bool
     public var maxSpendUSD: Decimal
 
@@ -16,6 +18,7 @@ public struct WorkloadPolicy: Codable, Equatable, Sendable {
         prioritizeExpiringQuota: Bool = true,
         minimumRemainingPercent: Double = 10,
         maxConcurrentPerPool: Int = 1,
+        maxConcurrentTotal: Int? = nil,
         allowMetered: Bool = false,
         maxSpendUSD: Decimal = 0
     ) {
@@ -23,6 +26,7 @@ public struct WorkloadPolicy: Codable, Equatable, Sendable {
         self.prioritizeExpiringQuota = prioritizeExpiringQuota
         self.minimumRemainingPercent = minimumRemainingPercent
         self.maxConcurrentPerPool = maxConcurrentPerPool
+        self.maxConcurrentTotal = maxConcurrentTotal
         self.allowMetered = allowMetered
         self.maxSpendUSD = maxSpendUSD
     }
@@ -30,6 +34,7 @@ public struct WorkloadPolicy: Codable, Equatable, Sendable {
     public func validate() throws {
         guard (0...100).contains(minimumRemainingPercent),
               (1...Self.maxSupportedConcurrency).contains(maxConcurrentPerPool),
+              maxConcurrentTotal.map({ (1...Self.maxSupportedConcurrency).contains($0) }) ?? true,
               maxSpendUSD == 0 || WorkloadRequest.validCost(maxSpendUSD) else {
             throw WorkloadValidationError.invalidPolicy
         }
@@ -105,6 +110,7 @@ package struct WorkloadRequest: Decodable {
             prioritizeExpiringQuota: policy?.prioritizeExpiringQuota ?? defaults.prioritizeExpiringQuota,
             minimumRemainingPercent: policy?.minimumRemainingPercent ?? defaults.minimumRemainingPercent,
             maxConcurrentPerPool: policy?.maxConcurrentPerPool ?? defaults.maxConcurrentPerPool,
+            maxConcurrentTotal: defaults.maxConcurrentTotal,
             allowMetered: policy?.allowMetered == true && defaults.allowMetered,
             maxSpendUSD: policy?.maxSpendUSD ?? 0
         )
