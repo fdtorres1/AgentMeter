@@ -1,0 +1,10 @@
+{
+  "queueVersion": 1,
+  "policy": { "prioritizeExpiringQuota": false },
+  "jobs": [
+    { "jobId": "j1", "taskType": "coding", "priority": 1 },
+    { "jobId": "j2", "taskType": "coding", "priority": 3 },
+    { "jobId": "j3", "taskType": "research", "priority": 2 }
+  ],
+  "inFlight": []
+}

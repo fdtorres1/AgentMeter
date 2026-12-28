@@ -20,6 +20,8 @@ package enum CoordinatorCommand {
     Usage:
       agentmeter-coordinator plan --json --bindings FILE --request - < request.json
       agentmeter-coordinator reserve --json --bindings FILE --request - < request.json
+      agentmeter-coordinator routes discover --catalog FILE|- --json
+      agentmeter-coordinator preferences generate --catalog FILE|- --verified FILE --json
       agentmeter-coordinator preferences example
       agentmeter-coordinator preferences validate --preferences FILE --json
       agentmeter-coordinator plan --json --preferences FILE --request - < queue.json
@@ -32,6 +34,10 @@ package enum CoordinatorCommand {
     Use a v1 workload request and an operator-verified bindingsVersion 1 file.
     Each binding needs routeId, providerId, pool, instanceId and model.
     Or use a preferencesVersion 1 file with routes and per-task allowlists.
+    Discover candidates from a T3 orchestrator_capabilities structuredContent
+    export. Use --catalog - for stdin. Generate preferences only from a
+    verificationVersion 1 file confirming profiles, funding, pools and tasks.
+    Both commands read offline and print JSON. See docs/T3_ROUTE_DISCOVERY.md.
     With --preferences, supply queueVersion 1, jobs (jobId, taskType, priority)
     and inFlight. Each job can narrow its saved list with eligibleRouteIds.
     Check the exact instance and model in T3 before relying on a target.
@@ -70,6 +76,9 @@ package enum CoordinatorCommand {
                           stderr: nil)
         }
         do {
+            if arguments.starts(with: ["routes", "discover"]) || arguments.starts(with: ["preferences", "generate"]) {
+                return try discoverRoutes(arguments, input: input)
+            }
             if arguments == ["preferences", "example"] {
                 let example = String(decoding: RoutingPreferences.examplePreferences.dropLast(), as: UTF8.self)
                 return Result(exitCode: 0, stdout: example, stderr: nil)
@@ -173,6 +182,8 @@ package enum CoordinatorCommand {
             guard let preview = selection else { throw ReservationError.commitUnconfirmed }
             return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets,
                                                   retryGuidance: preview.retryGuidance))
+        } catch let failure as T3RouteError {
+            return .failure(failure.rawValue, exit: failure == .unsupportedVerificationVersion ? 5 : 1)
         } catch let failure as RoutingPreferencesError {
             let unsupported = failure == .unsupportedPreferencesVersion || failure == .unsupportedQueueVersion
             return .failure(failure.rawValue, exit: unsupported ? 5 : 1)
@@ -213,6 +224,43 @@ package enum CoordinatorCommand {
     private static func readPreferences(_ path: String) throws -> Data {
         try readFile(path, limit: RoutingPreferences.maxInputBytes, unreadable: CoordinatorFailure.unreadablePreferences,
                      oversized: RoutingPreferencesError.preferencesTooLarge)
+    }
+
+    private static func discoverRoutes(_ arguments: [String], input: FileHandle) throws -> Result {
+        let generate = arguments.first == "preferences"
+        var args = arguments.dropFirst(2).makeIterator()
+        var catalog: String?
+        var verified: String?
+        var json = false
+        let invalid = CoordinatorFailure.invalidArguments
+        while let flag = args.next() {
+            switch flag {
+            case "--catalog" where catalog == nil:
+                guard let path = args.next(), !path.isEmpty, path == "-" || !path.hasPrefix("-") else { throw invalid }
+                catalog = path
+            case "--verified" where generate && verified == nil:
+                guard let path = args.next(), !path.isEmpty, !path.hasPrefix("-") else { throw invalid }
+                verified = path
+            case "--json" where !json:
+                json = true
+            default:
+                throw invalid
+            }
+        }
+        guard let catalog, json, !generate || verified != nil else { throw invalid }
+        let limit = T3CapabilityCatalog.maxBytes
+        let unreadable = T3RouteError.catalogUnreadable
+        let oversized = T3RouteError.catalogTooLarge
+        let bytes = try catalog == "-"
+            ? read(input, limit: limit, unreadable: unreadable, oversized: oversized)
+            : readFile(catalog, limit: limit, unreadable: unreadable, oversized: oversized)
+        let inventory = try T3CapabilityCatalog.discover(bytes)
+        guard let verified else { return try success(inventory) }
+        let confirmations = try readFile(verified, limit: T3RouteVerification.maxBytes,
+                                         unreadable: T3RouteError.verificationUnreadable,
+                                         oversized: T3RouteError.verificationTooLarge)
+        let output = try T3RouteVerification.generate(catalog: inventory, verified: confirmations)
+        return Result(exitCode: 0, stdout: String(decoding: output, as: UTF8.self), stderr: nil)
     }
 
     private enum RoutingSource { case bindings(String), preferences(String) }

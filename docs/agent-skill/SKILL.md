@@ -151,7 +151,12 @@ recommended decisions in `plan` by both job and route ID. Never dispatch
 a deferred job. A preview grants no authorization to run work or spend.
 
 For recurring tasks, `agentmeter-coordinator preferences example` prints a
-sample. Replace the synthetic workers with verified routes. Check the file
+sample. To use a T3 capability export, run
+`agentmeter-coordinator routes discover --catalog FILE --json`. Confirm the
+exact account, funding, pool and task allowlist independently before running
+`agentmeter-coordinator preferences generate --catalog FILE --verified FILE --json`.
+Use the `structuredContent` object as the catalog. The coordinator reads it
+offline and prints preferences without granting spending authority. Check the file
 with `agentmeter-coordinator preferences validate --preferences FILE --json`.
 Use `--preferences FILE` in place of `--bindings FILE` and send
 `{"queueVersion":1,"jobs":[{"jobId":"j1","taskType":"coding","priority":1}],"inFlight":[]}`

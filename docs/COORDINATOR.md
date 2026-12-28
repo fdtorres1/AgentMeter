@@ -74,6 +74,8 @@ reset is later. The complete `targets` array is
 For recurring job types, use [routing preferences](ROUTING_PREFERENCES.md)
 with `--preferences FILE` instead of `--bindings FILE`. Both `plan` and
 `reserve` accept this format. The saved file grants no spending authority.
+You can [discover candidate routes from a T3 export](T3_ROUTE_DISCOVERY.md)
+and generate preferences after confirming each binding and task allowlist.
 
 ## Waiting for fresh evidence
 
@@ -139,8 +141,7 @@ bindings and snapshot. The helper rejects final symlinks and snapshots over
   Supply a concrete model. The helper rejects `auto`, `default` and `unknown`
   even after a vendor prefix. Verify that other IDs cannot select a model
   dynamically. Use unprefixed family IDs for Claude and Antigravity.
-- The helper cannot verify an operator's attestation or discover new model
-  names. It checks the following scope constraints before planning, including
+- The helper checks the following scope constraints before planning, including
   for alternatives and active work. It preserves the original ID spelling.
 
 | Profile and pool | Model scope assumed by this preview |
