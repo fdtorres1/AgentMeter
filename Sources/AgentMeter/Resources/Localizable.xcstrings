@@ -1,6 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Local reservations": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Local reservations"}},"es":{"stringUnit":{"state":"translated","value":"Reservas locales"}}}},
+    "Slots held": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Slots held"}},"es":{"stringUnit":{"state":"translated","value":"Cupos reservados"}}}},
+    "Maximum total cost (USD)": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Maximum total cost (USD)"}},"es":{"stringUnit":{"state":"translated","value":"Costo máximo total (USD)"}}}},
+    "Expired recommendations": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Expired recommendations"}},"es":{"stringUnit":{"state":"translated","value":"Recomendaciones vencidas"}}}},
+    "These slots stay reserved. Check job outcomes before releasing them.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"These slots stay reserved. Check job outcomes before releasing them."}},"es":{"stringUnit":{"state":"translated","value":"Estos cupos siguen reservados. Confirma el resultado de las tareas antes de liberarlos."}}}},
+    "Can’t read reservations. Retrying automatically.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Can’t read reservations. Retrying automatically."}},"es":{"stringUnit":{"state":"translated","value":"No se pueden leer las reservas. Se volverá a intentar automáticamente."}}}},
+    "No local reservations.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"No local reservations."}},"es":{"stringUnit":{"state":"translated","value":"No hay reservas locales."}}}},
     "Planning preferences…": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Planning preferences…"}},"es":{"stringUnit":{"state":"translated","value":"Preferencias de planificación…"}}}},
     "Workload planning": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Workload planning"}},"es":{"stringUnit":{"state":"translated","value":"Planificación del trabajo"}}}},
     "These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.": {"localizations":{"en":{"stringUnit":{"state":"translated","value":"These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request."}},"es":{"stringUnit":{"state":"translated","value":"Estos valores ayudan a los agentes locales a repartir tareas. Los agentes pueden ajustar las preferencias de cuota en cada solicitud."}}}},

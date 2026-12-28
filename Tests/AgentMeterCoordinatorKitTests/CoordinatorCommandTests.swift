@@ -106,6 +106,32 @@ final class CoordinatorCommandTests: XCTestCase {
         XCTAssertEqual(result.stderr, #"{"coordinatorVersion":1,"error":{"code":"\#(code)"}}"#)
     }
 
+    func testReconciliationFlagsAndBoundedWireFormat() throws {
+        let flags = ["reconcile", "--apply", "--request", "-", "--json"]
+        for bad in [flags + ["--apply"], flags + ["--json"], flags + ["--request", "-"],
+                    flags + ["--bindings", "FILE"], ["reconcile", "--request", "-"],
+                    ["reconcile", "--json", "--request", "FILE"], ["reconcile", "--json"],
+                    ["release", "--json", "--apply"]] {
+            check(try run(flags: bad), "invalid_arguments")
+        }
+        let row = #"{"jobId":"job","reservationId":"12FA0F2B-81BD-4561-AFA8-A4B83A1B0F25","outcome":"cancelled"}"#
+        func batch(_ rows: String, version: Int = 1) -> Data {
+            Data(#"{"outcomesVersion":\#(version),"outcomes":[\#(rows)]}"#.utf8)
+        }
+        for invalid in ["", row + ",", row.replacingOccurrences(of: "12FA", with: "12fa"),
+                        row.replacingOccurrences(of: "job\"", with: #"j\u006fb""#),
+                        row.replacingOccurrences(of: "{", with: #"{"outcome":"running","#),
+                        row.replacingOccurrences(of: "{", with: #"{"secret":"private","#),
+                        Array(repeating: row, count: 513).joined(separator: ",")] {
+            check(try run(request: batch(invalid), flags: flags), "invalid_outcomes")
+        }
+        check(try run(request: batch(row, version: 2), flags: flags), "unsupported_outcomes_version", 5)
+        let full = batch(Array(repeating: row, count: 512).joined(separator: ","))
+        let limit = full + Data(repeating: 32, count: 131_072 - full.count)
+        XCTAssertEqual(try run(request: limit, flags: flags).exitCode, 0)
+        check(try run(request: limit + Data([32]), flags: flags), "outcomes_too_large")
+    }
+
     func testStrictArgumentsAndSafeFailures() throws {
         let bindings = try example("bindings")
         for flags in [

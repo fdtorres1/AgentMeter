@@ -186,6 +186,8 @@
 	<string>Cache read tokens</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
+	<key>Can’t read reservations. Retrying automatically.</key>
+	<string>Can’t read reservations. Retrying automatically.</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
 	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
@@ -356,6 +358,8 @@
 	<string>Execution</string>
 	<key>Expected usage %@</key>
 	<string>Expected usage %@</string>
+	<key>Expired recommendations</key>
+	<string>Expired recommendations</string>
 	<key>Expiring</key>
 	<string>Expiring</string>
 	<key>Failed to parse Venice response: %@</key>
@@ -456,6 +460,8 @@
 	<string>Limited key</string>
 	<key>Loading session context…</key>
 	<string>Loading session context…</string>
+	<key>Local reservations</key>
+	<string>Local reservations</string>
 	<key>Login command copied</key>
 	<string>Login command copied</string>
 	<key>Looking for profiles…</key>
@@ -470,6 +476,8 @@
 	<string>Marks today as the date you verified this renewal on your billing platform.</string>
 	<key>Maximum per plan (USD)</key>
 	<string>Maximum per plan (USD)</string>
+	<key>Maximum total cost (USD)</key>
+	<string>Maximum total cost (USD)</string>
 	<key>Measured reuse</key>
 	<string>Measured reuse</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
@@ -504,6 +512,8 @@
 	<string>No completed request available.</string>
 	<key>No fresh usable quota with a known reset.</key>
 	<string>No fresh usable quota with a known reset.</string>
+	<key>No local reservations.</key>
+	<string>No local reservations.</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No new sources found, or the source limit was reached.</string>
 	<key>No providers to check</key>
@@ -724,6 +734,8 @@
 	<string>Shows your 5-hour and token quotas.</string>
 	<key>Sign in to this account in the Codex CLI.</key>
 	<string>Sign in to this account in the Codex CLI.</string>
+	<key>Slots held</key>
+	<string>Slots held</string>
 	<key>Some checks failed · %@</key>
 	<string>Some checks failed · %@</string>
 	<key>Source</key>
@@ -760,6 +772,8 @@
 	<string>The key was rejected by Venice.</string>
 	<key>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</key>
 	<string>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</string>
+	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
+	<string>These slots stay reserved. Check job outcomes before releasing them.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>

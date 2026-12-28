@@ -12,6 +12,8 @@ provider state or spends money. A dry run grants no capacity. The read-only
 | `agentmeter-coordinator reserve --json --bindings FILE --request -` | Replan under the lock. Commit all selected jobs together and return the newly created IDs. Deferred jobs receive no hold. |
 | `agentmeter-coordinator reservations --json` | Inspect active rows without creating files. |
 | `agentmeter-coordinator release --json --id ID` | Remove exactly one active reservation by its returned UUID, including after cancellation. An unknown ID fails. |
+| `agentmeter-coordinator reconcile --json --request -` | Preview a batch of execution reports against the current holds. |
+| `agentmeter-coordinator reconcile --json --request - --apply` | Recheck under the writer lock and release all confirmed matches in one replacement. |
 
 `reserve` returns `coordinatorVersion: 1`, `dryRun: false`, `plan`, `targets`,
 [`retryGuidance`](RETRY_GUIDANCE.md) and `reservations` containing only newly held jobs, possibly none. Check that
@@ -32,6 +34,72 @@ confirming the job finished, was cancelled, or never started. If the process
 died or its acknowledgement was lost, inspect the ledger and reconcile the
 job ID with the execution system before retrying. Never assume an interrupted
 call failed. A release does not cancel a worker or refund any charges.
+
+## Reconcile a batch
+
+Keep the `jobId` and `id` returned by `reserve` together in the execution
+system. Report that original `id` as `reservationId`. Never look up a new ID
+by job name to fill in a missing value. A later job can reuse the name.
+Only report `cancelled` after cancellation is confirmed. A cancellation
+request, lost connection or worker timeout leaves the outcome uncertain.
+
+Use the [synthetic example](coordinator/outcomes.json) as a format guide.
+Supply only verified reports from the execution system. Neither operation
+requires T3, a snapshot, bindings or a running app.
+
+```sh
+agentmeter-coordinator reconcile --json --request - < outcomes.json
+# Review each result against the same input before authorizing changes.
+agentmeter-coordinator reconcile --json --request - --apply < outcomes.json
+agentmeter-coordinator reservations --json
+```
+
+Send one JSON object containing `outcomesVersion` 1 and an `outcomes` array
+of 1–512 reports, up to 131,072 bytes total. Each report has exactly three
+fields. Use a case-sensitive workload `jobId` (1–64 ASCII letters, digits,
+hyphens or underscores, starting with a letter or digit), the exact uppercase
+UUID `reservationId` and an `outcome` of `completed`, `cancelled`, `running`,
+`interrupted` or `unknown`. Use literal ASCII without escapes, duplicate keys,
+nulls or trailing commas. Malformed input rejects the entire request before
+locking. Exit 1 covers `invalid_arguments`, `invalid_outcomes` and
+`outcomes_too_large`. Exit 5 indicates `unsupported_outcomes_version`.
+
+On success, `results` has one status per report in input order. For example,
+if all three pairs in the sample match current holds, the preview returns
+
+```json
+{"coordinatorVersion":1,"dryRun":true,"results":["would_release","would_release","interrupted"],"releasedCount":0}
+```
+
+| Result | Meaning |
+| --- | --- |
+| `would_release` / `released` | An exact match with a confirmed `completed` or `cancelled` outcome, in preview / apply respectively. |
+| `running`, `interrupted`, `unknown` | The reported state leaves the matching reservation in place. |
+| `duplicate` | A repeat of the same outcome for the same active pair. Only the first counts. |
+| `conflict` | Different outcomes for one active pair. Every report for that pair is withheld, in any order. |
+| `mismatch` | At least one ID is active, but the pair does not match. |
+| `not_found` | Neither ID is active. This can happen on replay. The ledger keeps no outcome history. |
+
+Apply returns `dryRun: false` and the actual number removed in `releasedCount`.
+An exit code of zero can mean no releases. Unreported holds remain active.
+Preview neither creates files nor reserves the result. Apply reads the latest
+rows, so its result can differ from preview. If the response is lost, inspect
+current holds and retry only with the original pairs. Never infer completion
+from an expired recommendation.
+
+## View local reservations
+
+Open **Usage Details** (⌘D) to see occupied slots across all pools and the sum
+of their metered cost limits in USD. Included work adds zero to that bound.
+Actual charges and activity outside this ledger are separate. The expired
+recommendation count is a subset of occupied slots. Check those jobs with the
+execution system before releasing anything.
+
+The section refreshes every five seconds while open and disappears when no
+holds remain. A busy or unreadable ledger shows an unavailable message until
+the next successful read. The app reads aggregates in the background without
+creating storage. Job and route details stay out of the view. No reservation
+data enters `status.json`.
 
 ## Swift integration
 
@@ -91,8 +159,10 @@ not lifetime spend. Enforce actual charges and spending history separately.
 
 The directory must be owned by the current user with mode `0700`. The
 regular, single-link files require `0600`. Use local storage without
-symlinks. A stable `reservations.lock` serializes evaluation, inspection,
-release and replacement, with up to three seconds of lock contention.
+symlinks. A stable `reservations.lock` allows concurrent shared inspections
+and exclusive mutations. A writer waiting for current readers to finish
+holds a lock on the private directory to defer new readers. Commands wait
+up to three seconds for locks. The app skips contended reads immediately.
 Process exit drops the lock. Keep this file in place. Its initialization
 marker guards against accidental loss of an established data file.
 

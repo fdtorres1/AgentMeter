@@ -4,6 +4,8 @@ struct UsageDetailsView: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var settings: SettingsStore
     var sessionStore: SessionContextStore? = nil
+    var readReservations: (() async -> ReservationObservation)? = nil
+    @State private var reservations = ReservationObservation.empty
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -16,6 +18,7 @@ struct UsageDetailsView: View {
                         .id(Anchor.sessionContext)
                     }
                     NextQuotaSummary(sources: store.nextQuotaSources, showAll: true)
+                    ReservationSummary(observation: reservations)
                     ProviderUsageSections(store: store, settings: settings)
                 }
                 .padding(14)
@@ -24,6 +27,19 @@ struct UsageDetailsView: View {
         }
         .paceTooltipOverlay()
         .frame(minWidth: 360, minHeight: 500)
+        .task {
+            guard let readReservations else { return }
+            while !Task.isCancelled {
+                let next = await readReservations()
+                guard !Task.isCancelled else { return }
+                if next != reservations {
+                    reservations = next
+                    AccessibilityNotification.Announcement(ReservationSummary(observation: next).announcement).post()
+                }
+                try? await Task.sleep(for: .seconds(5))
+            }
+        }
+        .onDisappear { reservations = .empty }
     }
 
     private enum Anchor { case sessionContext }

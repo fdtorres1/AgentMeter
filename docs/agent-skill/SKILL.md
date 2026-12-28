@@ -171,6 +171,16 @@ was cancelled or never started. `validUntil` expires advice, never a hold.
 Neither command runs jobs. The separate `agentmeter recommend` command is
 stateless and cannot see these holds.
 
+For batch cleanup, preview with
+`agentmeter-coordinator reconcile --json --request - < outcomes.json`.
+Send `outcomesVersion: 1` with 1–512 `outcomes` (131,072 bytes maximum).
+Each report needs the original `jobId`, the exact returned `id` as
+`reservationId` and an execution-system `outcome`. Only confirmed `completed`
+or `cancelled` pairs qualify. Keep `running`, `interrupted` and `unknown` work.
+Review `results` in input order. Only with release authorization, repeat with
+`--apply` and check `releasedCount`. Conflicting reports keep their hold.
+After a lost response, inspect again. Never substitute a newer reservation ID.
+
 For operator-selected reserves or burn-before-reset ordering, pass
 `--quota-policy FILE` on every coordinator `plan` and authorized `reserve`
 with either routing format. For example, this v1 file protects 20% on the

@@ -317,6 +317,137 @@ final class ReservationTests: XCTestCase {
         XCTAssertFalse(fm.fileExists(atPath: pending.path))
     }
 
+    func testColdStartReopensOnlyTheCompetingCreatorsLockOnce() throws {
+        var attempts = [Int32]()
+        let storage = ReservationStorage(directory: directory) { dir, name, flags in
+            attempts.append(flags)
+            if attempts.count == 1 {
+                let winner = Darwin.openat(dir, name, flags | O_EXCL, 0o600)
+                XCTAssertGreaterThanOrEqual(winner, 0)
+                Darwin.close(winner)
+                errno = ENOENT
+                return -1
+            }
+            return Darwin.openat(dir, name, flags, 0o600)
+        }
+        XCTAssertEqual(try storage.withLock(.reserve) { try $0.read() }, [])
+        XCTAssertEqual(attempts.count, 2)
+        let initial = O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW | O_CREAT
+        XCTAssertEqual(attempts, [initial, initial & ~O_CREAT])
+        try fm.removeItem(at: lock)
+        var failed = ReservationStorage(directory: directory)
+        failed.openLock = { _, _, flags in
+            attempts.append(flags)
+            errno = ENOENT
+            return -1
+        }
+        attempts = []
+        fails(.unsafeStorage, try failed.withLock(.reserve) { try $0.read() })
+        XCTAssertEqual(attempts, [initial, initial & ~O_CREAT])
+        _ = try ledger.reserve { _, _ in try proposal("established") }
+        try fm.removeItem(at: lock)
+        attempts = []
+        fails(.unsafeStorage, try failed.withLock(.reserve) { try $0.read() })
+        XCTAssertEqual(attempts, [initial & ~O_CREAT])
+    }
+
+    func testConcurrentFirstAdmissionsThroughBothAliases() throws {
+        let proposals = try (0..<12).map { try proposal("job\($0)", provider: $0.isMultiple(of: 2) ? alias : "codex") }
+        DispatchQueue.concurrentPerform(iterations: proposals.count) { index in
+            do {
+                _ = try self.ledger.reserve { _, _ in proposals[index] }
+            } catch {
+                XCTAssertEqual(error as? ReservationError, .full)
+            }
+        }
+        XCTAssertEqual(try ledger.reservations().count, 1)
+    }
+
+    func testReadersShareAndObserverSkipsContendedWrites() throws {
+        XCTAssertEqual(try ledger.totals(), ReservationTotals())
+        XCTAssertFalse(fm.fileExists(atPath: directory.path))
+        let rows = try ledger.reserve { _, _ in try proposal("one") }
+        let storage = ReservationStorage(directory: directory)
+        let batch = try ReservationOutcomes.decode(Data("""
+        {"outcomesVersion":1,"outcomes":[{"jobId":"one","reservationId":"\(rows[0].id)","outcome":"completed"}]}
+        """.utf8))
+        try storage.withLock(.inspect) { _ in
+            XCTAssertEqual(try ledger.totals().slots, 1)
+            XCTAssertEqual(try ledger.reconcile(batch, apply: false).results, [.wouldRelease])
+            XCTAssertEqual(try ledger.reservations(), rows)
+        }
+        try storage.withLock(.release) { _ in
+            fails(.busy, try ledger.totals())
+        }
+    }
+
+    func testWaitingWriterDefersNewObserversUntilCurrentReaderFinishes() throws {
+        let row = try XCTUnwrap(ledger.reserve { _, _ in try proposal("one") }.first)
+        let done = expectation(description: "writer released slot")
+        try ReservationStorage(directory: directory).withLock(.inspect) { _ in
+            DispatchQueue.global().async {
+                defer { done.fulfill() }
+                do { try self.ledger.release(id: row.id) }
+                catch { XCTFail("Release failed \(error)") }
+            }
+            // The current reader still owns a shared lock. A waiting writer
+            // must stop incoming readers before it can replace the ledger.
+            let deadline = DispatchTime.now() + 2
+            while DispatchTime.now() < deadline {
+                do {
+                    let totals = try ledger.totals()
+                    XCTAssertEqual(totals.slots, 1)
+                }
+                catch ReservationError.busy { return }
+                usleep(1_000)
+            }
+            XCTFail("New readers were still admitted while a writer waited")
+        }
+        wait(for: [done], timeout: 5)
+        XCTAssertEqual(try ledger.totals().slots, 0)
+    }
+
+    func testTotalsCountAllSlotsAndExpiredBoundsAtExclusiveDeadline() throws {
+        let a = try ledger.reserve { _, _ in try proposal("one") }
+        _ = try ledger.reserve { _, _ in try proposal("two", provider: "deepseek", cost: 0.10, cap: 1) }
+        _ = try ledger.reserve { _, _ in try proposal("three", provider: "openrouter", cost: 0.20, cap: 1) }
+        let current = try ledger.totals()
+        XCTAssertEqual(current.slots, 3)
+        XCTAssertEqual(current.expiredAdvice, 0)
+        XCTAssertEqual(current.maxCostUSD, 0.30)
+        let later = ReservationLedger(directory: directory, clock: { a[0].validUntil })
+        XCTAssertEqual(try later.totals().expiredAdvice, 1)
+        let expired = ReservationLedger(directory: directory, clock: { self.now.addingTimeInterval(600) })
+        XCTAssertEqual(try expired.totals().expiredAdvice, 3)
+        XCTAssertEqual(try expired.totals().maxCostUSD, 0.30)
+        XCTAssertEqual(try expired.totals().slots, 3)
+    }
+
+    func testApplyWaitsForAdmissionAndPreservesTheNewRow() throws {
+        let first = try ledger.reserve { _, _ in try proposal("one", slots: 2) }
+        let batch = try ReservationOutcomes.decode(Data("""
+        {"outcomesVersion":1,"outcomes":[{"jobId":"one","reservationId":"\(first[0].id)","outcome":"cancelled"}]}
+        """.utf8))
+        XCTAssertEqual(try ledger.reconcile(batch, apply: false).results, [.wouldRelease])
+        let started = DispatchSemaphore(value: 0)
+        let finished = DispatchSemaphore(value: 0)
+        let second = try ledger.reserve { _, _ in
+            DispatchQueue.global().async {
+                defer { finished.signal() }
+                started.signal()
+                do {
+                    let applied = try self.ledger.reconcile(batch, apply: true)
+                    XCTAssertEqual(applied.results, [.released])
+                } catch { XCTFail("Apply failed \(error)") }
+            }
+            XCTAssertEqual(started.wait(timeout: .now() + 2), .success)
+            XCTAssertEqual(finished.wait(timeout: .now() + 0.1), .timedOut)
+            return try proposal("two", provider: alias, slots: 2)
+        }
+        XCTAssertEqual(finished.wait(timeout: .now() + 5), .success)
+        XCTAssertEqual(try ledger.reservations(), second)
+    }
+
     func testSeparateInstancesSerializeWithinOneProcess() throws {
         let started = DispatchSemaphore(value: 0)
         let entered = DispatchSemaphore(value: 0)

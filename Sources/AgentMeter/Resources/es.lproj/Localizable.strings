@@ -240,6 +240,8 @@
 	<string>Tokens leídos de caché</string>
 	<key>Cancel</key>
 	<string>Cancelar</string>
+	<key>Can’t read reservations. Retrying automatically.</key>
+	<string>No se pueden leer las reservas. Se volverá a intentar automáticamente.</string>
 	<key>ChatGPT</key>
 	<string>ChatGPT</string>
 	<key>Check /usage in Antigravity, then refresh AgentMeter.</key>
@@ -452,6 +454,8 @@
 	<string>Ejecución</string>
 	<key>Expected usage %@</key>
 	<string>Uso esperado %@</string>
+	<key>Expired recommendations</key>
+	<string>Recomendaciones vencidas</string>
 	<key>Expiring</key>
 	<string>Por vencer</string>
 	<key>Failed to parse Venice response: %@</key>
@@ -576,6 +580,8 @@
 	<string>Cargando contexto de sesión…</string>
 	<key>Loading…</key>
 	<string>Cargando…</string>
+	<key>Local reservations</key>
+	<string>Reservas locales</string>
 	<key>Login command copied</key>
 	<string>Comando de inicio de sesión copiado</string>
 	<key>Looking for profiles…</key>
@@ -590,6 +596,8 @@
 	<string>Marca hoy como la fecha en que verificaste esta renovación en tu plataforma de facturación.</string>
 	<key>Maximum per plan (USD)</key>
 	<string>Máximo por plan (USD)</string>
+	<key>Maximum total cost (USD)</key>
+	<string>Costo máximo total (USD)</string>
 	<key>Measured reuse</key>
 	<string>Reutilización medida</string>
 	<key>Menu bar monitor for AI coding usage limits.</key>
@@ -632,6 +640,8 @@
 	<string>No hay una solicitud completada disponible.</string>
 	<key>No fresh usable quota with a known reset.</key>
 	<string>No hay cuota disponible con datos recientes y un reinicio previsto.</string>
+	<key>No local reservations.</key>
+	<string>No hay reservas locales.</string>
 	<key>No new sources found, or the source limit was reached.</key>
 	<string>No se encontraron fuentes nuevas o se alcanzó el límite.</string>
 	<key>No providers enabled. Open Settings to turn some on.</key>
@@ -902,6 +912,8 @@
 	<string>Muestra tus cuotas de 5 horas y de tokens.</string>
 	<key>Sign in to this account in the Codex CLI.</key>
 	<string>Inicia sesión en esta cuenta desde la CLI de Codex.</string>
+	<key>Slots held</key>
+	<string>Cupos reservados</string>
 	<key>Some checks failed · %@</key>
 	<string>Fallaron algunas consultas · %@</string>
 	<key>Source</key>
@@ -946,6 +958,8 @@
 	<string>Venice rechazó la clave.</string>
 	<key>These defaults help local agents distribute jobs. Agents can adjust quota preferences in each request.</key>
 	<string>Estos valores ayudan a los agentes locales a repartir tareas. Los agentes pueden ajustar las preferencias de cuota en cada solicitud.</string>
+	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
+	<string>Estos cupos siguen reservados. Confirma el resultado de las tareas antes de liberarlos.</string>
 	<key>This API key lets apps use your OpenRouter credits up to a spending limit you set. AgentMeter only reads how much has been used; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>
 	<string>Esta clave API permite que las apps usen tus créditos de OpenRouter hasta un límite de gasto que tú defines. AgentMeter solo lee cuánto se ha usado; no puede gastar dinero ni cambiar tu cuenta. Si usaste Conectar, OpenRouter creó una clave dedicada solo para AgentMeter que puedes revocar en cualquier momento.</string>
 	<key>This API key lets apps use your OpenRouter credits. AgentMeter only reads usage; it cannot spend money or change your account. If you used Connect, OpenRouter created a dedicated key just for AgentMeter that you can revoke anytime.</key>

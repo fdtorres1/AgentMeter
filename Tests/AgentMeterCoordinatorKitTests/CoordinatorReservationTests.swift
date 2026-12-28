@@ -28,13 +28,15 @@ final class CoordinatorReservationTests: XCTestCase {
     }
 
     private func perform(
-        _ command: String, body: Data? = nil, id: String? = nil, exit: Int32 = 0
+        _ command: String, body: Data? = nil, id: String? = nil, apply: Bool = false, exit: Int32 = 0
     ) throws -> [String: Any] {
         var arguments = [command, "--json"]
         if command == "reserve" || command == "plan" {
             arguments += ["--bindings", bindings.path, "--request", "-"]
         }
         if let id { arguments += ["--id", id] }
+        if command == "reconcile" { arguments += ["--request", "-"] }
+        if apply { arguments += ["--apply"] }
         let inputURL = directory.appendingPathComponent("stdin")
         try (body ?? request).write(to: inputURL)
         let input = try FileHandle(forReadingFrom: inputURL)
@@ -53,10 +55,126 @@ final class CoordinatorReservationTests: XCTestCase {
         try XCTUnwrap(result["reservations"] as? [[String: Any]])
     }
 
+    private func outcomes(_ reports: [(String, String, String)]) throws -> Data {
+        try JSONSerialization.data(withJSONObject: [
+            "outcomesVersion": 1,
+            "outcomes": reports.map { ["jobId": $0.0, "reservationId": $0.1, "outcome": $0.2] }
+        ])
+    }
+
+    private func fileIdentity() throws -> NSNumber {
+        let path = ledger.appendingPathComponent("reservations.json").path
+        return try XCTUnwrap(FileManager.default.attributesOfItem(atPath: path)[.systemFileNumber] as? NSNumber)
+    }
+
+    private func reserveTwo() throws -> (String, String) {
+        let queue = Data(String(decoding: request, as: UTF8.self)
+            .replacingOccurrences(of: #""routes":"#, with: #""policy":{"maxConcurrentPerPool":2},"routes":"#).utf8)
+        let held = try rows(perform("reserve", body: queue))
+        let first = try XCTUnwrap(held.first { $0["jobId"] as? String == "j1" }?["id"] as? String)
+        let second = try XCTUnwrap(held.first { $0["jobId"] as? String == "j2" }?["id"] as? String)
+        return (first, second)
+    }
+
+    func testMixedBatchReleasesOnlyUncontestedMatches() throws {
+        let (first, second) = try reserveTwo()
+        let reports = try outcomes([("j1", first, "running"), ("j2", second, "completed"),
+                                    ("j1", first, "cancelled"), ("j2", first, "completed")])
+        let applied = try perform("reconcile", body: reports, apply: true)
+        XCTAssertEqual(applied["results"] as? [String], ["conflict", "released", "conflict", "mismatch"])
+        XCTAssertEqual(applied["releasedCount"] as? Int, 1)
+        XCTAssertEqual(try rows(perform("reservations")).compactMap { $0["id"] as? String }, [first])
+    }
+
+    func testPreviewThenApplyConfirmedBatchOfflineAndReplayAfterReuse() throws {
+        let (first, second) = try reserveTwo()
+        let saved = try Data(contentsOf: snapshot)
+        try FileManager.default.removeItem(at: snapshot)
+        let reports = try outcomes([("j1", first, "completed"), ("j2", second, "cancelled"),
+                                    ("j1", first, "completed")])
+        let original = try fileIdentity()
+        let preview = try perform("reconcile", body: reports)
+        XCTAssertEqual(Set(preview.keys), ["coordinatorVersion", "dryRun", "results", "releasedCount"])
+        XCTAssertEqual(preview["dryRun"] as? Bool, true)
+        XCTAssertEqual(preview["results"] as? [String], ["would_release", "would_release", "duplicate"])
+        XCTAssertEqual(preview["releasedCount"] as? Int, 0)
+        XCTAssertEqual(try fileIdentity(), original)
+        XCTAssertEqual(try rows(perform("reservations")).count, 2)
+        let applied = try perform("reconcile", body: reports, apply: true)
+        XCTAssertEqual(applied["dryRun"] as? Bool, false)
+        XCTAssertEqual(applied["results"] as? [String], ["released", "released", "duplicate"])
+        XCTAssertEqual(applied["releasedCount"] as? Int, 2)
+        XCTAssertTrue(try rows(perform("reservations")).isEmpty)
+        let empty = try fileIdentity()
+        let replay = try perform("reconcile", body: reports, apply: true)
+        XCTAssertEqual(replay["releasedCount"] as? Int, 0)
+        XCTAssertEqual(replay["results"] as? [String], ["not_found", "not_found", "not_found"])
+        XCTAssertEqual(try fileIdentity(), empty)
+        try saved.write(to: snapshot)
+        let new = try XCTUnwrap(rows(perform("reserve")).first?["id"] as? String)
+        XCTAssertNotEqual(new, second)
+        let stale = try perform("reconcile", body: reports, apply: true)
+        XCTAssertEqual(stale["results"] as? [String], ["not_found", "mismatch", "not_found"])
+        XCTAssertEqual(try rows(perform("reservations")).first?["id"] as? String, new)
+        _ = try perform("release", id: new)
+        XCTAssertEqual((try perform("plan")["targets"] as? [Any])?.count, 1)
+    }
+
+    func testUnconfirmedOrConflictingReportsPreserveExpiredHolds() throws {
+        let id = try XCTUnwrap(rows(perform("reserve")).first?["id"] as? String)
+        let original = try fileIdentity()
+        instant.addTimeInterval(900)
+        let other = UUID().uuidString
+        for outcome in ["running", "unknown", "interrupted"] {
+            let body = try outcomes([("j2", id, outcome), ("J2", id, "completed"),
+                                     ("j2", other, "cancelled"), ("missing", other, "completed")])
+            let result = try perform("reconcile", body: body, apply: true)
+            XCTAssertEqual(result["results"] as? [String], [outcome, "mismatch", "mismatch", "not_found"])
+            XCTAssertEqual(result["releasedCount"] as? Int, 0)
+        }
+        for outcome in ["running", "interrupted", "unknown", "cancelled"] {
+            let body = try outcomes([("j2", id, "completed"), ("j2", id, outcome)])
+            let result = try perform("reconcile", body: body, apply: true)
+            XCTAssertEqual(result["results"] as? [String], ["conflict", "conflict"])
+        }
+        XCTAssertEqual(try fileIdentity(), original)
+        XCTAssertEqual(try rows(perform("reservations")).first?["id"] as? String, id)
+        let body = try outcomes([("j2", id, "cancelled")])
+        XCTAssertEqual(try perform("reconcile", body: body, apply: true)["releasedCount"] as? Int, 1)
+    }
+
+    func testReconciliationRejectsAmbiguousRowsAndUnsafeStorageWithoutChangingAnything() throws {
+        let id = try XCTUnwrap(rows(perform("reserve")).first?["id"] as? String)
+        let original = try fileIdentity()
+        let valid = try outcomes([("j2", id, "completed")])
+        for invalid in [
+            try outcomes([("j2", id, "completed"), ("j2", id, "timeout")]),
+            try outcomes([("j2", id, "completed"), ("invalid job", id, "running")]),
+            try outcomes([("j2", id, "completed"), ("j2", "invalid", "unknown")])
+        ] {
+            let result = try perform("reconcile", body: invalid, apply: true, exit: 1)
+            XCTAssertEqual(result["error"] as? [String: String], ["code": "invalid_outcomes"])
+        }
+        let file = ledger.appendingPathComponent("reservations.json")
+        let contents = try Data(contentsOf: file)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        for apply in [false, true] {
+            let result = try perform("reconcile", body: valid, apply: apply, exit: 2)
+            XCTAssertEqual(result["error"] as? [String: String], ["code": "reservation_unsafe_storage"])
+        }
+        XCTAssertEqual(try fileIdentity(), original)
+        XCTAssertEqual(try Data(contentsOf: file), contents)
+    }
+
     func testInspectionPreviewAndInvalidInputDoNotCreateState() throws {
         XCTAssertTrue(try rows(perform("reservations")).isEmpty)
         XCTAssertNil(try perform("plan")["reservations"])
         _ = try perform("reserve", body: Data("{}".utf8), exit: 1)
+        let example = try Data(contentsOf: bindings.deletingLastPathComponent().appendingPathComponent("outcomes.json"))
+        for apply in [false, true] {
+            let result = try perform("reconcile", body: example, apply: apply)
+            XCTAssertEqual(result["results"] as? [String], ["not_found", "not_found", "not_found"])
+        }
         XCTAssertFalse(FileManager.default.fileExists(atPath: ledger.path))
     }
 

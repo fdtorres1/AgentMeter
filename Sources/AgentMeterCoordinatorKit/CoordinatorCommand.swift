@@ -28,6 +28,7 @@ package enum CoordinatorCommand {
       agentmeter-coordinator reserve --json --preferences FILE --request - < queue.json
       agentmeter-coordinator reservations --json
       agentmeter-coordinator release --json --id ID
+      agentmeter-coordinator reconcile --json --request - [--apply] < outcomes.json
       agentmeter-coordinator --version
       agentmeter-coordinator --help
 
@@ -52,6 +53,9 @@ package enum CoordinatorCommand {
     Plan is read-only. Reserve holds slots and cost bounds in a local ledger.
     Include only outside work in inFlight. Inspect reservations after interruption.
     Release by ID after confirming completion, cancellation or that work never started.
+    Reconcile previews outcomesVersion 1 with outcomes (jobId, reservationId, outcome).
+    Only completed or cancelled can release exact pairs with --apply. Keep running,
+    interrupted and unknown work. See docs/COORDINATOR_RESERVATIONS.md.
     """
 
     package struct Result {
@@ -99,6 +103,22 @@ package enum CoordinatorCommand {
             let ledger = ReservationLedger(directory: ledgerDirectory, clock: now)
             if arguments == ["reservations", "--json"] {
                 return try success(Inspection(reservations: ledger.reservations()))
+            }
+            if arguments.first == "reconcile" {
+                var args = arguments.dropFirst().makeIterator()
+                var json = false, request = false, apply = false
+                while let flag = args.next() {
+                    switch flag {
+                    case "--json" where !json: json = true
+                    case "--request" where !request && args.next() == "-": request = true
+                    case "--apply" where !apply: apply = true
+                    default: throw CoordinatorFailure.invalidArguments
+                    }
+                }
+                guard json, request else { throw CoordinatorFailure.invalidArguments }
+                let bytes = try read(input, limit: ReservationOutcomes.maxBytes,
+                                     unreadable: OutcomeError.invalid, oversized: OutcomeError.tooLarge)
+                return try success(ledger.reconcile(ReservationOutcomes.decode(bytes), apply: apply))
             }
             if arguments.first == "release" {
                 guard arguments.count == 4 else { throw CoordinatorFailure.invalidArguments }
@@ -197,6 +217,8 @@ package enum CoordinatorCommand {
             guard let preview = selection else { throw ReservationError.commitUnconfirmed }
             return try success(CoordinatorPreview(reservations: rows, plan: preview.plan, targets: preview.targets,
                                                   retryGuidance: preview.retryGuidance, quotaPolicy: preview.quotaPolicy))
+        } catch let failure as OutcomeError {
+            return .failure(failure.rawValue, exit: failure == .unsupported ? 5 : 1)
         } catch let failure as QuotaPolicyError {
             return .failure(failure.rawValue, exit: failure == .unsupported ? 5 : failure == .unavailable ? 2 : 1)
         } catch let failure as T3RouteError {
