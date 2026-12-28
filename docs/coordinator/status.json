@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "synthetic",
+  "generatedAt": "2026-01-01T12:00:00Z",
+  "providers": [
+    {
+      "id": "codex",
+      "displayName": "Synthetic",
+      "state": "ready",
+      "asOf": "2026-01-01T11:59:30Z",
+      "codexIdentity": {
+        "groupId": "codex",
+        "observedAt": "2026-01-01T11:59:00Z",
+        "expiresAt": "2026-01-01T12:04:00Z"
+      },
+      "windows": [
+        {
+          "label": "Short",
+          "pool": "shared",
+          "usedPercent": 40,
+          "resetsAt": "2026-01-01T13:00:00Z",
+          "windowDurationSeconds": 18000
+        }
+      ]
+    }
+  ]
+}

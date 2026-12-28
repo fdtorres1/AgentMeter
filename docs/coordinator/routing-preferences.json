@@ -1,0 +1,25 @@
+{
+  "preferencesVersion": 1,
+  "routes": [
+    {
+      "routeId": "build",
+      "providerId": "codex",
+      "pool": "shared",
+      "instanceId": "demo-codex",
+      "model": "demo-coding-model"
+    },
+    {
+      "routeId": "research",
+      "providerId": "antigravity",
+      "pool": "gemini",
+      "instanceId": "demo-antigravity",
+      "model": "gemini-demo-research-model"
+    }
+  ],
+  "tasks": [
+    { "taskType": "coding", "eligibleRouteIds": ["build"] },
+    { "taskType": "review", "eligibleRouteIds": ["build"] },
+    { "taskType": "research", "eligibleRouteIds": ["research", "build"] },
+    { "taskType": "summarize", "eligibleRouteIds": ["research"] }
+  ]
+}
