@@ -140,8 +140,20 @@ is running.
 ## Preview T3 targets
 
 The separate `agentmeter-coordinator` executable lives beside `agentmeter`
-in the app's `Contents/Helpers` directory. Check `agentmeter-coordinator --help`
-offline. For a verified T3 environment, use
+in the app's `Contents/Helpers` directory. Before reading usage or operating
+on holds, run `agentmeter-coordinator capabilities --json`. Require both
+`capabilitiesVersion` and `coordinatorVersion` 1. Look up the exact command
+form in `commands`, including `readOnly`, `ledger`, `files`, `stdin` and
+`stdout`. Check `limits`, `workloadLimits` and `schemaVersions`. Export each
+needed schema by exact name, for example
+`agentmeter-coordinator schema planning-response`. Both discovery commands
+work offline without stdin, settings, snapshot or ledger. Validate the full
+response and check its operation-specific `dryRun` value. On failure, validate
+stderr against the `error` schema and match `error.code` to `errorExitCodes`.
+Only `reserve`, `release` and `reconcile --apply` can change holds. Require
+explicit authorization for those operations. Inspect after uncertain writes.
+
+For a verified T3 environment, use
 `agentmeter-coordinator plan --json --bindings bindings.json --request - < workload.json`.
 Supply a `bindingsVersion: 1` file whose `bindings` array pairs each
 `routeId`, `providerId` and `pool` with an exact `instanceId` and `model`.

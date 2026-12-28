@@ -21,8 +21,9 @@ enum T3RouteError: String, Error {
 /// The public capability export describes worker availability only.
 struct T3CapabilityCatalog: Decodable {
     static let maxBytes = 1_048_576
-    private static let maxInstances = 256
-    private static let maxModels = 4_096
+    static let maxInstances = 256
+    static let maxModels = 4_096
+    static let maxJSONDepth = 32
 
     private struct Provider: Decodable {
         struct Model: Decodable { let id: String }
@@ -178,7 +179,7 @@ private enum T3CatalogJSON {
             index += 1
             switch byte {
             case 123, 91: // { [
-                guard stack.count < 32 else { throw invalid }
+                guard stack.count < T3CapabilityCatalog.maxJSONDepth else { throw invalid }
                 stack.append(byte == 123 ? [] : nil)
             case 125, 93: // } ]
                 guard previous != 44, !stack.isEmpty else { throw invalid }

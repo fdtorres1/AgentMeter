@@ -139,7 +139,8 @@ public enum RoutingPreferences {
             invalid: .invalidPreferences
         )
         guard preferences.preferencesVersion == 1 else { throw RoutingPreferencesError.unsupportedPreferencesVersion }
-        guard (1...128).contains(preferences.routes.count), (1...128).contains(preferences.tasks.count) else {
+        let limit = 1...WorkloadRequest.maxRoutes
+        guard limit.contains(preferences.routes.count), limit.contains(preferences.tasks.count) else {
             throw RoutingPreferencesError.invalidPreferences
         }
         var routeIds = Set<String>()

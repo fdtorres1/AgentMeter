@@ -10,6 +10,11 @@ Use `reserve` only for an explicit commitment shared with cooperating processes.
 After execution, [preview reported outcomes](COORDINATOR_RESERVATIONS.md#reconcile-a-batch)
 with `reconcile --json --request -`. Only `--apply` releases confirmed matches.
 
+Start with [offline discovery](COORDINATOR_DISCOVERY.md). Run
+`agentmeter-coordinator capabilities --json` to identify supported forms,
+effects and limits. Export `agentmeter-coordinator schema NAME` for each
+request, file, response and error you handle.
+
 ## Try the offline example
 
 From a checkout with the test bundle built, run the example without a live

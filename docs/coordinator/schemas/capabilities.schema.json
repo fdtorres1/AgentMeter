@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter coordinator capabilities v1",
+  "description": "Each command key is a space-separated prefix. Append one args vector and any optional flag groups. Files and stdin name accepted schemas. stdout names a schema, text or a Draft 2020-12 schema document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "capabilitiesVersion",
+    "coordinatorVersion",
+    "cliVersion",
+    "snapshotSchemaVersion",
+    "schemas",
+    "schemaVersions",
+    "commands",
+    "arguments",
+    "limits",
+    "workloadLimits",
+    "discovery",
+    "availability",
+    "diagnostics",
+    "errorExitCodes"
+  ],
+  "properties": {
+    "capabilitiesVersion": {"const":1},
+    "coordinatorVersion": {"const":1},
+    "cliVersion": {"type":"string","minLength":1},
+    "snapshotSchemaVersion": {"const":1},
+    "schemas": {
+      "const": [
+        "bindings",
+        "capabilities",
+        "error",
+        "outcomes",
+        "planning-response",
+        "preferences-validation",
+        "quota-policy",
+        "recommendation",
+        "reconcile-response",
+        "release-response",
+        "reservations-response",
+        "routing-preferences",
+        "routing-queue",
+        "t3-catalog",
+        "t3-inventory",
+        "t3-verification",
+        "workload-request",
+        "workload-response"
+      ]
+    },
+    "schemaVersions": {
+      "const": {
+        "bindings": 1,
+        "capabilities": 1,
+        "error": 1,
+        "outcomes": 1,
+        "planning-response": 1,
+        "preferences-validation": 1,
+        "quota-policy": 1,
+        "recommendation": 1,
+        "reconcile-response": 1,
+        "release-response": 1,
+        "reservations-response": 1,
+        "routing-preferences": 1,
+        "routing-queue": 1,
+        "t3-catalog": 1,
+        "t3-inventory": 1,
+        "t3-verification": 1,
+        "workload-request": 1,
+        "workload-response": 1
+      }
+    },
+    "commands": {
+      "const": {
+        "--help": [{"args":[],"stdout":"text","readOnly":true,"ledger":"none","requiresSnapshot":false}],
+        "-h": [{"args":[],"stdout":"text","readOnly":true,"ledger":"none","requiresSnapshot":false}],
+        "--version": [{"args":[],"stdout":"text","readOnly":true,"ledger":"none","requiresSnapshot":false}],
+        "-V": [{"args":[],"stdout":"text","readOnly":true,"ledger":"none","requiresSnapshot":false}],
+        "capabilities": [
+          {
+            "args": ["--json"],
+            "stdout": "capabilities",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          }
+        ],
+        "schema": [
+          {
+            "args": ["<name>"],
+            "stdout": "json-schema",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          }
+        ],
+        "routes discover": [
+          {
+            "args": ["--catalog","<file>","--json"],
+            "files": {"--catalog":"t3-catalog"},
+            "stdout": "t3-inventory",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          },
+          {
+            "args": ["--catalog","-","--json"],
+            "stdin": "t3-catalog",
+            "files": {},
+            "stdout": "t3-inventory",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          }
+        ],
+        "preferences generate": [
+          {
+            "args": ["--catalog","<file>","--verified","<file>","--json"],
+            "files": {"--catalog":"t3-catalog","--verified":"t3-verification"},
+            "stdout": "routing-preferences",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          },
+          {
+            "args": ["--catalog","-","--verified","<file>","--json"],
+            "stdin": "t3-catalog",
+            "files": {"--verified":"t3-verification"},
+            "stdout": "routing-preferences",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          }
+        ],
+        "preferences example": [
+          {
+            "args": [],
+            "stdout": "routing-preferences",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          }
+        ],
+        "preferences validate": [
+          {
+            "args": ["--preferences","<file>","--json"],
+            "files": {"--preferences":"routing-preferences"},
+            "stdout": "preferences-validation",
+            "readOnly": true,
+            "ledger": "none",
+            "requiresSnapshot": false
+          }
+        ],
+        "plan": [
+          {
+            "args": ["--json","--bindings","<file>","--request","-"],
+            "optional": [["--quota-policy","<file>"],["--wait-for-fresh","<seconds>"]],
+            "files": {"--bindings":"bindings","--quota-policy":"quota-policy"},
+            "stdin": "workload-request",
+            "dryRun": true,
+            "stdout": "planning-response",
+            "readOnly": true,
+            "ledger": "inspect",
+            "requiresSnapshot": true
+          },
+          {
+            "args": ["--json","--preferences","<file>","--request","-"],
+            "optional": [["--quota-policy","<file>"],["--wait-for-fresh","<seconds>"]],
+            "files": {"--preferences":"routing-preferences","--quota-policy":"quota-policy"},
+            "stdin": "routing-queue",
+            "dryRun": true,
+            "stdout": "planning-response",
+            "readOnly": true,
+            "ledger": "inspect",
+            "requiresSnapshot": true
+          }
+        ],
+        "reserve": [
+          {
+            "args": ["--json","--bindings","<file>","--request","-"],
+            "optional": [["--quota-policy","<file>"],["--wait-for-fresh","<seconds>"]],
+            "files": {"--bindings":"bindings","--quota-policy":"quota-policy"},
+            "stdin": "workload-request",
+            "dryRun": false,
+            "stdout": "planning-response",
+            "readOnly": false,
+            "ledger": "reserve",
+            "requiresSnapshot": true
+          },
+          {
+            "args": ["--json","--preferences","<file>","--request","-"],
+            "optional": [["--quota-policy","<file>"],["--wait-for-fresh","<seconds>"]],
+            "files": {"--preferences":"routing-preferences","--quota-policy":"quota-policy"},
+            "stdin": "routing-queue",
+            "dryRun": false,
+            "stdout": "planning-response",
+            "readOnly": false,
+            "ledger": "reserve",
+            "requiresSnapshot": true
+          }
+        ],
+        "reservations": [
+          {
+            "args": ["--json"],
+            "stdout": "reservations-response",
+            "readOnly": true,
+            "ledger": "inspect",
+            "requiresSnapshot": false
+          }
+        ],
+        "release": [
+          {
+            "args": ["--json","--id","<id>"],
+            "stdout": "release-response",
+            "readOnly": false,
+            "ledger": "release",
+            "requiresSnapshot": false
+          }
+        ],
+        "reconcile": [
+          {
+            "args": ["--json","--request","-"],
+            "stdin": "outcomes",
+            "dryRun": true,
+            "stdout": "reconcile-response",
+            "readOnly": true,
+            "ledger": "inspect",
+            "requiresSnapshot": false
+          },
+          {
+            "args": ["--json","--request","-","--apply"],
+            "stdin": "outcomes",
+            "dryRun": false,
+            "stdout": "reconcile-response",
+            "readOnly": false,
+            "ledger": "release",
+            "requiresSnapshot": false
+          }
+        ]
+      }
+    },
+    "arguments": {
+      "const": {
+        "orderIndependentFlags": true,
+        "repeatFlags": false,
+        "optionalGroupsIndependent": true,
+        "file": "Nonempty regular file path without leading dash or final symlink",
+        "id": "Canonical uppercase reservation UUID",
+        "seconds": "Decimal integer 1 through 60 without sign or leading zeros",
+        "name": "Exact entry in schemas",
+        "stdin": "One UTF-8 JSON document through EOF only when stdin is named",
+        "waitForFresh": "Optional local observation wait. Default immediate. Timeout replans with current evidence."
+      }
+    },
+    "limits": {
+      "const": {
+        "maxBindingsBytes": 131072,
+        "maxPreferencesBytes": 524288,
+        "maxQueueBytes": 524288,
+        "maxCatalogBytes": 1048576,
+        "maxVerificationBytes": 524288,
+        "maxQuotaPolicyBytes": 32768,
+        "maxOutcomesBytes": 131072,
+        "maxSnapshotBytes": 4194304,
+        "maxLedgerBytes": 524288,
+        "maxBindings": 128,
+        "maxTasks": 128,
+        "maxVerifiedProfiles": 128,
+        "maxCatalogInstances": 256,
+        "maxCatalogModels": 4096,
+        "maxCatalogDepth": 32,
+        "maxQuotaReserves": 128,
+        "maxActiveReservations": 512,
+        "maxOutcomes": 512,
+        "minWaitSeconds": 1,
+        "maxWaitSeconds": 60,
+        "minBurnMinutes": 1,
+        "maxBurnMinutes": 1440,
+        "lockTimeoutSeconds": 3,
+        "freshnessSeconds": 300
+      }
+    },
+    "workloadLimits": {
+      "const": {
+        "maxRequestBytes": 524288,
+        "maxRoutes": 128,
+        "maxJobs": 512,
+        "maxInFlight": 512,
+        "maxEligibilityEntries": 8192,
+        "maxEligibleRoutesPerJob": 128,
+        "maxConcurrentPerPool": 64,
+        "maxCostUSD": 1000000,
+        "maxPriority": 1000000,
+        "maxIdentifierBytes": 64,
+        "maxProviderIDBytes": 128,
+        "maxNumericLiteralBytes": 16,
+        "maxJSONDepth": 4
+      }
+    },
+    "discovery": {
+      "const": {
+        "offline": true,
+        "readOnly": true,
+        "readsStdin": false,
+        "readsSettings": false,
+        "readsUsage": false,
+        "readsLedger": false,
+        "schemaDialect": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    "availability": {
+      "const": {
+        "requiresRunningApp": false,
+        "network": false,
+        "providerAccess": false,
+        "readsCredentials": false,
+        "requestsRefresh": false,
+        "dispatchesJobs": false,
+        "spendsMoney": false
+      }
+    },
+    "diagnostics": {
+      "const": {
+        "successExit": 0,
+        "successStream": "stdout",
+        "failureStream": "stderr",
+        "failureSchema": "error",
+        "otherStreamEmpty": true,
+        "failureActions": {
+          "1": "Correct arguments, input or conflicting jobs.",
+          "2": "Check evidence and ledger state. Inspect holds after any uncertain write before retrying.",
+          "5": "Match the supported input or snapshot version."
+        }
+      }
+    },
+    "errorExitCodes": {
+      "const": {
+        "ambiguous_binding": 1,
+        "ambiguous_t3_catalog": 1,
+        "binding_mismatch": 1,
+        "bindings_too_large": 1,
+        "bindings_unreadable": 1,
+        "conflicting_routing_route": 1,
+        "conflicting_t3_verification": 1,
+        "invalid_arguments": 1,
+        "invalid_bindings": 1,
+        "invalid_in_flight": 1,
+        "invalid_job": 1,
+        "invalid_outcomes": 1,
+        "invalid_policy": 1,
+        "invalid_quota_policy": 1,
+        "invalid_request": 1,
+        "invalid_route": 1,
+        "invalid_routing_in_flight": 1,
+        "invalid_routing_job": 1,
+        "invalid_routing_policy": 1,
+        "invalid_routing_preferences": 1,
+        "invalid_routing_queue": 1,
+        "invalid_routing_route": 1,
+        "invalid_routing_route_cost": 1,
+        "invalid_routing_task": 1,
+        "invalid_t3_catalog": 1,
+        "invalid_t3_verification": 1,
+        "no_compatible_routes": 1,
+        "outcomes_too_large": 1,
+        "quota_policy_pool_unavailable": 2,
+        "quota_policy_too_large": 1,
+        "quota_policy_unreadable": 1,
+        "recommendation_unavailable": 2,
+        "request_too_large": 1,
+        "reservation_budget_exceeded": 2,
+        "reservation_busy": 2,
+        "reservation_capacity_exceeded": 2,
+        "reservation_commit_unconfirmed": 2,
+        "reservation_corrupt": 2,
+        "reservation_insufficient_balance": 2,
+        "reservation_invalid": 1,
+        "reservation_job_conflict": 1,
+        "reservation_not_found": 2,
+        "reservation_pool_unavailable": 2,
+        "reservation_stale_evidence": 2,
+        "reservation_storage_failure": 2,
+        "reservation_unsafe_storage": 2,
+        "routing_expansion_too_large": 1,
+        "routing_preferences_too_large": 1,
+        "routing_preferences_unreadable": 1,
+        "routing_queue_too_large": 1,
+        "routing_route_not_allowed": 1,
+        "snapshot_invalid": 2,
+        "snapshot_missing": 2,
+        "snapshot_unreadable": 2,
+        "snapshot_unsupported": 5,
+        "t3_catalog_too_large": 1,
+        "t3_catalog_unreadable": 1,
+        "t3_funding_mismatch": 1,
+        "t3_profile_unverified": 1,
+        "t3_route_unavailable": 1,
+        "t3_selector_mismatch": 1,
+        "t3_verification_too_large": 1,
+        "t3_verification_unreadable": 1,
+        "unknown_routing_route": 1,
+        "unknown_t3_route_alias": 1,
+        "unknown_task_type": 1,
+        "unsupported_bindings_version": 5,
+        "unsupported_outcomes_version": 5,
+        "unsupported_quota_policy_version": 5,
+        "unsupported_request_version": 5,
+        "unsupported_routing_preferences_version": 5,
+        "unsupported_routing_queue_version": 5,
+        "unsupported_t3_verification_version": 5
+      }
+    }
+  }
+}

@@ -12,6 +12,7 @@ enum QuotaPolicyError: String, Error {
 /// Operator-supplied controls for included pools only. No funding or route declarations.
 struct QuotaPolicy: Decodable {
     static let maxBytes = 32 * 1024
+    static let burnMinutesRange = 1...1440
 
     struct Reserve: Decodable {
         let providerId: String
@@ -37,7 +38,7 @@ struct QuotaPolicy: Decodable {
         } catch { throw QuotaPolicyError.invalid }
         guard file.quotaPolicyVersion == 1 else { throw QuotaPolicyError.unsupported }
         guard file.reserves.count <= WorkloadRequest.maxRoutes,
-              file.burnBeforeResetMinutes.map({ (1...1440).contains($0) }) ?? !file.reserves.isEmpty else {
+              file.burnBeforeResetMinutes.map({ burnMinutesRange.contains($0) }) ?? !file.reserves.isEmpty else {
             throw QuotaPolicyError.invalid
         }
         var seen = Set<String>()

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter preferences validation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["coordinatorVersion","preferencesVersion","valid"],
+  "properties": {"coordinatorVersion":{"const":1},"preferencesVersion":{"const":1},"valid":{"const":true}}
+}

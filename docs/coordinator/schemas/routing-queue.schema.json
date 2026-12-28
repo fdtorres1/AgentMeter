@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter routing queue v1",
+  "description": "Up to 524288 bytes. The expanded request must also fit workload-request limits. Allow only task-authorized routes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["queueVersion","jobs","inFlight"],
+  "properties": {
+    "queueVersion": {"const":1},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preferSubscriptions": {"type":"boolean"},
+        "prioritizeExpiringQuota": {"type":"boolean"},
+        "minimumRemainingPercent": {"type":"number","minimum":0,"maximum":100},
+        "maxConcurrentPerPool": {"type":"integer","minimum":1,"maximum":64},
+        "allowMetered": {"type":"boolean"},
+        "maxSpendUSD": {"type":"number","minimum":0,"maximum":1000000,"multipleOf":0.01}
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["jobId","taskType","priority"],
+        "properties": {
+          "jobId": {"$ref":"#/$defs/id"},
+          "taskType": {"$ref":"#/$defs/id"},
+          "priority": {"type":"integer","minimum":-1000000,"maximum":1000000},
+          "eligibleRouteIds": {"type":"array","minItems":1,"maxItems":128,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+          "maxCostUSD": {"$ref":"#/$defs/cost"}
+        }
+      }
+    },
+    "inFlight": {
+      "type": "array",
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["jobId","routeId"],
+        "properties": {
+          "jobId": {"$ref":"#/$defs/id"},
+          "routeId": {"$ref":"#/$defs/id"},
+          "maxCostUSD": {"$ref":"#/$defs/cost"}
+        }
+      }
+    },
+    "routeCosts": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["routeId","maxCostUSD"],
+        "properties": {"routeId":{"$ref":"#/$defs/id"},"maxCostUSD":{"$ref":"#/$defs/cost"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "cost": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"multipleOf":0.01}
+  }
+}

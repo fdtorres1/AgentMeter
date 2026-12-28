@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter T3 inventory v1",
+  "description": "Candidates describe the supplied context only. Unrepresentable IDs are omitted. Selectors require representable IDs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["coordinatorVersion","inventoryVersion","partial","instances"],
+  "properties": {
+    "coordinatorVersion": {"const":1},
+    "inventoryVersion": {"const":1},
+    "partial": {"type":"boolean"},
+    "instances": {"type":"array","minItems":0,"maxItems":256,"items":{"$ref":"#/$defs/instance"}}
+  },
+  "if": {
+    "properties": {
+      "instances": {"type":"array","minItems":1,"items":{"type":"object","properties":{"partial":{"const":false}}}}
+    }
+  },
+  "then": {"properties":{"partial":{"const":false}}},
+  "else": {"properties":{"partial":{"const":true}}},
+  "$defs": {
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status","partial","models"],
+      "properties": {
+        "instanceId": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+        "instanceSelector": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "status": {
+          "enum": [
+            "candidate",
+            "unsupported_instance_id",
+            "child_task_unavailable",
+            "cross_provider_unavailable",
+            "inherited_instance_unknown"
+          ]
+        },
+        "partial": {"type":"boolean"},
+        "omittedModels": {"type":"integer","minimum":0,"maximum":9223372036854775807},
+        "models": {"type":"array","minItems":0,"maxItems":4096,"items":{"$ref":"#/$defs/model"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties":{"status":{"const":"unsupported_instance_id"}}},
+          "then": {
+            "properties": {
+              "instanceId": false,
+              "instanceSelector": false,
+              "models": {"type":"array","items":{"type":"object","properties":{"selector":false}}}
+            }
+          },
+          "else": {
+            "required": ["instanceId","instanceSelector"],
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {"type":"object","dependentRequired":{"model":["selector"],"selector":["model"]}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties":{"models":{"type":"array","minItems":1},"omittedModels":{"const":0}}},
+          "then": {"properties":{"partial":{"const":false}}},
+          "else": {"properties":{"partial":{"const":true}}}
+        },
+        {
+          "if": {"properties":{"status":{"const":"candidate"}}},
+          "then": {
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {"type":"object","properties":{"status":{"enum":["candidate","unsupported_model_id"]}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties":{"status":{"const":"unsupported_instance_id"}}},
+          "then": {
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {"status":{"enum":["unsupported_instance_id","unsupported_model_id"]}}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties":{"status":{"const":"child_task_unavailable"}}},
+          "then": {
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {"status":{"enum":["child_task_unavailable","unsupported_model_id"]}}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties":{"status":{"const":"cross_provider_unavailable"}}},
+          "then": {
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {"status":{"enum":["cross_provider_unavailable","unsupported_model_id"]}}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties":{"status":{"const":"inherited_instance_unknown"}}},
+          "then": {
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {"status":{"enum":["inherited_instance_unknown","unsupported_model_id"]}}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "model": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9][A-Za-z0-9_.-]*/)?[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "maxLength": 128,
+          "not": {"type":"string","pattern":"\\.\\."}
+        },
+        "selector": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "status": {
+          "enum": [
+            "candidate",
+            "unsupported_instance_id",
+            "child_task_unavailable",
+            "cross_provider_unavailable",
+            "inherited_instance_unknown",
+            "unsupported_model_id"
+          ]
+        }
+      },
+      "if": {"properties":{"status":{"const":"unsupported_model_id"}}},
+      "then": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "pattern": "(^|/)([aA][uU][tT][oO]|[dD][eE][fF][aA][uU][lL][tT]|[uU][nN][kK][nN][oO][wW][nN])$"
+          }
+        }
+      },
+      "else": {
+        "required": ["model"],
+        "properties": {
+          "model": {
+            "type": "string",
+            "pattern": "^([A-Za-z0-9][A-Za-z0-9_.-]*/)?[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "maxLength": 128,
+            "not": {
+              "type": "string",
+              "pattern": "(^|/)([aA][uU][tT][oO]|[dD][eE][fF][aA][uU][lL][tT]|[uU][nN][kK][nN][oO][wW][nN])$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

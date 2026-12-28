@@ -14,10 +14,15 @@ enum CoordinatorFailure: String, Error {
 }
 
 package enum CoordinatorCommand {
+    static let waitSecondsRange = 1...60
+    static let maxSnapshotBytes = 4 * 1024 * 1024
+
     private static let help = """
     agentmeter-coordinator — preview a queue against a saved AgentMeter snapshot
 
     Usage:
+      agentmeter-coordinator capabilities --json
+      agentmeter-coordinator schema NAME
       agentmeter-coordinator plan --json --bindings FILE --request - < request.json
       agentmeter-coordinator reserve --json --bindings FILE --request - < request.json
       agentmeter-coordinator routes discover --catalog FILE|- --json
@@ -29,8 +34,11 @@ package enum CoordinatorCommand {
       agentmeter-coordinator reservations --json
       agentmeter-coordinator release --json --id ID
       agentmeter-coordinator reconcile --json --request - [--apply] < outcomes.json
-      agentmeter-coordinator --version
-      agentmeter-coordinator --help
+      agentmeter-coordinator --version | -V
+      agentmeter-coordinator --help | -h
+
+    Capabilities and schema exports work offline without stdin, usage or holds.
+    Use an exact name from capabilities.schemas. See docs/COORDINATOR_DISCOVERY.md.
 
     Use a v1 workload request and an operator-verified bindingsVersion 1 file.
     Each binding needs routeId, providerId, pool, instanceId and model.
@@ -71,8 +79,8 @@ package enum CoordinatorCommand {
     }
 
     package static func run(
-        arguments: [String], input: FileHandle, snapshotURL: URL = StatusPaths.snapshotFileURL,
-        ledgerDirectory: URL = ReservationLedger.defaultDirectory,
+        arguments: [String], input: FileHandle, snapshotURL: URL? = nil,
+        ledgerDirectory: URL? = nil,
         waitClock: ObservationWaitClock = .init(), now: @escaping () -> Date = Date.init
     ) -> Result {
         if arguments == ["--help"] || arguments == ["-h"] {
@@ -83,6 +91,17 @@ package enum CoordinatorCommand {
                           stderr: nil)
         }
         do {
+            if arguments.first == "capabilities" {
+                guard arguments == ["capabilities", "--json"] else { throw CoordinatorFailure.invalidArguments }
+                return Result(exitCode: 0, stdout: try CoordinatorCapabilities.render(), stderr: nil)
+            }
+            if arguments.first == "schema" {
+                guard arguments.count == 2, let schema = CoordinatorSchema(rawValue: arguments[1]) else {
+                    throw CoordinatorFailure.invalidArguments
+                }
+                // main.swift adds the final LF, as for preferences example.
+                return Result(exitCode: 0, stdout: String(schema.document.dropLast()), stderr: nil)
+            }
             if arguments.starts(with: ["routes", "discover"]) || arguments.starts(with: ["preferences", "generate"]) {
                 return try discoverRoutes(arguments, input: input)
             }
@@ -100,7 +119,7 @@ package enum CoordinatorCommand {
                 try RoutingPreferences.validate(readPreferences(path))
                 return try success(Validation())
             }
-            let ledger = ReservationLedger(directory: ledgerDirectory, clock: now)
+            let ledger = ReservationLedger(directory: ledgerDirectory ?? ReservationLedger.defaultDirectory, clock: now)
             if arguments == ["reservations", "--json"] {
                 return try success(Inspection(reservations: ledger.reservations()))
             }
@@ -149,10 +168,11 @@ package enum CoordinatorCommand {
                                                        oversized: QuotaPolicyError.tooLarge))
             }
             var quotaPolicy = try loadQuotaPolicy()
+            let snapshotURL = snapshotURL ?? StatusPaths.snapshotFileURL
             func snapshotBytes() throws -> Data {
                 let failure = RecommendationCommand.Failure.snapshotUnreadable
                 guard snapshotURL.isFileURL else { throw failure }
-                return try readFile(snapshotURL.path, limit: 4 * 1024 * 1024, unreadable: failure,
+                return try readFile(snapshotURL.path, limit: maxSnapshotBytes, unreadable: failure,
                                     oversized: failure, missing: RecommendationCommand.Failure.snapshotMissing)
             }
             func loadSnapshot() throws -> StatusSnapshot {
@@ -339,7 +359,7 @@ package enum CoordinatorCommand {
                 guard let file = args.next(), !file.isEmpty, !file.hasPrefix("-") else { throw invalid }
                 quotaPath = file
             case "--wait-for-fresh" where waitSeconds == nil:
-                guard let value = args.next(), let seconds = Int(value), (1...60).contains(seconds),
+                guard let value = args.next(), let seconds = Int(value), waitSecondsRange.contains(seconds),
                       String(seconds) == value else { throw invalid }
                 waitSeconds = seconds
             case "--bindings", "--preferences":

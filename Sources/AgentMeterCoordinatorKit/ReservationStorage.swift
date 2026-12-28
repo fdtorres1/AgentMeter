@@ -5,6 +5,8 @@ import Foundation
 /// A separate, stable lock inode survives atomic replacements of the data file.
 /// All paths below the private directory are single components relative to its FD.
 struct ReservationStorage {
+    static let maxBytes = 512 * 1024
+    static let lockTimeoutSeconds = 3
     let directory: URL
     var openLock: (Int32, String, Int32) -> Int32 = { Darwin.openat($0, $1, $2, 0o600) }
 
@@ -59,7 +61,8 @@ struct ReservationStorage {
         func acquire(_ fd: Int32) throws {
             while flock(fd, (reader ? LOCK_SH : LOCK_EX) | LOCK_NB) != 0 {
                 guard errno == EWOULDBLOCK || errno == EINTR else { throw ReservationError.storageFailure }
-                guard access != .observe, DispatchTime.now().uptimeNanoseconds - start < 3_000_000_000
+                guard access != .observe,
+                      DispatchTime.now().uptimeNanoseconds - start < UInt64(Self.lockTimeoutSeconds) * 1_000_000_000
                 else { throw ReservationError.busy }
                 usleep(10_000)
             }
@@ -81,7 +84,6 @@ private let lockName = "reservations.lock"
 private let dataName = "reservations.json"
 private let pendingName = ".reservations.pending"
 private let fileFlags = O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK
-private let maxBytes = 512 * 1024
 
 private func absent(_ dir: Int32, _ name: String) throws -> Bool {
     var info = stat()
@@ -161,7 +163,7 @@ final class LockedReservations {
         }
         defer { Darwin.close(fd) }
         let info = try checkPrivate(fd)
-        guard info.st_size > 0, info.st_size <= maxBytes else { throw ReservationError.corrupt }
+        guard info.st_size > 0, info.st_size <= ReservationStorage.maxBytes else { throw ReservationError.corrupt }
         original = info
         var data = Data(count: Int(info.st_size))
         let count = data.withUnsafeMutableBytes { buffer in Darwin.read(fd, buffer.baseAddress, buffer.count) }
@@ -176,7 +178,7 @@ final class LockedReservations {
     }
 
     func replace(_ rows: [ReservationRecord], beforeCommit: () throws -> Void) throws {
-        guard let bytes = try? ReservationFile.encode(rows), bytes.count <= maxBytes else {
+        guard let bytes = try? ReservationFile.encode(rows), bytes.count <= ReservationStorage.maxBytes else {
             throw ReservationError.invalid
         }
         // An interrupted staging file was never committed. Never promote it.

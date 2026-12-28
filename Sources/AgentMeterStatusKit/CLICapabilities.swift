@@ -2,7 +2,9 @@ import Foundation
 
 /// Describes the installed CLI using static metadata and its installed version.
 package struct CLICapabilities: Encodable {
-    private struct WorkloadLimits: Encodable {
+    package struct WorkloadLimits: Encodable {
+        package init() {}
+
         let maxRequestBytes = WorkloadPlanner.maxRequestBytes
         let maxRoutes = WorkloadRequest.maxRoutes
         let maxJobs = WorkloadRequest.maxJobs
