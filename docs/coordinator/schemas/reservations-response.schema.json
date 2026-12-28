@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter active reservations v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["coordinatorVersion","reservations"],
+  "properties": {
+    "coordinatorVersion": {"const":1},
+    "reservations": {"type":"array","minItems":0,"maxItems":512,"uniqueItems":true,"items":{"$ref":"#/$defs/reservation"}}
+  },
+  "$defs": {
+    "id": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "cost": {"type":"number","exclusiveMinimum":0,"maximum":1000000,"multipleOf":0.01},
+    "date": {"type":"string","format":"date-time"},
+    "reservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "jobId",
+        "providerId",
+        "pool",
+        "poolKey",
+        "funding",
+        "reservedAt",
+        "validUntil",
+        "maxConcurrentPerPool"
+      ],
+      "properties": {
+        "id": {"type":"string","pattern":"^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$"},
+        "jobId": {"$ref":"#/$defs/id"},
+        "providerId": {"type":"string","minLength":1},
+        "pool": {"type":"string","minLength":1},
+        "poolKey": {"type":"string","minLength":1},
+        "funding": {"enum":["included","metered"]},
+        "reservedAt": {"$ref":"#/$defs/date"},
+        "validUntil": {"$ref":"#/$defs/date"},
+        "maxConcurrentPerPool": {"type":"integer","minimum":1,"maximum":64},
+        "maxCostUSD": {"$ref":"#/$defs/cost"},
+        "maxSpendUSD": {"$ref":"#/$defs/cost"}
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "providerId": {"const":"openrouter"},
+            "pool": {"const":"wallet"},
+            "poolKey": {"const":"openrouter/wallet"},
+            "funding": {"const":"metered"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"const":"deepseek"},
+            "pool": {"const":"wallet"},
+            "poolKey": {"const":"deepseek/wallet"},
+            "funding": {"const":"metered"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"const":"moonshot"},
+            "pool": {"const":"wallet"},
+            "poolKey": {"const":"moonshot/wallet"},
+            "funding": {"const":"metered"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"const":"venice"},
+            "pool": {"const":"wallet"},
+            "poolKey": {"const":"venice/wallet"},
+            "funding": {"const":"metered"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"type":"string","pattern":"^codex(:[A-Fa-f0-9]{8}(-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12})?$"},
+            "pool": {"const":"shared"},
+            "poolKey": {
+              "type": "string",
+              "pattern": "^codex(:[A-Fa-f0-9]{8}(-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12})?/shared$"
+            },
+            "funding": {"const":"included"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"const":"claude"},
+            "pool": {"const":"shared"},
+            "poolKey": {"const":"claude/shared"},
+            "funding": {"const":"included"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"const":"antigravity"},
+            "pool": {"const":"gemini"},
+            "poolKey": {"const":"antigravity/gemini"},
+            "funding": {"const":"included"}
+          }
+        },
+        {
+          "properties": {
+            "providerId": {"const":"antigravity"},
+            "pool": {"const":"thirdParty"},
+            "poolKey": {"const":"antigravity/thirdParty"},
+            "funding": {"const":"included"}
+          }
+        }
+      ],
+      "if": {"properties":{"funding":{"const":"metered"}}},
+      "then": {"required":["maxCostUSD","maxSpendUSD"]},
+      "else": {"properties":{"maxCostUSD":false,"maxSpendUSD":false}}
+    }
+  }
+}

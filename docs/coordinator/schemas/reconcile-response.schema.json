@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter reservation reconciliation v1",
+  "description": "One result per input row in input order. Count released results to verify releasedCount.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["coordinatorVersion","dryRun","results","releasedCount"],
+  "properties": {
+    "coordinatorVersion": {"const":1},
+    "dryRun": {"type":"boolean"},
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "enum": [
+          "running",
+          "interrupted",
+          "unknown",
+          "mismatch",
+          "conflict",
+          "duplicate",
+          "not_found",
+          "would_release",
+          "released"
+        ]
+      }
+    },
+    "releasedCount": {"type":"integer","minimum":0,"maximum":512}
+  },
+  "if": {"properties":{"dryRun":{"const":true}}},
+  "then": {
+    "properties": {"results":{"type":"array","items":{"not":{"const":"released"}}},"releasedCount":{"const":0}}
+  },
+  "else": {
+    "properties": {"results":{"type":"array","items":{"not":{"const":"would_release"}}}},
+    "if": {"properties":{"releasedCount":{"const":0}}},
+    "then": {"properties":{"results":{"type":"array","items":{"not":{"const":"released"}}}}},
+    "else": {"properties":{"results":{"type":"array","contains":{"const":"released"}}}}
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentMeter T3 orchestrator_capabilities structuredContent",
+  "description": "UTF-8 up to 1048576 bytes, 32 nested containers and 4096 listed models total. Additional metadata is ignored. Export itself has no version field.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["inheritedProviderInstanceId","interactionMode","runtimeMode","providers"],
+  "properties": {
+    "inheritedProviderInstanceId": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]},
+    "interactionMode": {"enum":["default","plan"]},
+    "runtimeMode": {"type":"string","minLength":1},
+    "providers": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["canRunChildTask","canRunCrossProviderChildTask","driverKind","providerInstanceId"],
+        "properties": {
+          "canRunChildTask": {"type":"boolean"},
+          "canRunCrossProviderChildTask": {"type":"boolean"},
+          "driverKind": {"type":"string","minLength":1},
+          "providerInstanceId": {"type":"string","minLength":1},
+          "models": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 4096,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": ["id"],
+                  "properties": {"id":{"type":"string","minLength":1}}
+                }
+              },
+              {"type":"null"}
+            ]
+          },
+          "omittedModels": {"anyOf":[{"type":"integer","minimum":0,"maximum":9223372036854775807},{"type":"null"}]}
+        }
+      }
+    }
+  }
+}
