@@ -31,6 +31,12 @@ struct AgentMeterApp: App {
         }
         .defaultSize(width: 360, height: 500)
 
+        Window(L("Routing Preview"), id: RoutingDashboard.windowID) {
+            RoutingDashboard(settings: settings)
+        }
+        .defaultSize(width: 640, height: 640)
+        .defaultPosition(.center)
+
         Window(L("T3 Routing Setup"), id: T3SetupView.windowID) {
             T3SetupView(profiles: T3SetupProfile.options(store.providers),
                         profileChanges: settings.$codexExtraAccounts.dropFirst().map { _ in () }.eraseToAnyPublisher())

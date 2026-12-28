@@ -44,6 +44,8 @@
 	<string>%@ used</string>
 	<key>%@ · %@</key>
 	<string>%@ · %@</string>
+	<key>%@ · %@ left · Resets %@</key>
+	<string>%@ · %@ left · Resets %@</string>
 	<key>%@ · %@ recovered</key>
 	<string>%@ · %@ recovered</string>
 	<key>%@ · %@ until %@</key>
@@ -98,6 +100,8 @@
 	<string>&lt;1m</string>
 	<key>&gt;%@</key>
 	<string>&gt;%@</string>
+	<key>A 100% reserve blocks every task. Review Planning preferences.</key>
+	<string>A 100% reserve blocks every task. Review Planning preferences.</string>
 	<key>A fresh reading must show room in each applicable limit.</key>
 	<string>A fresh reading must show room in each applicable limit.</string>
 	<key>A management key can control your whole OpenRouter account, including creating and deleting other API keys. AgentMeter only reads usage and balance — it cannot spend credits or change anything. A regular API key is safer; use Connect to get a dedicated key for AgentMeter that you can revoke anytime.</key>
@@ -106,8 +110,12 @@
 	<string>A new catalog clears the draft and all confirmations.</string>
 	<key>A request record is incomplete.</key>
 	<string>A request record is incomplete.</string>
+	<key>A reserved slot needs fresh usage or a verified profile. Check active jobs and wait for updated readings.</key>
+	<string>A reserved slot needs fresh usage or a verified profile. Check active jobs and wait for updated readings.</string>
 	<key>A saved profile is missing. Check Providers or build a new draft.</key>
 	<string>A saved profile is missing. Check Providers or build a new draft.</string>
+	<key>A slot is available and every window has more than %@ left.</key>
+	<string>A slot is available and every window has more than %@ left.</string>
 	<key>AI Premium credits</key>
 	<string>AI Premium credits</string>
 	<key>API key removed</key>
@@ -154,6 +162,8 @@
 	<string>Allow paid suggestions</string>
 	<key>Allowed tasks</key>
 	<string>Allowed tasks</string>
+	<key>Alternative</key>
+	<string>Alternative</string>
 	<key>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</key>
 	<string>An Admin key can see billing details and manage other keys. AgentMeter only reads your balance; it cannot spend credits or change settings. An Inference key is safer and also works with AgentMeter.</string>
 	<key>An Admin key shows richer billing detail but is more powerful — only switch if you need that extra detail.</key>
@@ -222,8 +232,16 @@
 	<string>Cache read tokens</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
+	<key>Can’t match this quota. Check the provider in Usage Details and verify the route in setup.</key>
+	<string>Can’t match this quota. Check the provider in Usage Details and verify the route in setup.</string>
+	<key>Can’t open valid routing preferences. Choose the JSON file saved by T3 Routing Setup.</key>
+	<string>Can’t open valid routing preferences. Choose the JSON file saved by T3 Routing Setup.</string>
+	<key>Can’t read reservations safely. Check the coordinator’s local files. Retrying automatically.</key>
+	<string>Can’t read reservations safely. Check the coordinator’s local files. Retrying automatically.</string>
 	<key>Can’t read reservations. Retrying automatically.</key>
 	<string>Can’t read reservations. Retrying automatically.</string>
+	<key>Can’t read saved usage. Check Usage Details and try again after the next update.</key>
+	<string>Can’t read saved usage. Check Usage Details and try again after the next update.</string>
 	<key>Catalog limit 1 MiB  ·  Preferences limit 512 KiB</key>
 	<string>Catalog limit 1 MiB  ·  Preferences limit 512 KiB</string>
 	<key>Catalog opened. Verify workers.</key>
@@ -234,6 +252,8 @@
 	<string>Check /usage in Antigravity, then refresh AgentMeter.</string>
 	<key>Check Again</key>
 	<string>Check Again</string>
+	<key>Check fresh usage after %@.</key>
+	<string>Check fresh usage after %@.</string>
 	<key>Check key</key>
 	<string>Check key</string>
 	<key>Check the actual T3 login and billing independently. A label or model name cannot identify the account.</key>
@@ -248,6 +268,8 @@
 	<string>Checking files</string>
 	<key>Checking key…</key>
 	<string>Checking key…</string>
+	<key>Checking local files…</key>
+	<string>Checking local files…</string>
 	<key>Checking usage…</key>
 	<string>Checking usage…</string>
 	<key>Checkpoint detected</key>
@@ -404,6 +426,8 @@
 	<string>Default (~/.codex)</string>
 	<key>Default Codex account, %@</key>
 	<string>Default Codex account, %@</string>
+	<key>Deferred</key>
+	<string>Deferred</string>
 	<key>Details</key>
 	<string>Details</string>
 	<key>Diagnostics copied</key>
@@ -416,6 +440,8 @@
 	<string>Done</string>
 	<key>Duplicate worker or model IDs. Export a unique catalog and try again.</key>
 	<string>Duplicate worker or model IDs. Export a unique catalog and try again.</string>
+	<key>Earlier resets take priority. Routes can shift to fit more tasks.</key>
+	<string>Earlier resets take priority. Routes can shift to fit more tasks.</string>
 	<key>Edit Routes</key>
 	<string>Edit Routes</string>
 	<key>Effort</key>
@@ -448,6 +474,8 @@
 	<string>Estimated limit %@</string>
 	<key>Estimates</key>
 	<string>Estimates</string>
+	<key>Every window must have more than %@ left. Wait for fresh usage.</key>
+	<string>Every window must have more than %@ left. Wait for fresh usage.</string>
 	<key>Excluding Opus</key>
 	<string>Excluding Opus</string>
 	<key>Execution</key>
@@ -506,6 +534,8 @@
 	<string>Google Play</string>
 	<key>Headroom remains for the rest of the window</key>
 	<string>Headroom remains for the rest of the window</string>
+	<key>Higher priority goes first. Ties favor tasks with fewer available quotas.</key>
+	<string>Higher priority goes first. Ties favor tasks with fewer available quotas.</string>
 	<key>Home path</key>
 	<string>Home path</string>
 	<key>Home path is required</key>
@@ -514,6 +544,8 @@
 	<string>I confirmed this date today</string>
 	<key>I verified this worker, model, profile, funding, pool and allowed tasks.</key>
 	<string>I verified this worker, model, profile, funding, pool and allowed tasks.</string>
+	<key>Included quota only. This preview never starts work, reserves slots or authorizes spending.</key>
+	<string>Included quota only. This preview never starts work, reserves slots or authorizes spending.</string>
 	<key>Included subscription</key>
 	<string>Included subscription</string>
 	<key>Incompatible model, profile, funding or pool. Check the worker’s actual allowance.</key>
@@ -668,8 +700,12 @@
 	<string>No new sources found, or the source limit was reached.</string>
 	<key>No providers to check</key>
 	<string>No providers to check</string>
+	<key>No reliable usage for this route. Check Usage Details and verify the worker in setup.</key>
+	<string>No reliable usage for this route. Check Usage Details and verify the worker in setup.</string>
 	<key>No request</key>
 	<string>No request</string>
+	<key>No saved usage yet. Check agent access in Settings → General and wait for the next update.</key>
+	<string>No saved usage yet. Check agent access in Settings → General and wait for the next update.</string>
 	<key>No sessions found in this profile.</key>
 	<string>No sessions found in this profile.</string>
 	<key>No sessions found.</key>
@@ -704,10 +740,14 @@
 	<string>Only recent history was read.</string>
 	<key>Only recent history was read. Estimates resume after a fresh complete request.</key>
 	<string>Only recent history was read. Estimates resume after a fresh complete request.</string>
+	<key>Open Preferences…</key>
+	<string>Open Preferences…</string>
 	<key>Open Routing Preferences</key>
 	<string>Open Routing Preferences</string>
 	<key>Open Session Context in Usage Details</key>
 	<string>Open Session Context in Usage Details</string>
+	<key>Open Settings…</key>
+	<string>Open Settings…</string>
 	<key>Open T3 Catalog</key>
 	<string>Open T3 Catalog</string>
 	<key>Open T3 Catalog…</key>
@@ -728,6 +768,8 @@
 	<string>Organization-wide API spend and tokens require a Claude Console Admin reporting key or an eligible unscoped personal or service key. Workspace-scoped keys and individual accounts cannot access these reports. Prepaid credit balance is unavailable through this API.</string>
 	<key>Other</key>
 	<string>Other</string>
+	<key>Other routes (%d)</key>
+	<string>Other routes (%d)</string>
 	<key>Output tokens</key>
 	<string>Output tokens</string>
 	<key>Paid suggestions also require a budget and cost limit in the request. AgentMeter suggests assignments. Your agent controls spending.</key>
@@ -742,6 +784,8 @@
 	<string>Pause %@?</string>
 	<key>Pause monitoring</key>
 	<string>Pause monitoring</string>
+	<key>Per quota %@</key>
+	<string>Per quota %@</string>
 	<key>Phase</key>
 	<string>Phase</string>
 	<key>Phase changed</key>
@@ -758,10 +802,14 @@
 	<string>Planning preferences saved.</string>
 	<key>Planning preferences…</key>
 	<string>Planning preferences…</string>
+	<key>Planning settings changed. Waiting for a matching usage update.</key>
+	<string>Planning settings changed. Waiting for a matching usage update.</string>
 	<key>Prefer earlier resets</key>
 	<string>Prefer earlier resets</string>
 	<key>Prefer included quota</key>
 	<string>Prefer included quota</string>
+	<key>Preferences changed. Check the new routes and open the file again to start a new queue.</key>
+	<string>Preferences changed. Check the new routes and open the file again to start a new queue.</string>
 	<key>Preferences reopened. Check each profile, choose funding and confirm every route again.</key>
 	<string>Preferences reopened. Check each profile, choose funding and confirm every route again.</string>
 	<key>Preferences saved. The CLI snapshot could not be updated. Try refreshing AgentMeter.</key>
@@ -770,10 +818,18 @@
 	<string>Preferences validated. Preview task order.</string>
 	<key>Prepaid credits</key>
 	<string>Prepaid credits</string>
+	<key>Preview T3 Routing…</key>
+	<string>Preview T3 Routing…</string>
 	<key>Preview and Order…</key>
 	<string>Preview and Order…</string>
+	<key>Preview expired. Checking current readings and reservations…</key>
+	<string>Preview expired. Checking current readings and reservations…</string>
 	<key>Preview task order</key>
 	<string>Preview task order</string>
+	<key>Priority %d</key>
+	<string>Priority %d</string>
+	<key>Priority for task %d</key>
+	<string>Priority for task %d</string>
 	<key>Profile</key>
 	<string>Profile</string>
 	<key>Profile nickname</key>
@@ -782,20 +838,32 @@
 	<string>Profiles</string>
 	<key>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</key>
 	<string>Profiles grouped below reported the same sign-in email and may share a usage limit. Set a profile’s mode to Off to hide it.</string>
+	<key>Profiles share this quota.</key>
+	<string>Profiles share this quota.</string>
 	<key>Profiles that share a quota count together. Agents can adjust this limit per request.</key>
 	<string>Profiles that share a quota count together. Agents can adjust this limit per request.</string>
 	<key>Provider checked %@</key>
 	<string>Provider checked %@</string>
 	<key>Provider endpoint research credits CodexBar by Peter Steinberger.</key>
 	<string>Provider endpoint research credits CodexBar by Peter Steinberger.</string>
+	<key>Quota exhausted. A reset alone doesn’t confirm recovery.</key>
+	<string>Quota exhausted. A reset alone doesn’t confirm recovery.</string>
 	<key>Quota pool</key>
 	<string>Quota pool</string>
+	<key>Quota windows or reset times are incomplete. Wait for a complete reading.</key>
+	<string>Quota windows or reset times are incomplete. Wait for a complete reading.</string>
+	<key>Read local files again without contacting providers.</key>
+	<string>Read local files again without contacting providers.</string>
 	<key>Reading session metadata…</key>
 	<string>Reading session metadata…</string>
 	<key>Reads prepaid balance only.</key>
 	<string>Reads prepaid balance only.</string>
+	<key>Recheck</key>
+	<string>Recheck</string>
 	<key>Recheck after changing a login, billing, model or T3 environment. Saving grants no spending permission.</key>
 	<string>Recheck after changing a login, billing, model or T3 environment. Saving grants no spending permission.</string>
+	<key>Recheck by %@</key>
+	<string>Recheck by %@</string>
 	<key>Refresh automatically with Claude Code</key>
 	<string>Refresh automatically with Claude Code</string>
 	<key>Refresh status</key>
@@ -810,6 +878,8 @@
 	<string>Remove %@</string>
 	<key>Remove Route</key>
 	<string>Remove Route</string>
+	<key>Remove task %d</key>
+	<string>Remove task %d</string>
 	<key>Removing only forgets the path; it does not sign out.</key>
 	<string>Removing only forgets the path; it does not sign out.</string>
 	<key>Rename %@</key>
@@ -844,6 +914,12 @@
 	<string>Reports before %@ UTC</string>
 	<key>Request token counts are unavailable.</key>
 	<string>Request token counts are unavailable.</string>
+	<key>Reserved cost up to %@ USD</key>
+	<string>Reserved cost up to %@ USD</string>
+	<key>Reserved on this quota %@ of %@</key>
+	<string>Reserved on this quota %@ of %@</string>
+	<key>Reserved slots %@</key>
+	<string>Reserved slots %@</string>
 	<key>Reset</key>
 	<string>Reset</string>
 	<key>Resume</key>
@@ -868,6 +944,8 @@
 	<string>Route limit reached. Remove a route first.</string>
 	<key>Routes on one allowance share quota, even across profiles. Keep old files for active jobs. Metered routes still need separate spending approval.</key>
 	<string>Routes on one allowance share quota, even across profiles. Keep old files for active jobs. Metered routes still need separate spending approval.</string>
+	<key>Routing Preview</key>
+	<string>Routing Preview</string>
 	<key>Routing preferences saved</key>
 	<string>Routing preferences saved</string>
 	<key>Routing, eviction, or prompt changes can affect cache reuse. Cold does not mean the conversation is lost.</key>
@@ -888,6 +966,8 @@
 	<string>Save Routing Preferences</string>
 	<key>Save the structuredContent object from orchestrator_capabilities. Omit the response wrapper, chat, credentials and prompts.</key>
 	<string>Save the structuredContent object from orchestrator_capabilities. Omit the response wrapper, chat, credentials and prompts.</string>
+	<key>Saved order takes priority. Routes can shift to fit more tasks.</key>
+	<string>Saved order takes priority. Routes can shift to fit more tasks.</string>
 	<key>Saved routes no longer match this catalog. Check the environment or build a new draft.</key>
 	<string>Saved routes no longer match this catalog. Check the environment or build a new draft.</string>
 	<key>Selected routes only</key>
@@ -920,6 +1000,8 @@
 	<string>Set context capacity for %@</string>
 	<key>Set up T3 routing</key>
 	<string>Set up T3 routing</string>
+	<key>Set up workers in T3 Routing Setup, then open the preferences file you saved.</key>
+	<string>Set up workers in T3 Routing Setup, then open the preferences file you saved.</string>
 	<key>Shared</key>
 	<string>Shared</string>
 	<key>Show in Finder</key>
@@ -970,18 +1052,28 @@
 	<string>Subscription renewal</string>
 	<key>Subscription renews soon</key>
 	<string>Subscription renews soon</string>
+	<key>Suggested</key>
+	<string>Suggested</string>
+	<key>Suggested %@ of %@ · Deferred %@</key>
+	<string>Suggested %@ of %@ · Deferred %@</string>
 	<key>Switch monitored session</key>
 	<string>Switch monitored session</string>
 	<key>T3 Routing Setup</key>
 	<string>T3 Routing Setup</string>
 	<key>T3 profile %d</key>
 	<string>T3 profile %d</string>
+	<key>Task %d</key>
+	<string>Task %d</string>
 	<key>The app’s PATH finds a different command at %@</key>
 	<string>The app’s PATH finds a different command at %@</string>
 	<key>The key was rejected by Venice.</key>
 	<string>The key was rejected by Venice.</string>
 	<key>The link is outside the app’s PATH.</key>
 	<string>The link is outside the app’s PATH.</string>
+	<key>The profile needs a current sign-in check. Check Usage Details and wait for updated usage.</key>
+	<string>The profile needs a current sign-in check. Check Usage Details and wait for updated usage.</string>
+	<key>The total worker limit is reached. Wait for any slot or remove a competing task.</key>
+	<string>The total worker limit is reached. Wait for any slot or remove a competing task.</string>
 	<key>These slots stay reserved. Check job outcomes before releasing them.</key>
 	<string>These slots stay reserved. Check job outcomes before releasing them.</string>
 	<key>Third-party models</key>
@@ -998,10 +1090,20 @@
 	<string>This key lets apps call DeepSeek models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</string>
 	<key>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</key>
 	<string>This key lets apps call Kimi models using your prepaid balance. AgentMeter only reads how much balance is left; it cannot spend money or change your account.</string>
+	<key>This quota’s slots are full. Wait for a slot or remove a competing task.</key>
+	<string>This quota’s slots are full. Wait for a slot or remove a competing task.</string>
+	<key>This route isn’t supported. Verify another worker in setup.</key>
+	<string>This route isn’t supported. Verify another worker in setup.</string>
 	<key>This turns the provider off. Resume it in Settings under Providers.</key>
 	<string>This turns the provider off. Resume it in Settings under Providers.</string>
+	<key>This worker can replace the suggested worker for this task. Every window has more than %@ left.</key>
+	<string>This worker can replace the suggested worker for this task. Every window has more than %@ left.</string>
+	<key>To preview usage, enable agent &amp; CLI access in Settings → General. You can set up routes with access off.</key>
+	<string>To preview usage, enable agent &amp; CLI access in Settings → General. You can set up routes with access off.</string>
 	<key>Today's totals are not yet fully reported by Anthropic.</key>
 	<string>Today's totals are not yet fully reported by Anthropic.</string>
+	<key>Total limit %@</key>
+	<string>Total limit %@</string>
 	<key>Track renewal date</key>
 	<string>Track renewal date</string>
 	<key>Transcript records contain conversation text. AgentMeter retains only usage metadata locally and does not export it.</key>
@@ -1028,6 +1130,8 @@
 	<string>Usage Details</string>
 	<key>Usage and balance alerts</key>
 	<string>Usage and balance alerts</string>
+	<key>Usage expired. Wait for a new reading in Usage Details.</key>
+	<string>Usage expired. Wait for a new reading in Usage Details.</string>
 	<key>Usage is temporarily unavailable. Try again shortly.</key>
 	<string>Usage is temporarily unavailable. Try again shortly.</string>
 	<key>Use --preferences with agentmeter-coordinator or select this file when previewing a queue.</key>
@@ -1072,12 +1176,16 @@
 	<string>Waiting for browser authorization…</string>
 	<key>Wallet</key>
 	<string>Wallet</string>
+	<key>Wallet routes need separate spending approval, a budget, a cost limit and fresh account funds. Choose an included worker here.</key>
+	<string>Wallet routes need separate spending approval, a budget, a cost limit and fresh account funds. Choose an included worker here.</string>
 	<key>Website &amp; source code</key>
 	<string>Website &amp; source code</string>
 	<key>What to use next</key>
 	<string>What to use next</string>
 	<key>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</key>
 	<string>When usage is missing or stale, AgentMeter can ask the CLI for an update at most once every five minutes. Claude Code may request Keychain access.</string>
+	<key>Who can take this task?</key>
+	<string>Who can take this task?</string>
 	<key>Workers and models</key>
 	<string>Workers and models</string>
 	<key>Workload planning</key>
