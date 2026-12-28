@@ -50,9 +50,9 @@ public enum WorkloadValidationError: String, Error, LocalizedError, Sendable {
     public var errorDescription: String? { rawValue }
 }
 
-struct WorkloadRequest: Decodable {
+package struct WorkloadRequest: Decodable {
     static let currentVersion = 1
-    static let maxRoutes = 128
+    package static let maxRoutes = 128
     static let maxJobs = 512
     static let maxInFlight = 512
     static let maxEligibilityEntries = 8_192
@@ -72,31 +72,31 @@ struct WorkloadRequest: Decodable {
         let maxSpendUSD: Decimal?
     }
 
-    struct Route: Decodable {
-        let routeId: String
-        let providerId: String
-        let pool: String
-        let maxCostUSD: Decimal?
+    package struct Route: Decodable {
+        package let routeId: String
+        package let providerId: String
+        package let pool: String
+        package let maxCostUSD: Decimal?
     }
 
-    struct Job: Decodable {
-        let jobId: String
-        let eligibleRouteIds: [String]
-        let priority: Int
-        let maxCostUSD: Decimal?
+    package struct Job: Decodable {
+        package let jobId: String
+        package let eligibleRouteIds: [String]
+        package let priority: Int
+        package let maxCostUSD: Decimal?
     }
 
-    struct Active: Decodable {
-        let jobId: String
-        let routeId: String
-        let maxCostUSD: Decimal?
+    package struct Active: Decodable {
+        package let jobId: String
+        package let routeId: String
+        package let maxCostUSD: Decimal?
     }
 
     let requestVersion: Int
     let policy: Overrides?
-    let routes: [Route]
-    let jobs: [Job]
-    let inFlight: [Active]
+    package let routes: [Route]
+    package let jobs: [Job]
+    package let inFlight: [Active]
 
     func resolvedPolicy(_ defaults: WorkloadPolicy) throws -> WorkloadPolicy {
         try defaults.validate()
@@ -123,9 +123,9 @@ struct WorkloadRequest: Decodable {
         return cents == value
     }
 
-    static func decode(_ data: Data) throws -> Self {
+    package static func decode(_ data: Data) throws -> Self {
         guard data.count <= WorkloadPlanner.maxRequestBytes else { throw WorkloadValidationError.tooLarge }
-        try checkTokens(Array(data))
+        try checkTokens(Array(data), fields: fields)
         guard let request = try? JSONDecoder().decode(Self.self, from: data) else {
             throw WorkloadValidationError.invalidRequest
         }
@@ -159,7 +159,7 @@ struct WorkloadRequest: Decodable {
         return request
     }
 
-    static func validID(_ value: String, qualified: Bool = false) -> Bool {
+    package static func validID(_ value: String, qualified: Bool = false) -> Bool {
         func alphanumeric(_ b: UInt8) -> Bool {
             (65...90).contains(b) || (97...122).contains(b) || (48...57).contains(b)
         }
@@ -179,7 +179,7 @@ struct WorkloadRequest: Decodable {
         "inFlight": ["jobId", "routeId", "maxCostUSD"]
     ]
 
-    private static func checkTokens(_ bytes: [UInt8]) throws {
+    package static func checkTokens(_ bytes: [UInt8], fields: [String: Set<String>]) throws {
         let invalid = WorkloadValidationError.invalidRequest
         var objects: [Set<String>] = []
         var section = ""

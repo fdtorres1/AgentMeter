@@ -1,0 +1,6 @@
+{
+  "bindingsVersion": 1,
+  "bindings": [
+    {"routeId": "build", "providerId": "codex", "pool": "shared", "instanceId": "codex", "model": "model-id"}
+  ]
+}
