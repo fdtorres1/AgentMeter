@@ -50,13 +50,20 @@ agentmeter recommend --json --request - < workload.json   # advisory batch plan
 agentmeter status --json      # detailed usage and balances
 ```
 
-If `agentmeter` is not on PATH, try these in order:
+If either command is missing from PATH, check **Settings → General →
+Command-Line Tools** for its verified location. The two commands may be
+in different directories. Check these common locations for `agentmeter`.
 
 ```bash
+~/.local/bin/agentmeter
 /opt/homebrew/bin/agentmeter
 /usr/local/bin/agentmeter
 /Applications/AgentMeter.app/Contents/Helpers/agentmeter
 ```
+
+For `agentmeter-coordinator`, replace the final name in these paths.
+If a name resolves to an unrelated program, use the absolute path from
+**Copy Bundled Command** and replace `--help` with the intended arguments.
 
 Exit codes:
 
@@ -68,7 +75,7 @@ Exit codes:
 | 3 | App not running (`refresh` only) | Ask the user to launch AgentMeter. |
 | 4 | Refresh timed out (`refresh --wait` only) | Treat the requested update as unconfirmed. |
 | 5 | Unsupported snapshot or workload version | Check that the CLI and app versions match. |
-| 127 / not found | CLI not installed | Suggest `brew install --cask fdtorres1/tap/agentmeter` or the Settings → General "Install Command-Line Tool" button. |
+| 127 / not found | Command unavailable in this shell | In Settings → General → Command-Line Tools, use "Install or Repair Tools" or "Copy Bundled Command". |
 
 If the snapshot is unavailable, report that quota could not be checked.
 Never work around a missing snapshot by reading `~/.codex`, `~/.claude`,

@@ -323,15 +323,44 @@ Registered scheme: `agentmeter://`
 | `agentmeter://refresh` | Triggers refresh when agent access is enabled |
 | `agentmeter://details` | Opens the Usage Details window |
 
+## Install the command-line tools
+
+Open **Settings → General → Command-Line Tools…** and choose **Install or
+Repair Tools**. It checks `agentmeter` and `agentmeter-coordinator`
+independently against the copy of AgentMeter you opened. Missing links go in
+`~/.local/bin` without administrator access. Existing links to this copy,
+including Homebrew links, are kept. AgentMeter leaves conflicting files,
+unknown links and installations outside `~/.local/bin` in place. After moving
+the app, reopen it from its new location and use the same action to repair
+direct links in `~/.local/bin` to the missing `AgentMeter.app`. Use the
+original installer to repair a broken system or package-manager link.
+
+The sheet checks common install locations and absolute entries in the app’s
+inherited `PATH`. From the terminal where you’ll use the tools, check what
+your shell finds.
+
+```sh
+command -v agentmeter
+command -v agentmeter-coordinator
+```
+
+If either resolves to a different command or your shell can’t find it, use
+**Copy Bundled Command** for that helper. It copies an absolute invocation
+of the bundled executable with `--help`. These commands work when the app
+is in `/Applications`.
+
+```sh
+'/Applications/AgentMeter.app/Contents/Helpers/agentmeter' --help
+'/Applications/AgentMeter.app/Contents/Helpers/agentmeter-coordinator' --help
+```
+
+To try the links by name in the current shell session, run
+`export PATH="$HOME/.local/bin:$PATH"` and repeat the checks above. AgentMeter
+does not edit shell configuration. After resolving a conflict, use **Check
+Again** and retry. Installation is available with agent access off. Turn on
+**Enable agent & CLI access** separately when you want to publish usage snapshots.
+
 ## CLI (`agentmeter`)
-
-Bundled at `AgentMeter.app/Contents/Helpers/agentmeter` (in `Helpers/` because
-`agentmeter` and `AgentMeter` would collide in `MacOS/` on case-insensitive
-filesystems).
-
-- Homebrew installs put it on your `PATH` automatically (cask `binary` stanza).
-- Manual installs: use **Settings → General → Install Command-Line Tool…**, or
-  `ln -s /Applications/AgentMeter.app/Contents/Helpers/agentmeter /usr/local/bin/agentmeter`
 
 ```
 agentmeter capabilities [--json]
