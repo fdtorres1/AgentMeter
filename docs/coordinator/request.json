@@ -1,0 +1,9 @@
+{
+  "requestVersion": 1,
+  "routes": [{"routeId": "build", "providerId": "codex", "pool": "shared"}],
+  "jobs": [
+    {"jobId": "j1", "eligibleRouteIds": ["build"], "priority": 1},
+    {"jobId": "j2", "eligibleRouteIds": ["build"], "priority": 2}
+  ],
+  "inFlight": []
+}
