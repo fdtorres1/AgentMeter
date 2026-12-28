@@ -262,6 +262,27 @@ get a reminder a few days before. Full guide:
 
 ## Agent & CLI access
 
+### Discover what the installed CLI supports
+
+Start a coordinator integration with the [offline commands](docs/AGENT_INTERFACE.md#offline-discovery-for-coordinators).
+They work with the app closed and agent access turned off. Each schema
+comes from the installed CLI, so it stays in sync with the local planner.
+
+```bash
+agentmeter capabilities --json
+agentmeter schema recommendation
+agentmeter schema workload-request
+agentmeter schema workload-response
+```
+
+For a batch, check for `capabilitiesVersion` 1 and the argument list
+`["--json", "--request", "-"]` in `commands.recommend`. Look up each name
+in `schemaVersions` and check `workloadLimits` before submitting the queue.
+If your installed version lacks discovery, run `agentmeter --help` to see
+its supported commands.
+
+### Read usage and plan work
+
 Turn on **Settings → General → Enable agent & CLI access** and AgentMeter
 writes a local snapshot to `~/Library/Application Support/AgentMeter/status.json`.
 The bundled CLI reads it without contacting providers or handling credentials.
@@ -324,7 +345,7 @@ Full schema, skill, and security model in
 - `Sources/AgentMeter/CredentialAssessment.swift` — key-type detection and plain-language explainers.
 - `Sources/AgentMeter/SubscriptionRenewal.swift` — renewal-date model and reminder math.
 - `Sources/AgentMeter/StatusSnapshotWriter.swift` — opt-in `status.json`.
-- `Sources/AgentMeterStatusKit/` — snapshot schema, quota rules, workload planning, CLI parsing and embedded agent skill.
+- `Sources/AgentMeterStatusKit/` — snapshot schema, quota rules, workload planning, CLI parsing, offline schemas and embedded agent skill.
 - `Sources/agentmeter-cli/` — the read-only CLI.
 - `Sources/AgentMeter/Updater.swift` — Sparkle auto-updates.
 - `docs/` — [agent interface](docs/AGENT_INTERFACE.md), [Codex accounts guide](docs/CODEX_ACCOUNTS.md), [agent skill](docs/agent-skill/SKILL.md), [releasing](docs/RELEASING.md).

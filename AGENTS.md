@@ -4,7 +4,7 @@ macOS menu bar app (SwiftUI, Swift Package, macOS 14+) showing AI coding usage
 limits for Codex (multiple accounts), Cursor, Claude Code, Gemini, Antigravity, Claude API reporting, and
 pay-as-you-go balances for OpenRouter, DeepSeek, Kimi, Z.ai, and Venice.
 Public repo: https://github.com/fdtorres1/AgentMeter. Current development
-line is 1.18.x (see CHANGELOG.md). Run the full suite with `swift test`.
+line is 1.19.x (see CHANGELOG.md). Run the full suite with `swift test`.
 
 **If `HANDOFF.md` exists in the repo root, read it first.** It is the
 gitignored, machine-local session handoff (current state, pending work,
@@ -87,9 +87,11 @@ announcement drafts, environment specifics) and complements this file.
   — "agentmeter" and "AgentMeter" clobber each other on case-insensitive APFS
   (both in `.build/release/` and in `Contents/MacOS/`). Schema doc:
   docs/AGENT_INTERFACE.md (additive changes only within schemaVersion 1).
-  `agentmeter skill` prints `docs/agent-skill/SKILL.md`, embedded as
-  `AgentSkill.markdown` — a test enforces byte identity, so edit the .md and
-  regenerate the Swift constant together (see Conventions).
+  `CLIInstalledVersion` resolves the running helper's bundle independently
+  of the invocation name. Keep `capabilities`, `schema` and `skill` offline
+  and independent of user settings, the app process and the snapshot.
+  Schema names also serve as keys in `schemaVersions`. Derive capability
+  limits from the planner's validation constants. See Conventions.
 
 ## Provider data sources (validated formats)
 
@@ -335,9 +337,11 @@ Gotchas:
   `xcrun xcstringstool compile Sources/AgentMeter/Resources/Localizable.xcstrings
   --output-directory Sources/AgentMeter/Resources` (bundle.sh does this too).
   CLI output and docs are English-only.
-- Agent skill: `docs/agent-skill/SKILL.md` is canonical; after editing it,
-  regenerate `Sources/AgentMeterStatusKit/AgentSkill.swift` so the raw-string
-  constant is byte-identical (`AgentSkillTests` fails otherwise).
+- After editing the canonical `docs/agent-skill/SKILL.md` or
+  `docs/schemas/*.schema.json`, run `python3 scripts/embed-cli-docs.py`.
+  Commit the regenerated `AgentSkill.swift` and `CLISchemaName.swift` changes
+  with their sources. `AgentSkillTests` and `CLIDiscoveryTests` check byte
+  identity including the final newline.
 - Snapshot schema (`AgentMeterStatusKit`): additive optional fields only
   within `schemaVersion` 1; update docs/AGENT_INTERFACE.md tables and the
   fixture test in the same change.

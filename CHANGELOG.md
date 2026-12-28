@@ -7,6 +7,10 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Added
 
+- `agentmeter capabilities --json` reports the installed CLI's supported
+  commands, versions and workload limits. `agentmeter schema <name>` prints
+  the exact recommendation, workload request or workload response schema.
+  Both work offline with the app closed and agent access disabled.
 - `agentmeter recommend` ranks available included quotas and explains
   exclusions using the menu’s rules. Use `--json` for a versioned report
   with shared profile groups, individual limits, expiry and credit units.
@@ -33,6 +37,8 @@ versions follow semantic-ish `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 
+- `agentmeter --version` and `agentmeter doctor` report the installed
+  version when invoked by name on PATH or through a chain of symlinks.
 - The footer shows progress and distinguishes completed checks, partial
   failures and failed checks. A cached measurement keeps its own timestamp.
   The bundled CLI waits for the requested snapshot, even when checks overlap.
